@@ -135,7 +135,9 @@ As outras 13 dependem da interpretação dos critérios e ficaram como estavam:
   10.13052/jmm1550-4646.1837.
 
 A dissertação, os slides da defesa e o artigo do ERAMIA usam a seleção
-original, com os 53, e não mudam.
+original, com os 53, e a seleção deles não muda. Só a contagem do Brasil entre
+os 53 foi refeita, em 12 de dezembro de 2026 (seção "Brasil entre os 53", mais
+abaixo).
 
 ## Leitura integral dos 48 (6 de dezembro de 2026)
 
@@ -242,6 +244,42 @@ leitura do texto completo, versionada na coluna `pais` de
 Brasil, a Índia ou o Uruguai, **6 só do Brasil** (3 no Paraná, 1 em Goiás e 2
 no MATOPIBA) e 13 de outros países ou sem país informado. O Brasil aparece em 8
 estudos, contando a comparação com os EUA e o estudo global.
+
+## Brasil entre os 53 (12 de dezembro de 2026)
+
+A dissertação e os slides diziam que o Brasil responde por seis dos 53
+estudos, cerca de 11%. A codificação original não tem coluna de país, e essa
+contagem não tinha arquivo. `brasil_53.py` refaz a conta com o país de cada
+estudo: 47 dos 53 vêm da coluna `pais` de `leitura_integral_48.csv`; os outros
+6 saíram do conjunto do NDAE antes da leitura integral e têm o país e a fonte
+anotados no próprio script. O resultado fica no bloco `brasil_53` de
+`resultados.json`:
+
+- **7 estudos só do Brasil**, 13% dos 53: 3 no Paraná, 1 em Goiás, 2 no
+  MATOPIBA e 1 em Minas Gerais. Cinco deles também estão entre os seis só do
+  Brasil do conjunto do NDAE. Os outros dois saíram desse conjunto mas
+  continuam entre os 53: o ensaio de cultivares de Luiziana (PR)
+  (10.18011/bioeng.2024.v18.1211), excluído na leitura integral, e Bandeira et
+  al. (2024) (10.4025/actasciagron.v46i1.67040), excluído na segunda
+  codificação por usar fotos de celular, feito na Universidade Federal de
+  Viçosa (MG), conforme o texto completo. O sexto do NDAE, Pereira et al.
+  (2024), veio da busca suplementar e não está entre os 53.
+- **2 com o Brasil entre vários países:** a comparação Brasil–EUA
+  (10.1109/escience.2018.00131) e o estudo global
+  (10.3390/agriculture12111791). O Brasil aparece, portanto, em 9 dos 53.
+- Dos 5 estudos fora da leitura integral que não são do Brasil, o resumo de
+  nenhum menciona o Brasil; o script confere isso em `estudos_triados.csv`.
+  Três não informam o país no resumo e não foram lidos na íntegra.
+
+A dissertação e os slides foram corrigidos em 12 de dezembro de 2026: "sete
+estudos dedicados só ao país, cerca de 13% do total", com o Brasil presente em
+outros dois, e "7/53" no slide da revisão.
+
+O artigo do ERAMIA (submissão 37545, versão final enviada pelo JEMS em 25 de
+novembro de 2026) diz que "os seis estudos brasileiros tratam do Paraná e do
+Cerrado" e **não foi alterado**: a versão final já estava entregue, e a frase é
+contexto da introdução. Os resultados e as conclusões do artigo não dependem
+dela.
 
 ## O que ainda não está aqui
 

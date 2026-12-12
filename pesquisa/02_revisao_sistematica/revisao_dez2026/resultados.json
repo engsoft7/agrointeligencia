@@ -200,5 +200,74 @@
       },
       "com_o_brasil_entre_os_paises": 8
     }
+  },
+  "brasil_53": {
+    "quando": "12 de dezembro de 2026",
+    "script": "brasil_53.py",
+    "n_estudos": 53,
+    "fonte_do_pais": {
+      "leitura integral": 47,
+      "fora da leitura": 6
+    },
+    "so_brasil": 7,
+    "so_brasil_percentual": 13.2,
+    "brasil_com_outros_paises": 2,
+    "com_o_brasil_entre_os_paises": 9,
+    "regioes_dos_estudos_so_do_brasil": {
+      "Goiás": 1,
+      "MATOPIBA": 2,
+      "Minas Gerais": 1,
+      "Paraná": 3
+    },
+    "so_brasil_no_parana_ou_no_cerrado": 6,
+    "estudos_so_do_brasil": [
+      {
+        "doi": "10.1002/agj2.20729",
+        "codigo_leitura": "E10",
+        "regiao": "MATOPIBA"
+      },
+      {
+        "doi": "10.1002/jsfa.11713",
+        "codigo_leitura": "E14",
+        "regiao": "MATOPIBA"
+      },
+      {
+        "doi": "10.1117/1.jrs.12.026029",
+        "codigo_leitura": "E02",
+        "regiao": "Paraná"
+      },
+      {
+        "doi": "10.1590/1413-7054202347002423",
+        "codigo_leitura": "E21",
+        "regiao": "Paraná"
+      },
+      {
+        "doi": "10.18011/bioeng.2024.v18.1211",
+        "codigo_leitura": "E38",
+        "regiao": "Paraná"
+      },
+      {
+        "doi": "10.4025/actasciagron.v40i1.35250",
+        "codigo_leitura": "E03",
+        "regiao": "Goiás"
+      },
+      {
+        "doi": "10.4025/actasciagron.v46i1.67040",
+        "codigo_leitura": null,
+        "regiao": "Minas Gerais"
+      }
+    ],
+    "estudos_com_o_brasil_e_outros_paises": [
+      {
+        "doi": "10.1109/escience.2018.00131",
+        "codigo_leitura": "E01",
+        "pais": "Brasil; EUA"
+      },
+      {
+        "doi": "10.3390/agriculture12111791",
+        "codigo_leitura": "E17",
+        "pais": "Global (destaque para Argentina, Brasil, EUA, China e Índia)"
+      }
+    ]
   }
 }

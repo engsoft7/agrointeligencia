@@ -89,3 +89,10 @@ As versões corrigidas dos dois artigos ficam com o autor, e o reenvio ao simpó
 ### Registro do programa no INPI
 
 O pedido nº 512026011767-4, de 1º de dezembro de 2026, declara o SHA-256 `6e0c757a…` do pacote `AgroInteligencia-INPI-d684c8818894.zip`. O hash confere com o pacote guardado pelo titular, e os 241 arquivos do pacote são idênticos aos do commit `d684c88`. A nota no início de `REGISTRO_INPI.md` registra esses valores.
+
+## 7. Brasil entre os 53 (12 de dezembro de 2026)
+
+A dissertação, os slides da defesa e o artigo do ERAMIA usam os 53 estudos da seleção original e diziam que seis deles são brasileiros. A codificação original não tem coluna de país, e essa contagem não tinha arquivo. `02_revisao_sistematica/revisao_dez2026/brasil_53.py`, que roda no fluxo `auditoria-rastreabilidade`, refaz a conta com o país de cada estudo (47 da leitura integral e 6 anotados no script com a fonte) e grava o bloco `brasil_53` de `resultados.json`: **7 estudos só do Brasil** (13%), 6 deles no Paraná ou no Cerrado e 1 em Minas Gerais, e 2 com o Brasil entre vários países. O README da pasta detalha os estudos.
+
+- **Dissertação e slides:** corrigidos em 12 de dezembro de 2026 para sete estudos (13%), com o Brasil presente em outros dois.
+- **Artigo do ERAMIA** (submissão 37545, versão final de 25 de novembro de 2026): diz "os seis estudos brasileiros tratam do Paraná e do Cerrado". Pela regra de preservação, o artigo não foi alterado. A frase é contexto da introdução, e os resultados e as conclusões não dependem dela.
