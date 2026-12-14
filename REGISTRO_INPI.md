@@ -260,6 +260,7 @@ cd /tmp/conferencia && <comando acima>
 | Tag `v2.7.3` (07/12/2026) — app 2.10.3 — fonte de preços da CONAB pela página do gov.br e contador aceita o repositório renomeado | 236 | 45.480 | `1af256f1dd9c93461d06bc1a234039196ba7897f1a3af355595f414b00c0b506` |
 | Tag `v2.7.4` (08/12/2026) — app 2.10.4: fundo escuro por trás das barras do sistema no modo escuro | 236 | 45.613 | `3232c22628800e4bff38cf010f4d7035b1ef5d6c308204178c15fa998d5dc995` |
 | Tag `v2.8.0` (10/12/2026) — app 2.11.0: velas maiores no gráfico de Chicago e variação semanal da CONAB | 236 | 45.975 | `55dc91485c7cd033f93c3ee7d84529b695d6e5be086a8967a318a1fb303261db` |
+| Tag `v2.8.1` (14/12/2026) — app 2.11.1: botão Compartilhar inteiro em tela estreita e verde legível no modo escuro | 241 | 46.596 | `97bd2b9d49433434c4b47ddecdb0c5f8604d8f523e1e70d6e1825ec2bef193fd` |
 
 A `v2.3.8` (DOI 10.5281/zenodo.22348036) acrescenta os três geradores do
 manuscrito submetido à CEA em `pesquisa/05_artigo/` — são os primeiros
@@ -1140,6 +1141,28 @@ arquivos e 45.975 linhas. O DOI de versão desta etiqueta é
 10.5281/zenodo.25070441, atribuído pelo Zenodo no depósito disparado pela
 publicação do Release em 10/12/2026.
 
+A `v2.8.1` foi registrada pelo workflow `registra-doi.yml` na publicação do
+Release, em 14/12/2026, com o título “v2.8.1 — App 2.11.1: botão Compartilhar
+inteiro em tela estreita e verde legível no modo escuro”. Em relação à `v2.8.0`,
+entram 5 arquivos-fonte
+(`pesquisa/02_revisao_sistematica/busca_2026-07-09/confere_busca.py`,
+`pesquisa/02_revisao_sistematica/revisao_dez2026/brasil_53.py`,
+`pesquisa/02_revisao_sistematica/revisao_dez2026/tabela1_e_geografia.py`,
+`pesquisa/10_trabalhos_futuros/11_repeticao_amazonia_legal.py` e
+`software/automacao_github/test_gradle_com_tentativas.py`); mudam 5
+(`pesquisa/02_revisao_sistematica/01_busca_bases_abertas.py`,
+`pesquisa/02_revisao_sistematica/05_valida_rastreabilidade.py`,
+`software/aplicativo_mobile/app/build.gradle.kts`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/MainActivity.kt`
+e
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/Plantio.kt`).
+
+O resumo criptográfico da `v2.8.1` foi calculado pelo mesmo workflow sobre uma
+cópia limpa da etiqueta (commit `c8097a4`), com o critério do comando acima: 241
+arquivos e 46.596 linhas. O DOI de versão desta etiqueta é
+10.5281/zenodo.25174736, atribuído pelo Zenodo no depósito disparado pela
+publicação do Release em 14/12/2026.
+
 Os treze valores registrados antes da `v2.4.2` foram recalculados em 22/10/2026
 a partir de cópias limpas dos respectivos commits, e conferem; o da `v2.4.2` foi
 calculado pela primeira vez na mesma data. A tag da defesa é a `v2.3.7`, e é do
@@ -1401,6 +1424,7 @@ O software está atualmente publicado sob **Licença MIT** (permissiva).
 - **DOI da `v2.7.2`:** 10.5281/zenodo.24723185
 - **DOI da `v2.7.3`:** 10.5281/zenodo.24921735
 - **DOI da `v2.7.4`:** 10.5281/zenodo.24982667
-- **DOI da versão mais recente (`v2.8.0`):** 10.5281/zenodo.25070441
+- **DOI da `v2.8.0`:** 10.5281/zenodo.25070441
+- **DOI da versão mais recente (`v2.8.1`):** 10.5281/zenodo.25174736
 - **Painel Web:** https://soja-para.streamlit.app
 - **API Render:** https://agrointeligencia-api.onrender.com
