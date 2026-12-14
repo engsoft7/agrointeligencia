@@ -893,7 +893,9 @@ fun AgroDashboard(abaInicial: Int = 0) {
                             item {
                                 TituloSecao(Icons.Filled.BarChart, stringResource(R.string.secao_resumo_agronomico, projecao.ano))
                                 ResumoAgronomicoCard(projecao, ultimoReal)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                // FlowRow: em tela estreita (360 dp) o segundo botão desce inteiro,
+                                // em vez de quebrar "Compartilhar" no meio da palavra.
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     BotaoOuvir(leitor?.falando == true, stringResource(R.string.fala_ouvir_resumo)) {
                                         ouve(dadosDoResumo()?.let { falaDoResumo(context, montaRelatorio(context, it)) })
                                     }
