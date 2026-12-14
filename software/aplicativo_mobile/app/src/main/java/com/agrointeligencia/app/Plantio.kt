@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,6 +92,11 @@ private fun corDoRisco(risco: Int): Color = when (risco) {
     30 -> COR_RISCO_30
     else -> COR_RISCO_40
 }
+
+/** A cor do risco em texto: no modo escuro, o verde das faixas some no cartão. */
+@Composable
+private fun corDoTextoDoRisco(risco: Int): Color =
+    if (risco == 20 && isSystemInDarkTheme()) Color(0xFF81C784) else corDoRisco(risco)
 
 /** "2026/2027" -> "2026/27". */
 fun safraCurta(safra: String?): String? =
@@ -231,7 +237,7 @@ fun PlantioResumoCard(estado: EstadoPlantio, hoje: LocalDate = LocalDate.now(), 
                         }
                         val (frase, risco) = fraseDoZarc(estado, hoje)
                         Text(frase, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                             color = if (risco > 0) corDoRisco(risco) else MaterialTheme.colorScheme.onSurfaceVariant)
+                             color = if (risco > 0) corDoTextoDoRisco(risco) else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -350,7 +356,7 @@ private fun CartaoZarc(estado: EstadoPlantio, hoje: LocalDate) {
         }
         val (frase, risco) = fraseDoZarc(estado, hoje)
         Text(frase, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-             color = if (risco > 0) corDoRisco(risco) else MaterialTheme.colorScheme.onSurface)
+             color = if (risco > 0) corDoTextoDoRisco(risco) else MaterialTheme.colorScheme.onSurface)
 
         Text(stringResource(R.string.plantio_grupo), fontSize = 12.sp, color = secundaria)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
