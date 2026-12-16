@@ -16,7 +16,7 @@
         "Reserva Do Cabacal"
       ],
       "contorno": true,
-      "contorno_fonte": "limites do IBGE no Click That Hood (Code for America), simplificados"
+      "contorno_fonte": "malha do IBGE"
     },
     "MA": {
       "fonte_pam": "SIDRA, tabela 5457",
@@ -64,7 +64,7 @@
         "Vargem Grande"
       ],
       "contorno": true,
-      "contorno_fonte": "limites do IBGE no Click That Hood (Code for America), simplificados"
+      "contorno_fonte": "malha do IBGE"
     },
     "TO": {
       "fonte_pam": "SIDRA, tabela 5457",
@@ -104,7 +104,7 @@
         "Tocantinopolis"
       ],
       "contorno": true,
-      "contorno_fonte": "limites do IBGE no Click That Hood (Code for America), simplificados"
+      "contorno_fonte": "malha do IBGE"
     },
     "RO": {
       "fonte_pam": "SIDRA, tabela 5457",
@@ -124,7 +124,7 @@
         "Vale Do Paraiso"
       ],
       "contorno": true,
-      "contorno_fonte": "limites do IBGE no Click That Hood (Code for America), simplificados"
+      "contorno_fonte": "malha do IBGE"
     }
   }
 }
