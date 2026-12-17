@@ -104,6 +104,10 @@ jobs:
 
       - name: Verifica invalidação do cache quando o modelo muda
         run: python -m pytest software/api_backend/test_estados.py -k "test_cache_do_estado or test_ping_suporta_get_e_head" -q
+
+      # O job pytest não instala o scikit-learn, e este teste treina o modelo.
+      - name: Histórico com a estimativa fora da amostra
+        run: python -m pytest software/dashboard_web/test_historico_fora_da_amostra.py -q
   diagnostico-mlp:
     runs-on: ubuntu-latest
     timeout-minutes: 30

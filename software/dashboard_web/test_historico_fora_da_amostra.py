@@ -10,6 +10,11 @@ from pathlib import Path
 import sys
 
 import numpy as np
+import pytest
+
+# O job pytest do CI não instala o scikit-learn; o api-cache, que instala,
+# roda este arquivo à parte.
+pytest.importorskip("sklearn")
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "software" / "api_backend"))
