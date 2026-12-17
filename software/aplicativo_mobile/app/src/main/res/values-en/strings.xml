@@ -166,6 +166,8 @@
     <string name="relatorio_ultimo_ibge">Latest IBGE figure, %1$d season: %2$s kg/ha.</string>
     <string name="relatorio_secao_preco">Price and result</string>
     <string name="relatorio_praca">Bag in %1$s: R$ %2$s (Agrolink, %3$s).</string>
+    <string name="relatorio_conab_semanal">Bag in the %1$s region: R$ %2$s (CONAB, week to %3$s).</string>
+    <string name="relatorio_conab_mensal">Bag in %1$s: R$ %2$s (CONAB, %3$s average).</string>
     <string name="relatorio_preco_referencia">Reference price: R$ %1$s per bag.</string>
     <string name="relatorio_resultado">Estimated result: R$ %1$s per hectare, with %2$s bags per hectare at R$ %3$s.</string>
     <string name="relatorio_secao_plantio">Planting window</string>
@@ -219,6 +221,8 @@
     <string name="preco_do_produtor">Your price, entered in Viability.</string>
     <string name="preco_da_praca">Quote for %1$s on %2$s (Agrolink).</string>
     <string name="preco_referencia_fonte">Reference price: %1$s.</string>
+    <string name="preco_da_conab_semanal">CONAB price for the %1$s region, week to %2$s.</string>
+    <string name="preco_da_conab_mensal">CONAB %1$s average (%2$s).</string>
     <string name="referencia_municipio_ano">%1$s in %2$d</string>
     <string name="mapa_indisponivel">Map unavailable offline</string>
     <string name="mapa_servidor">The map is drawn by the server. Connect to load it.</string>
@@ -360,6 +364,10 @@
     <string name="viab_preco_hoje">%1$s: R$ %2$s/bag</string>
     <string name="viab_praca_nota">Today\'s quote at the market (Agrolink); on the farm it can be lower, due to freight.</string>
     <string name="viab_chicago_nota">Chicago now + Pará\'s basis for the month; on the farm it can be lower.</string>
+    <string name="viab_conab_semanal_nota">Price received by farmers in the nearest immediate region, in the last week CONAB published. It covers the region, not a quote for the municipality.</string>
+    <string name="viab_conab_mensal_nota">Price received by farmers, monthly average in the state (CONAB). No market had a quote in the last week.</string>
+    <string name="preco_ref_semanal_rotulo">CONAB, %1$s region, to %2$s</string>
+    <string name="preco_ref_mensal_rotulo">CONAB, %1$s average (%2$s)</string>
     <string name="viab_em_uso">In use</string>
     <string name="viab_usar_preco">Use this price</string>
     <string name="viab_produtividade_min">yield</string>
@@ -370,6 +378,8 @@
     <string name="viab_custo_em">the cost on %1$s</string>
     <string name="viab_prod_modelo">the model\'s yield</string>
     <string name="viab_preco_praca">price of %1$s on %2$s (Agrolink)</string>
+    <string name="viab_preco_conab_semanal">CONAB price for the %1$s region, week to %2$s</string>
+    <string name="viab_preco_conab_mensal">CONAB %1$s average (%2$s)</string>
     <string name="viab_da_conab">CONAB %1$s (%2$s)</string>
     <string name="viab_voce_informou">You entered %1$s.</string>
     <string name="viab_preco_nao_muda">Your price does not change with the market by itself.</string>

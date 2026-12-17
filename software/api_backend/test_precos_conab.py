@@ -86,6 +86,31 @@ def test_semanal_regional_retorna_ultima_cotacao_por_regiao_sem_chamar_de_munici
     assert all(len(x["cod_ibge_regiao"]) == 6 for x in dados)
 
 
+def test_semanal_regional_traz_a_sede_da_regiao(tmp_path):
+    """A sede vem da tabela de municípios do estado, pelo nome, sem caixa nem acento."""
+    a = tmp_path / "regional.csv"
+    a.write_text(
+        "uf,cod_ibge_regiao,regiao_imediata,inicio,fim,preco_kg,preco_saca,unidade_medida,valor_original\n"
+        "MT,510017,Primavera Do Leste,2026-12-07,2026-12-11,2.36,141.6,60 KG,2.36\n"
+        "MT,510099,Região Inventada,2026-12-07,2026-12-11,2.3,138,60 KG,2.3\n"
+        "RO,110002,Ariquemes,2026-11-30,2026-12-04,2.18,130.8,60 KG,2.18\n",
+        encoding="utf-8")
+    mt = {x["regiao_imediata"]: x for x in pc.semanal_regional("MT", a)}
+    assert (mt["Primavera Do Leste"]["latitude"], mt["Primavera Do Leste"]["longitude"]) == (-15.544, -54.2811)
+    assert mt["Região Inventada"]["latitude"] is None and mt["Região Inventada"]["longitude"] is None
+    ro = pc.semanal_regional("RO", a)
+    assert (ro[0]["latitude"], ro[0]["longitude"]) == (-9.90571, -63.0325)
+
+
+def test_as_regioes_do_arquivo_coletado_tem_sede():
+    """Toda região que a coleta grava acha a sede: sem ela, o aplicativo não sabe qual é a mais perto."""
+    if not pc.ARQUIVO_REGIONAL.exists():
+        return
+    for uf in ("PA", "MT", "MA", "TO", "RO"):
+        sem_sede = [r["regiao_imediata"] for r in pc.semanal_regional(uf) if r["latitude"] is None]
+        assert not sem_sede, f"{uf}: regiões sem sede: {sem_sede}"
+
+
 def test_semanal_regional_ignora_linhas_invalidas_ou_de_outro_estado(tmp_path):
     a = tmp_path / "regional.csv"
     a.write_text(

@@ -316,7 +316,7 @@ class CapturasDeTelaTest {
         val r = montaRelatorio(app, DadosDoRelatorio(
             municipio = previsao.municipio, uf = "PA", hoje = hojePlantio,
             projecao = projecao, ultimoReal = ultimoObservado(previsao.historico),
-            praca = praca, precoUsado = praca?.valor,
+            precoDeHoje = praca?.comoReferencia(), precoUsado = praca?.valor,
             plantioCalendario = textoDoCalendario(app, plantio.calendario, hojePlantio),
             plantioZarc = textoDoZarc(app, estado, hojePlantio).first,
             plantioRegiao = plantio.calendario?.regiao,
