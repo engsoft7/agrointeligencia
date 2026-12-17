@@ -1,6 +1,6 @@
 # Política de privacidade do aplicativo AgroInteligência
 
-Última atualização: 16 de novembro de 2026 (versão 2.10.1 do aplicativo).
+Última atualização: 17 de dezembro de 2026 (versão 2.11.2 do aplicativo).
 
 O AgroInteligência é um aplicativo gratuito, sem anúncios e sem cadastro,
 desenvolvido como produto técnico de dissertação do Programa de Pós-Graduação
@@ -80,6 +80,23 @@ A posição do GPS para a previsão do tempo só é lida quando o produtor toca 
 "Minha localização" e autoriza o acesso à localização no Android. A
 autorização pode ser retirada a qualquer momento nas configurações do
 celular; a previsão volta então à sede do município.
+
+## Como apagar os dados
+
+- **No celular:** tudo o que o aplicativo guarda sai quando ele é
+  desinstalado, ou em Configurações > Apps > AgroInteligência >
+  Armazenamento > Limpar dados (os nomes mudam um pouco de um fabricante para
+  outro). O caderno da safra sai junto: exporte a planilha antes, se quiser
+  guardá-la. A posição guardada para a previsão do tempo também sai quando a
+  previsão volta à sede do município.
+- **No servidor:** não há cadastro nem conta a apagar, e a API não grava a
+  posição nem as consultas em banco de dados. O que fica são os registros de
+  acesso do Render, com a posição aproximada de cada consulta, apagados
+  automaticamente em até 30 dias.
+- **Pedido de exclusão:** pelo e-mail indicado em "Direitos do titular",
+  abaixo. A resposta diz o que havia e confirma a exclusão; como nada fica
+  guardado além dos registros de acesso, o pedido se resolve, no máximo, nos
+  mesmos 30 dias.
 
 ## Permissões
 
