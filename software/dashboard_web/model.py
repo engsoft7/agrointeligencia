@@ -128,6 +128,15 @@ class Estimador:
         # que a sustente. Simular chuva zero, por exemplo, já produziu colheita
         # ACIMA da média.
         self.faixas: dict[str, tuple[float, float]] = {}
+        # A estimativa de cada safra da base com o modelo treinado sem ela,
+        # guardada por validar(): (município, ano) -> (estimativa, referência).
+        # É o que estimar() devolve para uma safra passada sem clima informado.
+        # Antes devolvia a do modelo treinado com a própria safra e com o clima
+        # médio do município, e o histórico do app mostrava, ao lado do
+        # observado, uma reta (a média do município mais a tendência do
+        # estado) que nada tinha a ver com o erro típico informado ao lado
+        # dela, medido fora da amostra.
+        self.fora_da_amostra: dict[tuple[str, int], tuple[float, float]] = {}
 
     def treinar(self, df: pd.DataFrame) -> "Estimador":
         self.df = df
@@ -149,6 +158,7 @@ class Estimador:
     def validar(self, df: pd.DataFrame) -> dict:
         """Leave-one-year-out. É a única métrica que o painel reporta."""
         anos = [a for a in sorted(df["ano"].unique()) if (df["ano"] == a).sum() >= 4]
+        self.fora_da_amostra = {}
         y_obs, y_est, y_base = [], [], []
         for ano in anos:
             treino, teste = df[df["ano"] != ano], df[df["ano"] == ano]
@@ -157,8 +167,11 @@ class Estimador:
             sc = StandardScaler().fit(treino[FEATURES].values)
             mdl = _regressor()
             mdl.fit(sc.transform(treino[FEATURES].values), treino[ALVO].values - b_tr)
+            est = b_te + mdl.predict(sc.transform(teste[FEATURES].values))
+            for m, e, b in zip(teste["municipio"], est, b_te):
+                self.fora_da_amostra[(m, int(ano))] = (float(e), float(b))
             y_obs += list(teste[ALVO].values)
-            y_est += list(b_te + mdl.predict(sc.transform(teste[FEATURES].values)))
+            y_est += list(est)
             y_base += list(b_te)
         y_obs, y_est, y_base = map(np.array, (y_obs, y_est, y_base))
         self.rmse = float(np.sqrt(mean_squared_error(y_obs, y_est)))
@@ -192,9 +205,29 @@ class Estimador:
         return limitado, fora
 
     def estimar(self, municipio: str, ano: int, clima: dict | None = None) -> dict:
-        """Estimativa pontual, sempre acompanhada da margem de erro."""
+        """Estimativa pontual, sempre acompanhada da margem de erro.
+
+        Para uma safra da base, sem clima informado, a estimativa é a da
+        validação: o modelo treinado sem aquela safra, com o clima observado
+        nela (ver fora_da_amostra). É a mesma conta de que sai o erro típico.
+        """
         if self.modelo is None or self.df is None:
             raise RuntimeError("chame treinar() antes de estimar()")
+
+        # getattr: um estimador gravado antes deste campo existir não o tem.
+        guardada = getattr(self, "fora_da_amostra", {}).get((municipio, int(ano))) if clima is None else None
+        if guardada is not None:
+            estimativa, base = guardada
+            margem = self.rmse if self.rmse else float("nan")
+            return {
+                "estimativa_kg_ha": estimativa,
+                "baseline_kg_ha": base,
+                "correcao_climatica_kg_ha": estimativa - base,
+                "margem_kg_ha": margem,
+                "fora_da_faixa": [],
+                "intervalo": (estimativa - margem, estimativa + margem),
+                "origem_das_variaveis": "clima observado na safra, modelo treinado sem ela",
+            }
 
         base = float(_baseline(self.df, pd.Series([municipio]), pd.Series([ano]))[0])
 
