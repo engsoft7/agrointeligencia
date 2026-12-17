@@ -24,7 +24,7 @@ class RelatorioTest {
         municipio = "Paragominas", uf = "PA", hoje = LocalDate.of(2026, 11, 14),
         projecao = PrevisaoHistorico(2027, 3150.0, 0.0, 420.0),
         ultimoReal = PrevisaoHistorico(2025, 3300.0, 3310.0, 0.0),
-        praca = PracaPara("Paragominas", "PA", 133.12, "2026-11-13"),
+        precoDeHoje = PracaPara("Paragominas", "PA", 133.12, "2026-11-13").comoReferencia(),
         precoUsado = 133.12, resultadoPorHa = 1234.5, sacasPorHa = 52.5,
         plantioCalendario = "Semeadura permitida até 28/02/2027",
         plantioZarc = "ZARC hoje: risco de 30% (Grupo II, AD3)", plantioRegiao = "II",
@@ -50,6 +50,19 @@ class RelatorioTest {
         assertEquals("Semeadura permitida até 28/02/2027 (Região II do estado na portaria).", r.secoes[2].linhas[0])
         assertEquals("ZARC hoje: risco de 30% (Grupo II, AD3).", r.secoes[2].linhas[1])
         assertEquals("Área plantada: 120,0 ha; custos lançados: R$ 33.600,00.", r.secoes[3].linhas[0])
+    }
+
+    @Test
+    fun precoDaConabDizARegiaoOuOMes() {
+        // Sem praça em dia, o preço de hoje é o da CONAB, e a linha diz de onde.
+        val semanal = dados.copy(municipio = "Cerejeiras", uf = "RO",
+            precoDeHoje = PrecoDeReferencia(121.2, OrigemDoPreco.CONAB_SEMANAL, "Vilhena", "2026-12-04"))
+        assertEquals("Saca na região de Vilhena: R$ 121,20 (CONAB, semana até 04/12).",
+                     montaRelatorio(app, semanal).secoes[1].linhas[0])
+        val mensal = dados.copy(municipio = "Cerejeiras", uf = "RO",
+            precoDeHoje = PrecoDeReferencia(124.8, OrigemDoPreco.CONAB_MENSAL, "RO", "2026-11"))
+        assertEquals("Saca em RO: R$ 124,80 (CONAB, média de novembro).",
+                     montaRelatorio(app, mensal).secoes[1].linhas[0])
     }
 
     @Test

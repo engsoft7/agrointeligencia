@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  *
  * auditoria_numeros.py (auditoria-app.yml) grava em build/auditoria/api as
  * respostas da API em produção. Aqui cada município passa pelas mesmas funções
- * que as telas chamam (projecaoDaSafra, pracaParaUsar, sacasDoCampo,
+ * que as telas chamam (projecaoDaSafra, precoDeReferencia, sacasDoCampo,
  * resultadoPorHectare, pontoDeEquilibrio), e o teste confere que as telas
  * dizem a mesma coisa umas às outras e que os números são plausíveis. Grava
  * build/auditoria/telas.csv com o que cada tela mostraria.
@@ -58,10 +58,13 @@ class AuditoriaTest {
             if (proj.rendimento_predito !in 1000.0..6000.0) falhas += "$m: projeção implausível (${proj.rendimento_predito} kg/ha)"
             if (proj.margem_erro <= 0) falhas += "$m: projeção sem erro típico"
 
-            // Preço padrão: a praça em dia mais perto; sem ela, a CONAB.
+            // Preço padrão: o de hoje (a praça em dia mais perto; sem ela, a CONAB
+            // semanal da região ou a média do mês); sem ele, o levantamento da CONAB.
             val praca = pracaParaUsar(m, pracas, hoje)
             if (praca != null && !cotacaoEmDia(praca, hoje)) falhas += "$m: praça ${praca.praca} parada (${praca.data})"
-            val preco = praca?.valor ?: fin.soja_preco_saca
+            val referencia = precoDeReferencia(m, pracas, mercado?.conab_semanal_regional.orEmpty(),
+                                               mercado?.conab_mensal, hoje)
+            val preco = referencia?.valor ?: fin.soja_preco_saca
             if (preco !in 50.0..300.0) falhas += "$m: preço implausível ($preco)"
 
             // Viabilidade: o campo de produtividade com uma casa, e a conta.
@@ -90,8 +93,8 @@ class AuditoriaTest {
 
             linhas += listOf(
                 m, proj.ano, "%.0f".format(proj.rendimento_predito), scResumo, scCampo, "%.0f".format(proj.margem_erro),
-                obs?.ano ?: "", obs?.rendimento_real?.let { "%.0f".format(it) } ?: "", praca?.praca ?: "CONAB",
-                praca?.data ?: "", "%.2f".format(preco), "%.2f".format(receita), "%.2f".format(custo), "%.2f".format(viab.valor),
+                obs?.ano ?: "", obs?.rendimento_real?.let { "%.0f".format(it) } ?: "", referencia?.lugar ?: "CONAB",
+                referencia?.data ?: "", "%.2f".format(preco), "%.2f".format(receita), "%.2f".format(custo), "%.2f".format(viab.valor),
                 "%.1f".format(viab.valor / custo * 100), equilibrio?.let { ceil(it).toInt() } ?: "",
                 "%.2f".format(cartao.valor), lacunas.joinToString(" ")
             ).joinToString(";")

@@ -11,13 +11,21 @@ pelo merge automático da coleta, sem mexer no código.
 Vai à tela Mercado do aplicativo e ao painel como referência oficial, ao lado
 da cotação do dia da Agrolink: é preço de porteira, sem frete até o porto, e é
 a média do mês. O mês vai sempre junto, para a tela não passar o número de um
-mês passado por preço de hoje. O preço padrão da simulação continua o do
-levantamento de custos (financas.py), que é da mesma praça do custo.
+mês passado por preço de hoje.
+
+Desde o aplicativo 2.11.2, a semana regional e a média do mês também entram
+como preço padrão da Viabilidade quando nenhuma praça tem cotação da última
+semana: primeiro a região mais perto do município, com a semana de até 21
+dias, depois a média do estado de até dois meses antes. Só sem as duas o
+padrão volta ao levantamento de custos (financas.py), que pode ter meses
+(Pracas.kt, precoDeReferencia).
 """
 from __future__ import annotations
 
 import csv
+import functools
 import threading
+import unicodedata
 from pathlib import Path
 
 ARQUIVO = Path(__file__).resolve().parents[2] / "pesquisa" / "dados" / "conab" / "precos_soja_mensal_uf.csv"
@@ -77,6 +85,40 @@ def mensal(uf: str, arquivo: Path | None = None) -> dict | None:
 
 
 
+def _chave(nome: str) -> str:
+    """Nome sem acento, sem caixa e sem espaço repetido.
+
+    A CONAB grava "Primavera Do Leste"; o IBGE, "Primavera do Leste".
+    """
+    sem_acento = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode()
+    return " ".join(sem_acento.lower().split())
+
+
+@functools.lru_cache(maxsize=None)
+def _sedes_por_nome(uf: str) -> dict[str, tuple[float, float]]:
+    """Nome da sede → (latitude, longitude), de todos os municípios do estado.
+
+    Vem de pesquisa/dados/estados/municipios_<UF>.csv (municipios_para.csv no
+    Pará), a mesma tabela das sedes das praças em estados.py. O arquivo não muda
+    com o processo no ar: lido uma vez por estado.
+    """
+    import estados  # só quando a sede é pedida: mensal() continua sem depender dele
+
+    e = estados.estado(uf)
+    if e is None:
+        return {}
+    return {_chave(nome): (lat, lon) for nome, lat, lon in estados.sedes(e).values()}
+
+
+def _sede_da_regiao(uf: str, nome: str) -> tuple[float, float] | None:
+    """A sede da região imediata, que dá nome a ela; None se não for achada."""
+    try:
+        return _sedes_por_nome(uf.upper()).get(_chave(nome))
+    except (ImportError, OSError, ValueError, KeyError) as e:
+        print(f"[precos_conab] sedes de {uf}: {type(e).__name__}: {e}", flush=True)
+        return None
+
+
 # A semana anterior só conta para a variação quando é a semana de antes mesmo
 # (ou a de antes dela, se a CONAB pulou um feriado): comparar com um preço de
 # meses atrás chamaria de "variação na semana" o que não é.
@@ -93,6 +135,10 @@ def semanal_regional(uf: str, arquivo: Path | None = None) -> list[dict]:
     MAX_DIAS_SEMANA_ANTERIOR dias antes da última: "preco_anterior_saca",
     "inicio_anterior" e "variacao_saca" (última menos anterior, em R$/saca).
     Sem semana anterior próxima, os três vêm nulos.
+
+    "latitude" e "longitude" são as da sede da região, o município que dá
+    nome a ela, para o aplicativo achar a região mais perto do município
+    escolhido; nulas quando a sede não é achada pelo nome.
     """
     from datetime import date
 
@@ -122,6 +168,8 @@ def semanal_regional(uf: str, arquivo: Path | None = None) -> list[dict]:
         datas = sorted(por_inicio)
         ultima = dict(por_inicio[datas[-1]])
         ultima.update(preco_anterior_saca=None, inicio_anterior=None, variacao_saca=None)
+        sede = _sede_da_regiao(uf, ultima["regiao_imediata"])
+        ultima.update(latitude=sede[0] if sede else None, longitude=sede[1] if sede else None)
         if len(datas) > 1:
             anterior = por_inicio[datas[-2]]
             dias = (date.fromisoformat(ultima["inicio"]) - date.fromisoformat(anterior["inicio"])).days

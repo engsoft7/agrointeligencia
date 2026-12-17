@@ -466,12 +466,17 @@ fun AgroDashboard(abaInicial: Int = 0) {
         }
     }
 
-    // Um preço padrão para o app inteiro: a cotação do dia na praça do Pará mais
-    // perto do município (Agrolink) e, sem ela, o levantamento da CONAB. Antes a
-    // Viabilidade, o Histórico e a Estimativa no campo podiam usar preços
-    // diferentes para a mesma lavoura.
+    // Um preço padrão para o app inteiro: o de hoje (precoDeReferencia, em
+    // Pracas.kt: a praça do dia, a CONAB semanal da região mais perto ou a
+    // média do mês no estado) e, sem ele, o levantamento de custos da CONAB.
+    // Antes a Viabilidade, o Histórico e a Estimativa no campo podiam usar
+    // preços diferentes para a mesma lavoura. A praça do dia continua à parte
+    // para os alertas de preço, que são de praça.
     val pracaHoje = pracaParaUsar(selectedMunicipio, mercadoHoje?.pracasDoEstado().orEmpty(), sedes = sedes)
-    val precoPadraoAtual: Double? = pracaHoje?.valor ?: kpis?.soja_preco_saca
+    val precoDeHoje = precoDeReferencia(selectedMunicipio, mercadoHoje?.pracasDoEstado().orEmpty(),
+                                        mercadoHoje?.conab_semanal_regional.orEmpty(), mercadoHoje?.conab_mensal,
+                                        sedes = sedes)
+    val precoPadraoAtual: Double? = precoDeHoje?.valor ?: kpis?.soja_preco_saca
 
     // O resumo para compartilhar (Relatorio.kt) e para ouvir (Fala.kt), com os
     // números que as telas mostram: a produtividade e o preço do produtor
@@ -489,7 +494,7 @@ fun AgroDashboard(abaInicial: Int = 0) {
         val dados = DadosDoRelatorio(
             municipio = prev.municipio, uf = uf, hoje = hoje,
             projecao = projecao, ultimoReal = ultimoObservado(prev.historico),
-            praca = pracaHoje.takeIf { sharedPrefs.valorDoProdutor(PREF_PRECO) == null },
+            precoDeHoje = precoDeHoje.takeIf { sharedPrefs.valorDoProdutor(PREF_PRECO) == null },
             precoUsado = preco, resultadoPorHa = resultado, sacasPorHa = sacas,
             plantioCalendario = plantio.dados?.let { textoDoCalendario(context, it.calendario, hoje) },
             plantioZarc = plantio.dados?.let { textoDoZarc(context, plantio, hoje).first },
@@ -720,7 +725,7 @@ fun AgroDashboard(abaInicial: Int = 0) {
                         precoPadrao = precoDoProdutor ?: precoPadraoAtual,
                         fontePreco = when {
                             precoDoProdutor != null -> stringResource(R.string.preco_do_produtor)
-                            pracaHoje != null -> stringResource(R.string.preco_da_praca, pracaHoje.praca, dataCurta(pracaHoje.data))
+                            precoDeHoje != null -> precoDeHoje.fonte(context)
                             else -> kpis?.fonte_preco?.let { stringResource(R.string.preco_referencia_fonte, it) }
                         },
                         referenciaKgHa = projecao?.rendimento_predito,
@@ -917,7 +922,9 @@ fun AgroDashboard(abaInicial: Int = 0) {
                                     TituloSecao(Icons.Filled.MonetizationOn, stringResource(R.string.secao_viabilidade),
                                                 Modifier.padding(top = 8.dp))
                                     ResumoFinanceiroCard(projecao, k, mercadoHoje?.para,
-                                                         mercadoHoje?.pracasDoEstado().orEmpty(), selectedMunicipio, sedes)
+                                                         mercadoHoje?.pracasDoEstado().orEmpty(), selectedMunicipio, sedes,
+                                                         mercadoHoje?.conab_semanal_regional.orEmpty(),
+                                                         mercadoHoje?.conab_mensal)
                                 }
                             }
                             item {

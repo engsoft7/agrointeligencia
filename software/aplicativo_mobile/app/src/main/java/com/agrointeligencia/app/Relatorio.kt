@@ -37,7 +37,9 @@ data class DadosDoRelatorio(
     val hoje: LocalDate,
     val projecao: PrevisaoHistorico? = null,
     val ultimoReal: PrevisaoHistorico? = null,
-    val praca: PracaPara? = null,
+    // O preço de hoje (praça, CONAB semanal ou média do mês), quando é ele que
+    // entra na conta; nulo quando o produtor informou o dele.
+    val precoDeHoje: PrecoDeReferencia? = null,
     val precoUsado: Double? = null,
     val resultadoPorHa: Double? = null,
     val sacasPorHa: Double? = null,
@@ -67,7 +69,7 @@ fun montaRelatorio(context: Context, d: DadosDoRelatorio): Relatorio {
     if (produtividade.isNotEmpty()) secoes += SecaoRelatorio(context.getString(R.string.relatorio_secao_produtividade), produtividade)
 
     val preco = mutableListOf<String>()
-    d.praca?.let { preco += context.getString(R.string.relatorio_praca, it.praca, reais(it.valor), dataCurta(it.data)) }
+    d.precoDeHoje?.let { preco += textoDoPrecoDeHoje(context, it) }
         ?: d.precoUsado?.let { preco += context.getString(R.string.relatorio_preco_referencia, reais(it)) }
     if (d.resultadoPorHa != null && d.sacasPorHa != null && d.precoUsado != null) {
         val r = d.resultadoPorHa
@@ -208,4 +210,11 @@ fun compartilhaArquivo(context: Context, arquivo: File, tipo: String): Boolean {
     } catch (_: ActivityNotFoundException) {
         false
     }
+}
+
+/** A linha do preço no resumo, com a fonte de cada origem. */
+internal fun textoDoPrecoDeHoje(context: Context, p: PrecoDeReferencia): String = when (p.origem) {
+    OrigemDoPreco.PRACA -> context.getString(R.string.relatorio_praca, p.lugar, reais(p.valor), dataCurta(p.data))
+    OrigemDoPreco.CONAB_SEMANAL -> context.getString(R.string.relatorio_conab_semanal, p.lugar, reais(p.valor), dataCurta(p.data))
+    OrigemDoPreco.CONAB_MENSAL -> context.getString(R.string.relatorio_conab_mensal, p.lugar, reais(p.valor), nomeDoMes(p.data))
 }

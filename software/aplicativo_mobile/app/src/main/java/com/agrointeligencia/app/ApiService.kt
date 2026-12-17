@@ -260,7 +260,11 @@ data class PrecoConabRegional(
     val preco_saca: Double,
     val fonte: String? = null,
     // Última semana menos a anterior, em R$/saca; nulo sem semana anterior próxima.
-    val variacao_saca: Double? = null
+    val variacao_saca: Double? = null,
+    // A sede da região (o município que dá nome a ela), para achar a mais perto
+    // do município escolhido; nulas com a API anterior à do app 2.11.2.
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
 
 data class MercadoResponse(
