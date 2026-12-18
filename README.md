@@ -116,6 +116,14 @@ pip install -r requirements.txt -r requirements-pesquisa.txt
 
 Abra `software/aplicativo_mobile/` no Android Studio. Os workflows do GitHub também compilam o aplicativo e executam testes automatizados.
 
+### Exemplos e testes
+
+Veja [docs/exemplos_de_uso.md](docs/exemplos_de_uso.md) para consultas à API, execução local, testes e reprodução dos resultados da pesquisa.
+
+## Contribuir
+
+Relatos de problemas, dúvidas e pull requests são bem-vindos: veja o [CONTRIBUTING.md](CONTRIBUTING.md). *Contributions in English are welcome too.*
+
 ## Qualidade e segurança
 
 - [GitHub Actions](https://github.com/engsoft7/agrointeligencia/actions) executa testes, análises e automações.
