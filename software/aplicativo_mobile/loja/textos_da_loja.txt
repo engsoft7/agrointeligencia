@@ -39,7 +39,7 @@ PREÇO DA SOJA
 
 VIABILIDADE DA SAFRA
 • Receita, custo, margem e ponto de equilíbrio por hectare, com os seus números.
-• Parte da cotação da praça mais perto e do custo da CONAB, com aviso quando o levantamento é antigo.
+• Parte da praça mais perto (sem ela, da CONAB na região) e do custo da CONAB; avisa se o custo é antigo.
 
 FEITO PARA O CAMPO
 • Funciona sem internet com os últimos dados carregados.

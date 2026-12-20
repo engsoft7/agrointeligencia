@@ -424,8 +424,8 @@
 
     <!-- Sobre, fontes oficiais e localização (Sobre.kt, FontesOficiais.kt, Localizacao.kt) -->
     <string name="sobre_titulo">Origem dos Dados &amp; IA</string>
-    <string name="sobre_preco_custo_pa">Preço padrão: cotação do dia na praça %1$s mais perto (Agrolink); sem ela, o preço de porteira da CONAB. Custo: %3$s. A CONAB não levanta custo de soja no Pará; Pedro Afonso (TO) é a praça mais próxima. Preço e custo são editáveis na Viabilidade.</string>
-    <string name="sobre_preco_custo_outro">Preço padrão: cotação do dia na praça %1$s mais perto (Agrolink); sem ela, o preço de porteira da CONAB. Custo: %3$s, a praça da CONAB no estado mais perto do município. Preço e custo são editáveis na Viabilidade.</string>
+    <string name="sobre_preco_custo_pa">Preço padrão: cotação do dia na praça %1$s mais perto (Agrolink); sem ela, o preço recebido pelo produtor que a CONAB publica toda semana para a região mais perto ou, sem ele, a média do mês no estado; sem nenhum dos dois, o preço do levantamento de custo da CONAB. Custo: %3$s. A CONAB não levanta custo de soja no Pará; Pedro Afonso (TO) é a praça mais próxima. Preço e custo são editáveis na Viabilidade.</string>
+    <string name="sobre_preco_custo_outro">Preço padrão: cotação do dia na praça %1$s mais perto (Agrolink); sem ela, o preço recebido pelo produtor que a CONAB publica toda semana para a região mais perto ou, sem ele, a média do mês no estado; sem nenhum dos dois, o preço do levantamento de custo da CONAB. Custo: %3$s, a praça da CONAB no estado mais perto do município. Preço e custo são editáveis na Viabilidade.</string>
     <string name="sobre_custo_offline">CONAB (levantamento indisponível offline)</string>
     <string name="sobre_r2_modelo">R² do modelo</string>
     <string name="sobre_r2_tendencia">R² da tendência (referência)</string>
