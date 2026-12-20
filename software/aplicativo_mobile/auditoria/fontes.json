@@ -1,6 +1,6 @@
 {
- "em": "06/11/2026 15:25",
- "api": "https://agrointeligencia-api.onrender.com",
+ "em": "20/12/2026 13:38",
+ "api": "https://api.engsoft7.com.br",
  "conferencias": [
   {
    "grupo": "Municípios",
@@ -20,7 +20,7 @@
   },
   {
    "grupo": "Produtividade (IBGE)",
-   "item": "521 safras município a município",
+   "item": "543 safras município a município",
    "situacao": "ok",
    "app": null,
    "fonte": null,
@@ -30,49 +30,49 @@
    "grupo": "Praças do Pará (Agrolink)",
    "item": "Barcarena",
    "situacao": "ok",
-   "app": "R$ 149.50 em 2026-11-06",
-   "fonte": "R$ 149.50 em 2026-11-06",
+   "app": "R$ 155.00 em 2026-12-18",
+   "fonte": "R$ 155.00 em 2026-12-18",
    "nota": ""
   },
   {
    "grupo": "Praças do Pará (Agrolink)",
    "item": "Paragominas",
    "situacao": "ok",
-   "app": "R$ 133.12 em 2026-10-05",
-   "fonte": "R$ 133.12 em 2026-10-05",
+   "app": "R$ 143.93 em 2026-12-15",
+   "fonte": "R$ 143.93 em 2026-12-15",
    "nota": ""
   },
   {
    "grupo": "Praças do Pará (Agrolink)",
    "item": "Redenção",
    "situacao": "ok",
-   "app": "R$ 149.50 em 2026-11-06",
-   "fonte": "R$ 149.50 em 2026-11-06",
+   "app": "R$ 155.00 em 2026-12-18",
+   "fonte": "R$ 155.00 em 2026-12-18",
    "nota": ""
   },
   {
    "grupo": "Chicago (CBOT)",
    "item": "R$/saca",
    "situacao": "ok",
-   "app": "R$ 143.69",
-   "fonte": "R$ 143.77",
-   "nota": "diferença -0.05% (as duas leituras têm minutos de distância)"
+   "app": "R$ 158.45",
+   "fonte": "R$ 158.86",
+   "nota": "diferença -0.26% (as duas leituras têm minutos de distância)"
   },
   {
    "grupo": "Chicago (CBOT)",
    "item": "conversão da própria API",
-   "situacao": "ok",
-   "app": "R$ 143.69",
-   "fonte": "R$ 143.69",
+   "situacao": "divergente",
+   "app": "R$ 158.45",
+   "fonte": "R$ 158.86",
    "nota": "US$/bushel × 2,2046 bushels/saca × câmbio"
   },
   {
    "grupo": "Média do Pará estimada",
    "item": "Chicago + base",
    "situacao": "ok",
-   "app": "R$ 143.83",
-   "fonte": "R$ 143.83",
-   "nota": "base de 2026-11: R$ +0.14"
+   "app": "R$ 151.63",
+   "fonte": "R$ 151.63",
+   "nota": "base de 2026-12: R$ -6.82"
   },
   {
    "grupo": "Custo e preço (CONAB)",
@@ -142,7 +142,7 @@
    "grupo": "Custo e preço (CONAB)",
    "item": "idade do levantamento",
    "situacao": "ok",
-   "app": 8,
+   "app": 9,
    "fonte": "MAR-2026",
    "nota": "meses desde o levantamento; o app avisa o produtor"
   },
@@ -174,16 +174,16 @@
    "grupo": "Avisos (INMET)",
    "item": "Dom Eliseu",
    "situacao": "ok",
-   "app": 0,
-   "fonte": 0,
+   "app": 1,
+   "fonte": 1,
    "nota": ""
   },
   {
    "grupo": "Avisos (INMET)",
    "item": "Novo Progresso",
    "situacao": "ok",
-   "app": 1,
-   "fonte": 1,
+   "app": 0,
+   "fonte": 0,
    "nota": ""
   },
   {
