@@ -416,8 +416,8 @@
 
     <!-- Sobre, fontes oficiais e localização (Sobre.kt, FontesOficiais.kt, Localizacao.kt) -->
     <string name="sobre_titulo">Data sources &amp; AI</string>
-    <string name="sobre_preco_custo_pa">Default price: today\'s quote at the nearest market in %2$s (Agrolink); without it, CONAB\'s farm-gate price. Cost: %3$s. CONAB does not survey soybean costs in Pará; Pedro Afonso (TO) is the nearest survey location. Price and cost can be edited in Viability.</string>
-    <string name="sobre_preco_custo_outro">Default price: today\'s quote at the nearest market in %2$s (Agrolink); without it, CONAB\'s farm-gate price. Cost: %3$s, the CONAB survey location in the state nearest to the municipality. Price and cost can be edited in Viability.</string>
+    <string name="sobre_preco_custo_pa">Default price: today\'s quote at the nearest market in %2$s (Agrolink); without it, the farm-gate price CONAB publishes every week for the nearest region or, without that, the state\'s monthly average; without either, the price in CONAB\'s cost survey. Cost: %3$s. CONAB does not survey soybean costs in Pará; Pedro Afonso (TO) is the nearest survey location. Price and cost can be edited in Viability.</string>
+    <string name="sobre_preco_custo_outro">Default price: today\'s quote at the nearest market in %2$s (Agrolink); without it, the farm-gate price CONAB publishes every week for the nearest region or, without that, the state\'s monthly average; without either, the price in CONAB\'s cost survey. Cost: %3$s, the CONAB survey location in the state nearest to the municipality. Price and cost can be edited in Viability.</string>
     <string name="sobre_custo_offline">CONAB (survey unavailable offline)</string>
     <string name="sobre_r2_modelo">Model R²</string>
     <string name="sobre_r2_tendencia">Trend R² (reference)</string>
