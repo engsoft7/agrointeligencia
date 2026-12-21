@@ -1,7 +1,7 @@
 [versions]
 agp = "9.5.3"
 kotlin = "2.4.21"
-coreKtx = "1.19.0"
+coreKtx = "1.20.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
@@ -11,7 +11,7 @@ composeBom = "2026.06.01"
 retrofit = "3.0.0"
 coroutines = "1.11.0"
 robolectric = "4.18.1"
-roborazzi = "1.81.0"
+roborazzi = "1.82.0"
 litert = "1.4.0"
 
 [libraries]
