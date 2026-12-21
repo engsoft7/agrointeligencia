@@ -81,6 +81,38 @@ def notas_da_versao(texto: str) -> str:
     return corte.rstrip(",;:") + "…"
 
 
+# O título do Release começa pela versão da pesquisa e a do app ("v2.8.2 — App
+# 2.11.2: ..."), que não dizem nada a quem lê a loja.
+PREFIXO_DO_TITULO = re.compile(r"^\s*v?\d+(\.\d+)*\s*[—–-]\s*(App\s+\d+(\.\d+)*\s*:\s*)?")
+CABECALHO_NOVIDADES = re.compile(r"^\s*VERS[ÃA]O\s+(\S+)\s*$", re.IGNORECASE)
+
+
+def titulo_sem_versao(titulo: str) -> str:
+    """O título do Release sem as versões do começo, com a primeira letra maiúscula."""
+    texto = PREFIXO_DO_TITULO.sub("", titulo, count=1).strip()
+    return texto[:1].upper() + texto[1:] if texto else titulo.strip()
+
+
+def notas_para_a_loja(titulo: str, novidades: str | Path | None = None, versao: str | None = None) -> str:
+    """As notas da versão que o usuário lê na loja.
+
+    Se loja/novidades.txt existe e começa por "VERSÃO <versionName>" da versão
+    enviada, o texto abaixo dessa linha são as notas. Senão, o título do
+    Release sem as versões do começo. Um arquivo de outra versão é ignorado,
+    para notas velhas não irem para uma versão nova.
+    """
+    if novidades and versao and Path(novidades).is_file():
+        linhas = Path(novidades).read_text(encoding="utf-8").splitlines()
+        while linhas and not linhas[0].strip():
+            linhas.pop(0)
+        if linhas:
+            m = CABECALHO_NOVIDADES.match(linhas[0])
+            corpo = "\n".join(linhas[1:]).strip()
+            if m and m.group(1) == versao and corpo:
+                return corpo
+    return titulo_sem_versao(titulo)
+
+
 def cliente(credencial_json: str):
     """O cliente da API da Play, com a chave da conta de serviço."""
     from google.oauth2 import service_account
@@ -471,6 +503,9 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("aab", nargs="?")
     ap.add_argument("notas", nargs="?", default="")
+    ap.add_argument("--novidades", metavar="ARQUIVO",
+                    help="loja/novidades.txt: notas escritas para a loja, usadas se a versão bater")
+    ap.add_argument("--versao", help="o versionName enviado, para conferir com o arquivo de novidades")
     ap.add_argument("--faixa", default=os.environ.get("PLAY_FAIXA") or None,
                     help="a faixa de envio; sem ela, a mais alta em que o app já tem versão")
     ap.add_argument("--faixas", action="store_true", help="só lista as faixas do app na loja")
@@ -515,7 +550,7 @@ def main(argv: list[str]) -> int:
             return 1
         print(f"Faixa de envio: {faixa} ({NOMES.get(faixa, 'faixa de teste própria')}), "
               "a mais alta em que o app já tem versão.")
-    return envia(api, args.aab, args.notas, faixa)
+    return envia(api, args.aab, notas_para_a_loja(args.notas, args.novidades, args.versao), faixa)
 
 
 if __name__ == "__main__":

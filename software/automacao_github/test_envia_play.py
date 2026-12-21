@@ -24,6 +24,27 @@ def test_sem_chave_nao_envia(monkeypatch, capsys):
     assert "não configurado" in capsys.readouterr().out
 
 
+def test_titulo_do_release_perde_as_versoes():
+    titulo = "v2.8.2 — App 2.11.2: preço da saca pela CONAB quando a praça está parada"
+    assert envia_play.notas_para_a_loja(titulo) == "Preço da saca pela CONAB quando a praça está parada"
+
+
+def test_titulo_sem_versao_fica_igual():
+    assert envia_play.notas_para_a_loja("Janela de plantio nova") == "Janela de plantio nova"
+
+
+def test_novidades_da_mesma_versao_sao_as_notas(tmp_path):
+    arq = tmp_path / "novidades.txt"
+    arq.write_text("VERSÃO 2.12.0\n• Preço da saca mais rápido.\n• Mapa novo.\n", encoding="utf-8")
+    assert envia_play.notas_para_a_loja("v2.9.0 — App 2.12.0: x", arq, "2.12.0") == "• Preço da saca mais rápido.\n• Mapa novo."
+
+
+def test_novidades_de_outra_versao_sao_ignoradas(tmp_path):
+    arq = tmp_path / "novidades.txt"
+    arq.write_text("VERSÃO 2.11.2\n• Antigo.\n", encoding="utf-8")
+    assert envia_play.notas_para_a_loja("v2.9.0 — App 2.12.0: mapa novo", arq, "2.12.0") == "Mapa novo"
+
+
 # ── uma API de mentira, com as mesmas chamadas encadeadas da de verdade ──────
 
 class Recusa(Exception):

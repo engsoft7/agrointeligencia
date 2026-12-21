@@ -174,7 +174,8 @@ jobs:
       # O mesmo .aab vai à Google Play, pela API oficial (envia_play.py), quando
       # o segredo da conta de serviço do Play Console está configurado. Sem ele,
       # o passo só avisa, e o envio continua manual, pelo .aab do Release. As
-      # notas da versão na loja são o título do Release. A faixa é a da variável
+      # notas da versão na loja são as de loja/novidades.txt, se o arquivo é da
+      # versão enviada, ou o título do Release sem as versões do começo. A faixa é a da variável
       # PLAY_FAIXA ou, sem ela, a mais alta em que o app já tem versão.
       - name: Envia à Google Play
         if: steps.chave.outputs.presente == 'sim' && env.ETIQUETA != ''
@@ -192,7 +193,9 @@ jobs:
           /tmp/play/bin/pip install --quiet google-api-python-client google-auth
           aab=$(find app/build/outputs -name '*.aab' | head -1)
           notas=$(gh release view "$ETIQUETA" --repo "${{ github.repository }}" --json name -q .name)
-          /tmp/play/bin/python ../automacao_github/envia_play.py "$aab" "$notas"
+          versao=$(sed -n 's/^ *versionName *= *"\(.*\)".*/\1/p' app/build.gradle.kts)
+          /tmp/play/bin/python ../automacao_github/envia_play.py "$aab" "$notas" \
+            --novidades loja/novidades.txt --versao "$versao"
 
       # O runner é efêmero, mas apagar é barato e evita que a chave sobreviva
       # num passo posterior que alguém acrescente sem pensar nisso.
