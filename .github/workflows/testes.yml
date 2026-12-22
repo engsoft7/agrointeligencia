@@ -100,10 +100,15 @@ jobs:
 
       - name: Instala dependências da API e do painel
         # AnyIO 4.14.2 ainda emite aviso de compatibilidade com pytest 9; manter pytest 8 no CI.
-        run: python -m pip install 'pytest>=8,<9' -r software/api_backend/requirements.txt -r software/dashboard_web/requirements.txt
+        # httpx2 é só para o TestClient do Starlette nos testes; a API em produção não usa.
+        run: python -m pip install 'pytest>=8,<9' httpx2 -r software/api_backend/requirements.txt -r software/dashboard_web/requirements.txt
 
-      - name: Verifica invalidação do cache quando o modelo muda
-        run: python -m pytest software/api_backend/test_estados.py -k "test_cache_do_estado or test_ping_suporta_get_e_head" -q
+      # O job pytest não instala FastAPI nem scikit-learn, e os testes que sobem
+      # a API (test_estados, test_erros_internos, test_contador) ficavam de fora
+      # lá. Aqui roda a pasta inteira, incluindo a invalidação do cache quando o
+      # modelo muda (test_cache_do_estado).
+      - name: Testes da API com as dependências completas
+        run: python -m pytest software/api_backend -q
 
       # O job pytest não instala o scikit-learn, e este teste treina o modelo.
       - name: Histórico com a estimativa fora da amostra
