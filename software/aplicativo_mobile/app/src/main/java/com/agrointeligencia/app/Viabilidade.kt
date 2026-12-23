@@ -208,16 +208,14 @@ internal fun SharedPreferences.esquecerDoProdutor(vararg chaves: String) {
     editor.apply()
 }
 
-/** O rótulo curto do preço padrão, ao lado do valor: "Paragominas, 15/12"; "CONAB, região de Ariquemes, até 04/12". */
+/** O rótulo curto do preço padrão, ao lado do valor: "CONAB, região de Ariquemes, até 04/12". */
 fun PrecoDeReferencia.rotulo(context: Context): String = when (origem) {
-    OrigemDoPreco.PRACA -> "$lugar, ${dataCurta(data)}"
     OrigemDoPreco.CONAB_SEMANAL -> context.getString(R.string.preco_ref_semanal_rotulo, lugar, dataCurta(data))
     OrigemDoPreco.CONAB_MENSAL -> context.getString(R.string.preco_ref_mensal_rotulo, nomeDoMes(data), lugar)
 }
 
 /** A frase da fonte do preço padrão, como a Estimativa no campo a mostra. */
 fun PrecoDeReferencia.fonte(context: Context): String = when (origem) {
-    OrigemDoPreco.PRACA -> context.getString(R.string.preco_da_praca, lugar, dataCurta(data))
     OrigemDoPreco.CONAB_SEMANAL -> context.getString(R.string.preco_da_conab_semanal, lugar, dataCurta(data))
     OrigemDoPreco.CONAB_MENSAL -> context.getString(R.string.preco_da_conab_mensal, nomeDoMes(data), lugar)
 }
@@ -226,22 +224,17 @@ fun PrecoDeReferencia.fonte(context: Context): String = when (origem) {
 fun ResumoFinanceiroCard(
     projecao: PrevisaoHistorico,
     kpis: FinancaResponse,
-    paraHoje: EstimativaPara? = null,
-    pracas: List<PracaPara> = emptyList(),
     municipio: String? = null,
     sedes: Map<String, LugarTempo> = SEDES_MUNICIPAIS,
     conabSemanal: List<PrecoConabRegional> = emptyList(),
     conabMensal: PrecoConabMensal? = null
 ) {
     val context = LocalContext.current
-    // O preço de hoje (precoDeReferencia, em Pracas.kt): a praça do dia, a
-    // CONAB semanal da região mais perto ou a média do mês no estado; sem
-    // nenhum dos três, no Pará, a média estimada com Chicago e a base do mês.
-    val referencia = remember(pracas, conabSemanal, conabMensal, municipio, sedes) {
-        precoDeReferencia(municipio, pracas, conabSemanal, conabMensal, sedes = sedes)
+    // O preço de hoje (precoDeReferencia): a CONAB semanal da região mais
+    // perto ou a média do mês no estado; nulo quando nenhuma está em dia.
+    val referencia = remember(conabSemanal, conabMensal, municipio, sedes) {
+        precoDeReferencia(municipio, conabSemanal, conabMensal, sedes = sedes)
     }
-    val precoHoje: Double? = referencia?.valor ?: paraHoje?.estimado_brl_saca
-    val rotuloHoje: String = referencia?.rotulo(context) ?: stringResource(R.string.viab_estimado_agora)
     val e = stringResource(R.string.conjuncao_e)
     // O padrão do preço é o de hoje (o mesmo do Histórico e da Estimativa no
     // campo); o levantamento de custos da CONAB, só quando não há nenhum em dia.
@@ -331,15 +324,14 @@ fun ResumoFinanceiroCard(
                     if (m >= 5) stringResource(R.string.viab_custo_velho, m.toString()) else null
                 } ?: kpis.aviso_custo
                 temPreco || referencia != null -> null
-                // Preço padrão da CONAB: a idade dele e, ao lado, o preço de hoje.
+                // Preço padrão da CONAB: a idade dele.
                 // O texto longo do servidor fica só quando ele não manda a idade.
                 else -> {
                     val meses = kpis.defasagem_meses
-                    val hoje = precoHoje?.let { " " + stringResource(R.string.viab_hoje_praca, rotuloHoje, reais(it)) } ?: ""
                     when {
                         meses == null -> kpis.aviso_preco?.let { stringResource(R.string.viab_preco_desatualizado, it) }
-                        meses >= 12 -> stringResource(R.string.viab_preco_ano) + hoje
-                        meses >= 5 -> stringResource(R.string.viab_preco_meses, meses.toString()) + hoje
+                        meses >= 12 -> stringResource(R.string.viab_preco_ano)
+                        meses >= 5 -> stringResource(R.string.viab_preco_meses, meses.toString())
                         else -> null
                     }
                 }
@@ -433,20 +425,19 @@ fun ResumoFinanceiroCard(
             // O preço do Pará de hoje, a um toque. O padrão é o levantamento da
             // CONAB, que pode ter meses, e o produtor não tinha como trazer o
             // mercado para a conta sem ir à tela Mercado e copiar o número.
-            precoHoje?.let { pa ->
+            referencia?.let { r ->
+                val pa = r.valor
                 val usandoEste = kotlin.math.abs(preco - pa) < 0.005
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.viab_preco_hoje, rotuloHoje, reais(pa)), fontSize = 13.sp,
+                        Text(stringResource(R.string.viab_preco_hoje, r.rotulo(context), reais(pa)), fontSize = 13.sp,
                              fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                        Text(stringResource(when (referencia?.origem) {
-                                 OrigemDoPreco.PRACA -> R.string.viab_praca_nota
+                        Text(stringResource(when (r.origem) {
                                  OrigemDoPreco.CONAB_SEMANAL -> R.string.viab_conab_semanal_nota
                                  OrigemDoPreco.CONAB_MENSAL -> R.string.viab_conab_mensal_nota
-                                 null -> R.string.viab_chicago_nota
                              }),
                              fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 16.sp)
                     }
@@ -486,7 +477,7 @@ fun ResumoFinanceiroCard(
             )
             // Duas frases: o que é do produtor (e quando informou) e o que
             // ainda é padrão. A nota sobre a série de preços da CONAB fica no
-            // Sobre; o físico de outro estado, no Mercado.
+            // Sobre.
             val conab = kpis.fonte_preco?.removePrefix("CONAB, ")
             val daConab = listOfNotNull(
                 if (temPreco || referencia != null) null else stringResource(R.string.viab_preco_min),
@@ -495,7 +486,6 @@ fun ResumoFinanceiroCard(
                 if (temProd) null else stringResource(R.string.viab_prod_modelo),
                 if (temPreco) null else referencia?.let { r ->
                     when (r.origem) {
-                        OrigemDoPreco.PRACA -> stringResource(R.string.viab_preco_praca, r.lugar, dataCurta(r.data))
                         OrigemDoPreco.CONAB_SEMANAL -> stringResource(R.string.viab_preco_conab_semanal, r.lugar, dataCurta(r.data))
                         OrigemDoPreco.CONAB_MENSAL -> stringResource(R.string.viab_preco_conab_mensal, nomeDoMes(r.data), r.lugar)
                     }

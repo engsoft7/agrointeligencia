@@ -26,9 +26,19 @@ class RespostasTest {
     }
 
     @Test
-    fun mercadoGuardadoSemPracasNaoQuebra() {
-        val m = gson.fromJson("""{"cotacao":null}""", MercadoResponse::class.java)
-        assertNull(pracaParaUsar("Marabá", m.pracas_para.orEmpty()))
+    fun mercadoGuardadoPelaVersaoAnteriorNaoQuebra() {
+        // O que a 2.11.2 guardou, com praças e Chicago: esta versão ignora os dois.
+        val m = gson.fromJson("""{"cotacao":{"ultimo_brl_saca":130.0},"pracas_para":[{"praca":"Barcarena"}]}""",
+                              MercadoResponse::class.java)
+        assertNull(m.dolar)
+        assertNull(precoDeReferencia("Marabá", m.conab_semanal_regional.orEmpty(), m.conab_mensal))
+    }
+
+    @Test
+    fun mercadoComDolarDoBancoCentral() {
+        val m = gson.fromJson("""{"dolar":{"valor":5.1234,"data":"2026-12-22"}}""", MercadoResponse::class.java)
+        assertEquals(5.1234, m.dolar!!.valor, 1e-9)
+        assertEquals("2026-12-22", m.dolar!!.data)
     }
 
     @Test

@@ -10,12 +10,12 @@ Produtividade, preço e tempo da soja no PA, MT, MA, TO e RO
 DESCRIÇÃO COMPLETA
 O AgroInteligência reúne o que o produtor de soja acompanha na safra, no Pará, em Mato Grosso, no Maranhão, no Tocantins e em Rondônia: a produtividade esperada do município, o preço da saca, o tempo na lavoura, a janela de plantio e a viabilidade financeira.
 
-AVISO: o AgroInteligência NÃO é um aplicativo do governo e não representa nenhum órgão público. Não tem vínculo com o IBGE, o INMET, a CONAB, a Embrapa, o Ministério da Agricultura, a NOAA ou a NASA: só usa os dados abertos que elas publicam, com os links em "Fontes oficiais", abaixo. É um produto técnico de pesquisa da Universidade Federal do Pará (UFPA).
+AVISO: o AgroInteligência NÃO é um aplicativo do governo e não representa nenhum órgão público. Não tem vínculo com o IBGE, o INMET, a CONAB, a Embrapa, o Ministério da Agricultura, o Banco Central, a NOAA ou a NASA: só usa dados públicos dessas instituições, com os links em "Fontes oficiais", abaixo. É um produto técnico de pesquisa da Universidade Federal do Pará (UFPA).
 
 PRODUTIVIDADE DO SEU MUNICÍPIO
 • Estimativa da próxima safra em 388 municípios dos cinco estados, com a margem de erro.
 • Histórico do IBGE desde 2001, com as safras de El Niño e La Niña destacadas.
-• O app lembra o estado e o município e acha o mais próximo pelo GPS.
+• Acha o município mais próximo pelo GPS.
 
 TEMPO NA LAVOURA
 • Tempo agora e previsão de 7 dias, na sede do município ou onde você está.
@@ -29,17 +29,17 @@ JANELA DE PLANTIO
 
 ESTIMATIVA NO CAMPO
 • Conte plantas e vagens nas fotos de um metro de linha e veja sacas por hectare e reais no talhão.
-• Área do talhão medida pelo GPS do celular.
+• Área do talhão pelo GPS.
 • Contador automático de vagens (em teste), no celular e sem internet; você confere as marcas.
 
 PREÇO DA SOJA
-• Cotação do dia nas praças do seu estado, com a data, e a média do mês da CONAB.
-• Chicago em reais por saca, em velas de 1 dia a 6 meses, com zoom e médias móveis.
-• No Pará, a média estimada e a base em relação a Chicago.
+• Preço semanal da CONAB na sua região, a média do mês no estado e o dólar do dia.
+• Botões para a cotação do dia na Agrolink e a soja em Chicago.
+• Alerta quando o preço da região chega ao seu alvo.
 
 VIABILIDADE DA SAFRA
 • Receita, custo, margem e ponto de equilíbrio por hectare, com os seus números.
-• Parte da praça mais perto (sem ela, da CONAB na região) e do custo da CONAB; avisa se o custo é antigo.
+• Parte do preço da CONAB na região mais perto e do custo da CONAB; avisa se o custo é antigo.
 
 FEITO PARA O CAMPO
 • Funciona sem internet com os últimos dados carregados.
@@ -54,14 +54,14 @@ FONTES OFICIAIS (órgãos públicos)
 • Risco climático (ZARC): Ministério da Agricultura – https://dados.agricultura.gov.br/dataset/tabua-de-risco-zoneamento-agricola-de-risco-climatico
 • Janela de pulverização: Embrapa Soja – https://ainfo.cnptia.embrapa.br/digital/bitstream/item/223209/1/SP-17-2020-online-1.pdf
 • El Niño e La Niña (índice ONI): NOAA – https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php
+• Dólar: Banco Central, PTAX (ODbL) – https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes
 
 OUTRAS FONTES
 • Vegetação: MODIS (NASA), Google Earth Engine – https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13Q1
-• Máscara de soja: MapBiomas – https://brasil.mapbiomas.org
+• Máscara de soja: MapBiomas, Coleção 10.1 (2026) – https://brasil.mapbiomas.org
 • Chuva: CHIRPS – https://www.chc.ucsb.edu/data/chirps
-• Clima: ERA5-Land, Copernicus – https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land
+• Clima: ERA5-Land, informação modificada do Copernicus (2026) – https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land
 • Previsão do tempo: Open-Meteo – https://open-meteo.com
-• Preço nas praças: Agrolink – https://www.agrolink.com.br/cotacoes/historico/pa/soja-em-grao-sc-60kg
 
 As estimativas apoiam a decisão e não substituem um profissional nem a verificação no local. Confira sempre a bula antes de aplicar.
 

@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 //
 // O celular confere, em segundo plano e a cada 3 horas, o que o produtor ligou
 // na tela Alertas (Alertas.kt): os avisos do INMET para o lugar, a próxima
-// janela boa de pulverização e o preço da saca numa praça. As decisões ficam
+// janela boa de pulverização e o preço da saca numa região. As decisões ficam
 // aqui, sem Android, e são testadas em AlertasCalculoTest:
 // - o que já virou notificação não vira de novo;
 // - janela de pulverização e preço não tocam de madrugada (o aviso do INMET,
@@ -73,21 +73,21 @@ fun janelaParaNotificar(
 }
 
 /**
- * Se a cotação do dia na praça chegou ao preço-alvo. Devolve (notificar, novo
- * estado): notifica uma vez ao chegar e só de novo depois que a cotação cair
- * abaixo do alvo. Cotação parada (mais de uma semana, Pracas.kt) não conta, e
- * sem cotação o estado fica como estava.
+ * Se o preço da CONAB na região chegou ao preço-alvo. Devolve (notificar, novo
+ * estado): notifica uma vez ao chegar e só de novo depois que o preço cair
+ * abaixo do alvo. Semana velha (PrecoDeReferencia.kt) não conta, e sem preço
+ * o estado fica como estava.
  */
 fun precoParaNotificar(
-    praca: PracaPara?,
+    regiao: PrecoConabRegional?,
     alvo: Double?,
     jaAvisado: Boolean,
     agora: LocalDateTime,
 ): Pair<Boolean, Boolean> {
-    if (praca == null || alvo == null || alvo <= 0.0 || !cotacaoEmDia(praca, agora.toLocalDate())) {
+    if (regiao == null || alvo == null || alvo <= 0.0 || !conabSemanalEmDia(regiao, agora.toLocalDate())) {
         return false to jaAvisado
     }
-    val chegou = praca.valor >= alvo
+    val chegou = regiao.preco_saca >= alvo
     if (chegou && agora.hour !in HORAS_DE_NOTIFICAR) return false to jaAvisado
     return (chegou && !jaAvisado) to chegou
 }

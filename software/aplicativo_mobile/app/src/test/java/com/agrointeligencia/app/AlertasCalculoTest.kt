@@ -57,12 +57,12 @@ class AlertasCalculoTest {
     @Test
     fun precoAvisaAoChegarEDeNovoSoDepoisDeCair() {
         val agora = t("2026-11-14T10:00")
-        fun p(v: Double, data: String = "2026-11-13") = PracaPara("Paragominas", "PA", v, data)
+        fun p(v: Double, data: String = "2026-11-13") = PrecoConabRegional("PA", "150007", "Paragominas", data, data, v)
         assertEquals(true to true, precoParaNotificar(p(140.0), 138.0, jaAvisado = false, agora))
         assertEquals(false to true, precoParaNotificar(p(141.0), 138.0, jaAvisado = true, agora))
         assertEquals(false to false, precoParaNotificar(p(136.0), 138.0, jaAvisado = true, agora))
         assertEquals(true to true, precoParaNotificar(p(138.0), 138.0, jaAvisado = false, agora))
-        // cotação parada, sem alvo ou de madrugada: nada muda
+        // semana velha, sem alvo ou de madrugada: nada muda
         assertEquals(false to false, precoParaNotificar(p(140.0, "2026-10-01"), 138.0, false, agora))
         assertEquals(false to false, precoParaNotificar(p(140.0), null, false, agora))
         assertEquals(false to false, precoParaNotificar(p(140.0), 138.0, false, t("2026-11-14T02:00")))

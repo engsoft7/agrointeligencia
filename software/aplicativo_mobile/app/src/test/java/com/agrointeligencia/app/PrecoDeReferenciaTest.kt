@@ -8,14 +8,14 @@ import org.junit.Test
 import java.time.LocalDate
 
 /**
- * O preço padrão da saca (precoDeReferencia, em Pracas.kt): a praça do dia, a
- * CONAB semanal da região mais perto, a média do mês no estado e, sem nenhum,
- * nulo (quem chama fica com o levantamento de custos).
+ * O preço padrão da saca (precoDeReferencia): a CONAB semanal da região mais
+ * perto, a média do mês no estado e, sem nenhum, nulo (quem chama fica com o
+ * levantamento de custos).
  */
 class PrecoDeReferenciaTest {
 
-    // Como a API respondia por Rondônia em 17/12/2026: Porto Velho parada desde
-    // 01/12, as duas regiões da CONAB na semana de 30/11 a 04/12 e a média de
+    // Como a API respondia por Rondônia em 17/12/2026: as duas
+    // regiões da CONAB na semana de 30/11 a 04/12 e a média de
     // novembro. O levantamento de custos (o padrão até a 2.11.1) era R$ 103,90.
     private val hoje = LocalDate.of(2026, 12, 17)
     private val sedesRO = mapOf(
@@ -23,7 +23,6 @@ class PrecoDeReferenciaTest {
         "Cujubim" to LugarTempo("Cujubim", -9.36065, -62.5846, "1100940"),
         "Chupinguaia" to LugarTempo("Chupinguaia", -12.5611, -60.8877, "1100924"),
     )
-    private val pracasRO = listOf(PracaPara("Porto Velho", "RO", 131.06, "2026-12-01"))
     private val semanalRO = listOf(
         PrecoConabRegional("RO", "110002", "Ariquemes", "2026-11-30", "2026-12-04", 130.8,
                            latitude = -9.90571, longitude = -63.0325),
@@ -33,45 +32,37 @@ class PrecoDeReferenciaTest {
     private val mensalRO = PrecoConabMensal("RO", "2026-11", 124.8)
 
     @Test
-    fun semPracaEmDiaVaiARegiaoDaConabMaisPerto() {
-        val cerejeiras = precoDeReferencia("Cerejeiras", pracasRO, semanalRO, mensalRO, hoje, sedesRO)
+    fun vaiARegiaoDaConabMaisPerto() {
+        val cerejeiras = precoDeReferencia("Cerejeiras", semanalRO, mensalRO, hoje, sedesRO)
         assertEquals(PrecoDeReferencia(121.2, OrigemDoPreco.CONAB_SEMANAL, "Vilhena", "2026-12-04"), cerejeiras)
-        val cujubim = precoDeReferencia("Cujubim", pracasRO, semanalRO, mensalRO, hoje, sedesRO)
+        val cujubim = precoDeReferencia("Cujubim", semanalRO, mensalRO, hoje, sedesRO)
         assertEquals("Ariquemes", cujubim?.lugar)
         assertEquals(130.8, cujubim!!.valor, 0.0)
     }
 
     @Test
-    fun aPracaDoDiaVemAntesDaConab() {
-        val emDia = listOf(PracaPara("Porto Velho", "RO", 131.06, "2026-12-16"))
-        val p = precoDeReferencia("Cerejeiras", emDia, semanalRO, mensalRO, hoje, sedesRO)
-        assertEquals(OrigemDoPreco.PRACA, p?.origem)
-        assertEquals(PracaPara("Porto Velho", "RO", 131.06, "2026-12-16").comoReferencia(), p)
-    }
-
-    @Test
     fun semanaVelhaVaiAMediaDoMes() {
         // Em 26/12, a semana que terminou em 04/12 tem 22 dias.
-        val p = precoDeReferencia("Cerejeiras", pracasRO, semanalRO, mensalRO, LocalDate.of(2026, 12, 26), sedesRO)
+        val p = precoDeReferencia("Cerejeiras", semanalRO, mensalRO, LocalDate.of(2026, 12, 26), sedesRO)
         assertEquals(PrecoDeReferencia(124.8, OrigemDoPreco.CONAB_MENSAL, "RO", "2026-11"), p)
         // Com 21 dias, ainda vale.
         assertEquals(OrigemDoPreco.CONAB_SEMANAL,
-                     precoDeReferencia("Cerejeiras", pracasRO, semanalRO, mensalRO, LocalDate.of(2026, 12, 25), sedesRO)?.origem)
+                     precoDeReferencia("Cerejeiras", semanalRO, mensalRO, LocalDate.of(2026, 12, 25), sedesRO)?.origem)
     }
 
     @Test
     fun semMunicipioNaoHaRegiaoMaisPerto() {
-        assertEquals(OrigemDoPreco.CONAB_MENSAL, precoDeReferencia(null, pracasRO, semanalRO, mensalRO, hoje, sedesRO)?.origem)
+        assertEquals(OrigemDoPreco.CONAB_MENSAL, precoDeReferencia(null, semanalRO, mensalRO, hoje, sedesRO)?.origem)
         assertEquals(OrigemDoPreco.CONAB_MENSAL,
-                     precoDeReferencia("Município fora da lista", pracasRO, semanalRO, mensalRO, hoje, sedesRO)?.origem)
+                     precoDeReferencia("Município fora da lista", semanalRO, mensalRO, hoje, sedesRO)?.origem)
     }
 
     @Test
     fun tudoVelhoNenhum() {
         // Nada em dia: a tela fica com o levantamento de custos, como antes.
-        assertNull(precoDeReferencia("Cerejeiras", pracasRO, semanalRO, PrecoConabMensal("RO", "2026-09", 120.0),
+        assertNull(precoDeReferencia("Cerejeiras", semanalRO, PrecoConabMensal("RO", "2026-09", 120.0),
                                      LocalDate.of(2027, 1, 10), sedesRO))
-        assertNull(precoDeReferencia("Cerejeiras", emptyList(), emptyList(), null, hoje, sedesRO))
+        assertNull(precoDeReferencia("Cerejeiras", emptyList(), null, hoje, sedesRO))
     }
 
     @Test
@@ -101,17 +92,19 @@ class PrecoDeReferenciaTest {
     }
 
     @Test
-    fun noParaAPracaContinuaComoEra() {
-        // Paragominas, 17/12/2026: as três praças em dia; a CONAB não muda nada.
-        val pracas = listOf(
-            PracaPara("Redenção", "PA", 155.0, "2026-12-17"),
-            PracaPara("Barcarena", "PA", 155.0, "2026-12-17"),
-            PracaPara("Paragominas", "PA", 143.93, "2026-12-15"),
-        )
+    fun noParaValeARegiaoDoProprioMunicipio() {
+        // Paragominas dá nome à região: o preço dela é o padrão do município.
         val semanal = listOf(PrecoConabRegional("PA", "150007", "Paragominas", "2026-12-07", "2026-12-11", 160.2,
                                                 latitude = -3.00212, longitude = -47.3527))
-        val p = precoDeReferencia("Paragominas", pracas, semanal, PrecoConabMensal("PA", "2026-11", 135.0), hoje)
-        assertEquals(PrecoDeReferencia(143.93, OrigemDoPreco.PRACA, "Paragominas", "2026-12-15"), p)
+        val p = precoDeReferencia("Paragominas", semanal, PrecoConabMensal("PA", "2026-11", 135.0), hoje)
+        assertEquals(PrecoDeReferencia(160.2, OrigemDoPreco.CONAB_SEMANAL, "Paragominas", "2026-12-11"), p)
+    }
+
+    @Test
+    fun idadeEData() {
+        assertEquals(1L, idadeEmDias("2026-11-05", LocalDate.of(2026, 11, 6)))
+        assertNull(idadeEmDias("05/11/26", LocalDate.of(2026, 11, 6)))
+        assertEquals("05/11", dataCurta("2026-11-05"))
     }
 
     @Test

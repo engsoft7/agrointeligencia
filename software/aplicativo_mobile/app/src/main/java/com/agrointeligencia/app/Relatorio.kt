@@ -37,7 +37,7 @@ data class DadosDoRelatorio(
     val hoje: LocalDate,
     val projecao: PrevisaoHistorico? = null,
     val ultimoReal: PrevisaoHistorico? = null,
-    // O preço de hoje (praça, CONAB semanal ou média do mês), quando é ele que
+    // O preço de hoje (CONAB semanal ou média do mês), quando é ele que
     // entra na conta; nulo quando o produtor informou o dele.
     val precoDeHoje: PrecoDeReferencia? = null,
     val precoUsado: Double? = null,
@@ -214,7 +214,6 @@ fun compartilhaArquivo(context: Context, arquivo: File, tipo: String): Boolean {
 
 /** A linha do preço no resumo, com a fonte de cada origem. */
 internal fun textoDoPrecoDeHoje(context: Context, p: PrecoDeReferencia): String = when (p.origem) {
-    OrigemDoPreco.PRACA -> context.getString(R.string.relatorio_praca, p.lugar, reais(p.valor), dataCurta(p.data))
     OrigemDoPreco.CONAB_SEMANAL -> context.getString(R.string.relatorio_conab_semanal, p.lugar, reais(p.valor), dataCurta(p.data))
     OrigemDoPreco.CONAB_MENSAL -> context.getString(R.string.relatorio_conab_mensal, p.lugar, reais(p.valor), nomeDoMes(p.data))
 }

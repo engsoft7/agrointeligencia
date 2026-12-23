@@ -50,7 +50,3 @@ fun respostaDoEstado(ufPedida: String, ufRespondida: String?): Boolean =
 fun sedesDoEstado(uf: String, sedes: List<SedeMunicipio>?): Map<String, LugarTempo> =
     if (uf == "PA") SEDES_MUNICIPAIS
     else sedes.orEmpty().associate { it.nome to LugarTempo(it.nome, it.latitude, it.longitude, it.cod_ibge7.toString()) }
-
-/** As praças do dia do estado da resposta: no Pará, o campo de sempre. */
-fun MercadoResponse.pracasDoEstado(): List<PracaPara> =
-    if (uf == null || uf == "PA") pracas_para.orEmpty() else pracas.orEmpty()

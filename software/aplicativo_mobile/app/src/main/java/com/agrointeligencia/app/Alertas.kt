@@ -76,7 +76,7 @@ import java.time.LocalDateTime
 //
 // O produtor liga, na tela Alertas, o que quer receber: os avisos do INMET
 // para o lugar da previsão, a próxima janela boa de pulverização e o preço da
-// saca numa praça. O próprio Android (JobScheduler) chama AlertasJob a cada 3
+// saca que a CONAB publica toda semana para uma região. O próprio Android (JobScheduler) chama AlertasJob a cada 3
 // horas, com internet, mesmo com o app fechado; a conferência usa as mesmas
 // fontes das telas Tempo e Mercado. As regras de quando notificar estão em
 // AlertasCalculo.kt. Tudo desligado, nada é agendado.
@@ -85,7 +85,9 @@ const val PREF_ALERTA_INMET = "alerta_inmet"
 const val PREF_ALERTA_PULVERIZACAO = "alerta_pulverizacao"
 const val PREF_ALERTA_PRECO = "alerta_preco"
 const val PREF_ALERTA_PRECO_ALVO = "alerta_preco_alvo"
-const val PREF_ALERTA_PRECO_PRACA = "alerta_preco_praca"
+// A chave é a de quando o alerta era de uma praça da Agrolink: quem escolheu
+// Redenção ou Paragominas continua com a região de mesmo nome.
+const val PREF_ALERTA_PRECO_REGIAO = "alerta_preco_praca"
 private const val PREF_ALERTA_LUGAR = "alerta_lugar"
 private const val PREF_ALERTA_UF = "alerta_uf"
 private const val PREF_ALERTA_INMET_IDS = "alerta_inmet_ids"
@@ -224,16 +226,31 @@ suspend fun confereAlertas(context: Context, fontes: FontesDosAlertas = FontesDo
     if (prefs.getBoolean(PREF_ALERTA_PRECO, false)) {
         val uf = Alertas.uf(prefs)
         val alvo = prefs.getFloat(PREF_ALERTA_PRECO_ALVO, 0f).toDouble().takeIf { it > 0.0 }
-        val nomeDaPraca = prefs.getString(PREF_ALERTA_PRECO_PRACA, null)
+        val escolhida = prefs.getString(PREF_ALERTA_PRECO_REGIAO, null)
         tenta { fontes.mercado(uf) }?.takeIf { respostaDoEstado(uf, it.uf) }?.let { m ->
-            val praca = m.pracasDoEstado().firstOrNull { it.praca == nomeDaPraca }
+            val agora = fontes.agora(null)
+            val regiao = regiaoDoAlerta(m.conab_semanal_regional.orEmpty(), escolhida, lugar, agora.toLocalDate())
             val (notificar, avisado) = precoParaNotificar(
-                praca, alvo, prefs.getBoolean(PREF_ALERTA_PRECO_AVISADO, false), fontes.agora(null))
-            if (notificar && praca != null && alvo != null) Notificacoes.precoNoAlvo(context, praca, alvo)
+                regiao, alvo, prefs.getBoolean(PREF_ALERTA_PRECO_AVISADO, false), agora)
+            if (notificar && regiao != null && alvo != null) Notificacoes.precoNoAlvo(context, regiao, alvo)
             prefs.edit().putBoolean(PREF_ALERTA_PRECO_AVISADO, avisado).apply()
         }
     }
 }
+
+/**
+ * A região do alerta de preço: a escolhida na tela ou, se ela não está na lista
+ * da CONAB (uma praça da versão anterior, como Barcarena), a mais perto do
+ * lugar da previsão.
+ */
+fun regiaoDoAlerta(
+    regioes: List<PrecoConabRegional>,
+    escolhida: String?,
+    lugar: LugarTempo?,
+    hoje: LocalDate = LocalDate.now(),
+): PrecoConabRegional? =
+    regioes.firstOrNull { it.regiao_imediata == escolhida }
+        ?: lugar?.let { regiaoMaisPerto(it.lat, it.lon, regioes, hoje) }
 
 /** Os canais, o texto de cada notificação e o toque que abre a aba certa. */
 object Notificacoes {
@@ -313,10 +330,10 @@ object Notificacoes {
                context.getString(R.string.alerta_pulverizacao_titulo), texto, ABA_TEMPO)
     }
 
-    fun precoNoAlvo(context: Context, p: PracaPara, alvo: Double) {
+    fun precoNoAlvo(context: Context, r: PrecoConabRegional, alvo: Double) {
         mostra(context, ID_PRECO, CANAL_PRECO,
-               context.getString(R.string.alerta_preco_titulo, reais(p.valor), p.praca),
-               context.getString(R.string.alerta_preco_texto, p.praca, dataCurta(p.data), reais(alvo)),
+               context.getString(R.string.alerta_preco_titulo, reais(r.preco_saca), r.regiao_imediata),
+               context.getString(R.string.alerta_preco_texto, r.regiao_imediata, dataCurta(r.fim), reais(alvo)),
                ABA_MERCADO)
     }
 
@@ -334,14 +351,14 @@ object Notificacoes {
 fun precoDigitado(texto: String): Double? =
     numeroDigitado(texto.trim().removePrefix("R$"))?.takeIf { it > 0.0 && it < 10_000.0 }
 
-/** A tela Alertas: o que receber, a praça e o preço-alvo, e a permissão de notificar. */
+/** A tela Alertas: o que receber, a região e o preço-alvo, e a permissão de notificar. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AlertasTela(
     prefs: SharedPreferences,
     lugar: LugarTempo?,
-    pracas: List<PracaPara>,
-    pracaPadrao: PracaPara?,
+    regioes: List<PrecoConabRegional>,
+    regiaoPadrao: PrecoConabRegional?,
     aoVoltar: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -349,7 +366,12 @@ fun AlertasTela(
     var inmet by remember { mutableStateOf(prefs.getBoolean(PREF_ALERTA_INMET, false)) }
     var pulverizacao by remember { mutableStateOf(prefs.getBoolean(PREF_ALERTA_PULVERIZACAO, false)) }
     var preco by remember { mutableStateOf(prefs.getBoolean(PREF_ALERTA_PRECO, false)) }
-    var praca by remember { mutableStateOf(prefs.getString(PREF_ALERTA_PRECO_PRACA, null) ?: pracaPadrao?.praca) }
+    // A lista pode chegar da rede depois da tela: até lá, a região guardada.
+    val guardada = prefs.getString(PREF_ALERTA_PRECO_REGIAO, null)
+    var regiao by remember(regioes, regiaoPadrao) {
+        mutableStateOf(if (regioes.isEmpty() || regioes.any { it.regiao_imediata == guardada }) guardada
+                       else regiaoPadrao?.regiao_imediata)
+    }
     var alvoTexto by remember {
         mutableStateOf(prefs.getFloat(PREF_ALERTA_PRECO_ALVO, 0f).takeIf { it > 0f }?.let { reais(it.toDouble()) } ?: "")
     }
@@ -366,8 +388,8 @@ fun AlertasTela(
 
     fun liga(chave: String, valor: Boolean) {
         val edicao = prefs.edit().putBoolean(chave, valor)
-        if (chave == PREF_ALERTA_PRECO && valor && prefs.getString(PREF_ALERTA_PRECO_PRACA, null) == null) {
-            praca?.let { edicao.putString(PREF_ALERTA_PRECO_PRACA, it) }
+        if (chave == PREF_ALERTA_PRECO && valor) {
+            regiao?.let { edicao.putString(PREF_ALERTA_PRECO_REGIAO, it) }
         }
         edicao.apply()
         if (valor) pedeSePreciso()
@@ -433,20 +455,20 @@ fun AlertasTela(
                 ligado = preco,
                 aoMudar = { preco = it; liga(PREF_ALERTA_PRECO, it) },
             )
-            if (pracas.isEmpty()) {
-                Text(stringResource(R.string.alertas_sem_pracas), fontSize = 12.sp, color = secundaria)
+            if (regioes.isEmpty()) {
+                Text(stringResource(R.string.alertas_sem_regioes), fontSize = 12.sp, color = secundaria)
             } else {
-                Text(stringResource(R.string.alertas_praca), fontSize = 12.sp, color = secundaria)
+                Text(stringResource(R.string.alertas_regiao), fontSize = 12.sp, color = secundaria)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    pracas.forEach { p ->
+                    regioes.forEach { r ->
                         FilterChip(
-                            selected = p.praca == praca,
+                            selected = r.regiao_imediata == regiao,
                             onClick = {
-                                praca = p.praca
-                                prefs.edit().putString(PREF_ALERTA_PRECO_PRACA, p.praca)
+                                regiao = r.regiao_imediata
+                                prefs.edit().putString(PREF_ALERTA_PRECO_REGIAO, r.regiao_imediata)
                                     .putBoolean(PREF_ALERTA_PRECO_AVISADO, false).apply()
                             },
-                            label = { Text(stringResource(R.string.alertas_praca_valor, p.praca, reais(p.valor), dataCurta(p.data))) },
+                            label = { Text(stringResource(R.string.alertas_regiao_valor, r.regiao_imediata, reais(r.preco_saca), dataCurta(r.fim))) },
                             modifier = Modifier.heightIn(min = 48.dp)
                         )
                     }

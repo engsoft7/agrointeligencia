@@ -104,39 +104,20 @@ class CapturasDeTelaTest {
         validacao = ValidacaoModelo(0.253, 0.253, 412.8, 13.6, 451, 38)
     )
 
-    private val velas = (0 until 120).map { i ->
-        val base = 125.0 + 3 * sin(i / 9.0) + i * 0.02
-        val abre = base + 0.4 * sin(i * 1.3)
-        val fecha = base + 0.4 * sin(i * 1.3 + 1)
-        Vela(t = 1_792_670_400L + i * 300L, o = abre, h = maxOf(abre, fecha) + 0.3,
-             l = minOf(abre, fecha) - 0.3, c = fecha, pa = fecha - 1.2)
-    }
-
-    private val mesesExemplo = (0 until 12).map { k ->
-        val chicago = 128.0 + 6 * sin(k / 2.0)
-        val base = -6.0 + 5 * sin(k / 3.0)
-        MesPara(mes = String.format("%04d-%02d", 2025 + (k + 10) / 12, (k + 10) % 12 + 1),
-                para = chicago + base, chicago = chicago, base = base)
-    }
-
-    private val mercadoExemplo = MercadoResponse(
-        cotacao = CotacaoBolsa(
-            fonte = "Yahoo Finance", periodo = "1d", intervalo = "5m", atraso_min = 10,
-            atualizado_em = velas.last().t, ultimo_brl_saca = velas.last().c,
-            ultimo_usd_bushel = 10.32, cambio = 5.4321,
-            variacao_periodo_pct = (velas.last().c / velas.first().o - 1) * 100,
-            maxima_periodo = velas.maxOf { it.h }, minima_periodo = velas.minOf { it.l },
-            velas = velas
-        ),
-        fisico = CotacaoFisica(praca = "Paranaguá", uf = "PR", tipo = "porto", valor = 131.5),
-        conab_saca = 105.09,
-        conab_fonte = "CONAB, Pedro Afonso (TO), março de 2026",
-        para = EstimativaPara(
-            fonte = "Agrolink, média mensal do Pará (praça publicada: Barcarena)",
-            mes_base = mesesExemplo.last().mes, base_brl_saca = -1.2,
-            meses = mesesExemplo, estimado_brl_saca = velas.last().c - 1.2
+    // Exemplo com datas recentes, para a captura mostrar preço em dia.
+    private val mercadoExemplo = java.time.LocalDate.now().let { hoje ->
+        val inicio = hoje.minusDays(11).toString()
+        val fim = hoje.minusDays(7).toString()
+        MercadoResponse(
+            dolar = DolarPtax(5.4321, hoje.minusDays(1).toString()),
+            conab_saca = 105.09,
+            conab_fonte = "CONAB, Pedro Afonso (TO), março de 2026",
+            conab_mensal = PrecoConabMensal("PA", java.time.YearMonth.from(hoje).minusMonths(1).toString(), 135.0),
+            conab_semanal_regional = listOf(
+                PrecoConabRegional("PA", "150007", "Paragominas", inicio, fim, 148.5, variacao_saca = 2.3),
+                PrecoConabRegional("PA", "150014", "Redenção", inicio, fim, 146.0, variacao_saca = -1.0)),
         )
-    )
+    }
 
     // ── dados reais, quando o script os gravou ────────────────────────────────
 
@@ -147,16 +128,10 @@ class CapturasDeTelaTest {
     private val previsao: PrevisaoResponse = real("previsao") ?: previsaoExemplo
     private val financas: FinancaResponse? = real("financas")
     private val mercadoReal: MercadoResponse? = real("mercado")
-    // Praças do Pará: as da API quando ela já as manda; senão um exemplo com a
-    // data de ontem (e uma praça parada), para a captura mostrar o bloco.
-    private val pracasExemplo = java.time.LocalDate.now().minusDays(1).toString().let { ontem ->
-        listOf(PracaPara("Redenção", "PA", 148.5, ontem), PracaPara("Barcarena", "PA", 148.5, ontem),
-               PracaPara("Paragominas", "PA", 133.12, java.time.LocalDate.now().minusDays(32).toString()))
-    }
-    private val mercado: MercadoResponse = (mercadoReal ?: mercadoExemplo).let {
-        if (it.pracas_para.isNullOrEmpty()) it.copy(pracas_para = pracasExemplo) else it
-    }
-    private val periodoMercado = if (mercadoReal != null) "1mo" else "1d"
+    private val mercado: MercadoResponse = mercadoReal ?: mercadoExemplo
+    // O mesmo preço padrão do app para Paragominas (precoDeReferencia).
+    private fun referencia(m: MercadoResponse? = mercado) =
+        precoDeReferencia("Paragominas", m?.conab_semanal_regional.orEmpty(), m?.conab_mensal)
 
     // Tempo: a resposta do Open-Meteo gravada pelo script, ou a de Paragominas
     // lida em 25/10/2026 (src/test/resources). O "agora" é o da própria
@@ -199,13 +174,12 @@ class CapturasDeTelaTest {
 
     // A tela Mercado passa da altura do celular: no aplicativo ela rola, mas a
     // captura só pega o que cabe na tela, e o fim saía espremido. Estas duas
-    // são desenhadas num celular mais alto (1600 dp desde que o gráfico de
-    // velas cresceu para 320 dp).
+    // são desenhadas num celular mais alto.
     @Config(qualifiers = "pt-rBR-w411dp-h1600dp-xxhdpi")
-    @Test fun mercado_claro() = captura("mercado", false) { MercadoConteudo(mercado, false, periodoMercado) {} }
+    @Test fun mercado_claro() = captura("mercado", false) { MercadoConteudo(mercado, false) }
 
     @Config(qualifiers = "pt-rBR-w411dp-h1600dp-night-xxhdpi")
-    @Test fun mercado_escuro() = captura("mercado", true) { MercadoConteudo(mercado, false, periodoMercado) {} }
+    @Test fun mercado_escuro() = captura("mercado", true) { MercadoConteudo(mercado, false) }
 
     @Test fun resumo_claro() = captura("resumo", false) { ResumoAgronomicoCard(projecao, ultimoReal) }
 
@@ -213,12 +187,12 @@ class CapturasDeTelaTest {
     @Test fun resumo_escuro() = captura("resumo", true) { ResumoAgronomicoCard(projecao, ultimoReal) }
 
     @Test fun viabilidade_claro() = captura("viabilidade", false) {
-        financas?.let { ResumoFinanceiroCard(projecao, it, mercado.para, mercado.pracas_para.orEmpty(), "Paragominas") }
+        financas?.let { ResumoFinanceiroCard(projecao, it, "Paragominas", conabSemanal = mercado.conab_semanal_regional.orEmpty(),
+                                                  conabMensal = mercado.conab_mensal) }
     }
 
     @Test fun cartoes_historico_claro() = captura("cartoes_historico", false) {
-        // O mesmo preço padrão do app: a praça em dia mais perto de Paragominas.
-        val preco = pracaParaUsar("Paragominas", mercado.pracas_para.orEmpty())?.valor
+        val preco = referencia()?.valor
         PrevisaoCard(projecao, financas, preco)
         ultimoReal?.let { PrevisaoCard(it, financas, preco) }
     }
@@ -311,12 +285,11 @@ class CapturasDeTelaTest {
     @Test fun relatorio_imagem() {
         val app = org.robolectric.RuntimeEnvironment.getApplication()
         val projecao = projecaoDaSafra(previsao.historico)
-        val praca = pracaParaUsar("Paragominas", mercado.pracas_para.orEmpty())
         val estado = estadoPlantio()
         val r = montaRelatorio(app, DadosDoRelatorio(
             municipio = previsao.municipio, uf = "PA", hoje = hojePlantio,
             projecao = projecao, ultimoReal = ultimoObservado(previsao.historico),
-            precoDeHoje = praca?.comoReferencia(), precoUsado = praca?.valor,
+            precoDeHoje = referencia(), precoUsado = referencia()?.valor,
             plantioCalendario = textoDoCalendario(app, plantio.calendario, hojePlantio),
             plantioZarc = textoDoZarc(app, estado, hojePlantio).first,
             plantioRegiao = plantio.calendario?.regiao,
@@ -326,19 +299,19 @@ class CapturasDeTelaTest {
         geraImagem(app, r).copyTo(File("build/capturas/relatorio_imagem.png"), overwrite = true)
     }
 
-    // Alertas: INMET e preço ligados, com a praça de Paragominas e o alvo de R$ 140.
+    // Alertas: INMET e preço ligados, com a região de Paragominas e o alvo de R$ 140.
     private fun prefsDosAlertas() = org.robolectric.RuntimeEnvironment.getApplication()
         .getSharedPreferences("capturas_alertas", android.content.Context.MODE_PRIVATE).also {
             it.edit().clear().putBoolean(PREF_ALERTA_INMET, true).putBoolean(PREF_ALERTA_PRECO, true)
-                .putString(PREF_ALERTA_PRECO_PRACA, "Paragominas").putFloat(PREF_ALERTA_PRECO_ALVO, 140f).commit()
+                .putString(PREF_ALERTA_PRECO_REGIAO, "Paragominas").putFloat(PREF_ALERTA_PRECO_ALVO, 140f).commit()
         }
 
     @Config(qualifiers = "pt-rBR-w411dp-h1500dp-xxhdpi")
     @Test fun alertas_claro() {
         val prefs = prefsDosAlertas()
         captura("alertas", false) {
-            AlertasTela(prefs, SEDES_MUNICIPAIS["Paragominas"], mercado.pracas_para.orEmpty(),
-                        mercado.pracas_para?.firstOrNull()) {}
+            AlertasTela(prefs, SEDES_MUNICIPAIS["Paragominas"], mercado.conab_semanal_regional.orEmpty(),
+                        mercado.conab_semanal_regional?.firstOrNull()) {}
         }
     }
 
@@ -383,7 +356,7 @@ class CapturasDeTelaTest {
         val projecaoUf = projecaoDaSafra(p.historico) ?: p.historico.maxByOrNull { it.ano }!!
         Text("$municipio (${estadoDoApp(uf).nome})", style = MaterialTheme.typography.titleMedium)
         ResumoAgronomicoCard(projecaoUf, ultimoObservado(p.historico))
-        ResumoFinanceiroCard(projecaoUf, f, null, emptyList(), municipio, sedesDoEstado(uf, m?.sedes))
+        ResumoFinanceiroCard(projecaoUf, f, municipio, sedesDoEstado(uf, m?.sedes))
         MetodologiaCard(f, p.validacao)
     }
 
@@ -439,10 +412,11 @@ class CapturasDeTelaTest {
         captura("ingles_resumo", false) {
             ResumoAgronomicoCard(projecao, ultimoReal)
             Spacer(Modifier.height(16.dp))
-            val preco = pracaParaUsar("Paragominas", mercado.pracas_para.orEmpty())?.valor
+            val preco = referencia()?.valor
             PrevisaoCard(projecao, financas, preco)
             Spacer(Modifier.height(16.dp))
-            financas?.let { ResumoFinanceiroCard(projecao, it, mercado.para, mercado.pracas_para.orEmpty(), "Paragominas") }
+            financas?.let { ResumoFinanceiroCard(projecao, it, "Paragominas", conabSemanal = mercado.conab_semanal_regional.orEmpty(),
+                                                  conabMensal = mercado.conab_mensal) }
         }
     }
 
@@ -550,29 +524,10 @@ class CapturasDeTelaTest {
 
     @Config(qualifiers = "pt-rBR-w360dp-h640dp-xxhdpi")
     @Test fun loja_3_preco() {
-        val cot = mercadoReal?.cotacao
-        Assume.assumeTrue(cot != null)
-        // As médias móveis ligadas, para a loja mostrar o gráfico completo.
-        org.robolectric.RuntimeEnvironment.getApplication()
-            .getSharedPreferences("AgroAppCache", android.content.Context.MODE_PRIVATE)
-            .edit().putBoolean(PREF_MEDIAS_MOVEIS, true).commit()
-        capturaDaLoja("loja_3_preco", "Preço da soja nas praças e em Chicago",
-                      "Gráfico de velas com zoom e médias móveis, e a cotação do dia em cada praça") {
-            Card(modifier = Modifier.fillMaxWidth(),
-                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Chicago em reais por saca", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("R$ ${reais(cot!!.ultimo_brl_saca)}", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    GraficoVelas(cot.velas, false, periodoMercado)
-                }
-            }
-            mercadoReal!!.pracasDoEstado().takeIf { it.isNotEmpty() }?.let {
-                Spacer(Modifier.height(16.dp))
-                Card(modifier = Modifier.fillMaxWidth(),
-                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                    Column(Modifier.padding(16.dp)) { CotacoesPracasPara(it) }
-                }
-            }
+        Assume.assumeTrue(!mercadoReal?.conab_semanal_regional.isNullOrEmpty())
+        capturaDaLoja("loja_3_preco", "Preço da soja na sua região",
+                      "O preço que o produtor recebe, publicado toda semana pela CONAB, e o dólar do Banco Central") {
+            MercadoConteudo(mercadoReal, false)
         }
     }
 
@@ -595,9 +550,9 @@ class CapturasDeTelaTest {
 
     @Config(qualifiers = "pt-rBR-w360dp-h640dp-xxhdpi")
     @Test fun loja_6_campo() {
-        // Só a cotação real da praça: o exemplo da classe não vai à loja.
-        val praca = pracaParaUsar("Paragominas", mercadoReal?.pracas_para.orEmpty())
-        Assume.assumeTrue(praca != null)
+        // Só o preço real da região: o exemplo da classe não vai à loja.
+        val regiao = conabSemanalParaUsar("Paragominas", mercadoReal?.conab_semanal_regional.orEmpty())
+        Assume.assumeTrue(regiao != null)
         val exemplo = EstadoCampo(
             pontos = listOf(PontoAmostra(13, 1.0, 5, 196), PontoAmostra(12, 1.0, 5, 171), PontoAmostra(14, 1.0, 5, 205),
                             PontoAmostra(11, 1.0, 5, 188), PontoAmostra(13, 1.0, 5, 179)),
@@ -606,8 +561,8 @@ class CapturasDeTelaTest {
         capturaDaLoja("loja_6_campo", "Estimativa no campo",
                       "Conte plantas e vagens na lavoura e veja as sacas por hectare e os reais do talhão") {
             EstimativaCampoTela(
-                precoPadrao = praca!!.valor,
-                fontePreco = "Cotação de ${praca.praca} em ${dataCurta(praca.data)} (Agrolink).",
+                precoPadrao = regiao!!.preco_saca,
+                fontePreco = "Preço da CONAB na região de ${regiao.regiao_imediata}, semana até ${dataCurta(regiao.fim)}.",
                 referenciaKgHa = projecao.rendimento_predito,
                 rotuloReferencia = "Paragominas em ${projecao.ano}",
                 aoVoltar = {},
@@ -621,7 +576,9 @@ class CapturasDeTelaTest {
         Assume.assumeTrue(financas != null && mercadoReal != null)
         capturaDaLoja("loja_7_viabilidade", "Viabilidade da safra",
                       "Receita, custo, margem e ponto de equilíbrio por hectare, com os seus números") {
-            ResumoFinanceiroCard(projecao, financas!!, mercadoReal!!.para, mercadoReal.pracas_para.orEmpty(), "Paragominas")
+            ResumoFinanceiroCard(projecao, financas!!, "Paragominas",
+                                 conabSemanal = mercadoReal!!.conab_semanal_regional.orEmpty(),
+                                 conabMensal = mercadoReal.conab_mensal)
         }
     }
 
