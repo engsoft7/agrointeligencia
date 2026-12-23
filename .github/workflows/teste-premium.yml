@@ -56,6 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
+          retention-days: 7
           name: premium-api
           path: saida/
 
@@ -175,6 +176,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
+          retention-days: 7
           name: premium-aparelho-api${{ matrix.api }}-${{ matrix.apk }}
           path: saida/
 

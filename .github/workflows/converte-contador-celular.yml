@@ -55,6 +55,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
+          retention-days: 7
           name: contador-vagens-celular
           path: ${{ runner.temp }}/celular
           if-no-files-found: ignore

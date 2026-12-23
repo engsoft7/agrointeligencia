@@ -54,6 +54,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
+          retention-days: 7
           name: painel-no-navegador
           path: mapa_no_navegador.png
           if-no-files-found: warn

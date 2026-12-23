@@ -58,6 +58,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
+          retention-days: 7
           name: relatorio-contador-emulador
           path: software/aplicativo_mobile/app/build/reports/androidTests/
           if-no-files-found: ignore
