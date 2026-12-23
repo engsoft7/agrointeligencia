@@ -56,9 +56,11 @@ import com.google.gson.Gson
 // de Chicago lidas no Yahoo Finance. Os termos das duas fontes não permitem
 // republicar os números, e por isso eles ficam na página de quem publica.
 
-/** O histórico da soja no estado, na página da Agrolink. */
-fun paginaAgrolink(uf: String): String =
-    "https://www.agrolink.com.br/cotacoes/historico/${uf.lowercase()}/soja-em-grao-sc-60kg"
+/**
+ * A cotação do dia da soja em cada praça, na página da Agrolink; o estado e a
+ * cidade se escolhem lá. A página do histórico por estado só tem a média do mês.
+ */
+const val PAGINA_AGROLINK = "https://www.agrolink.com.br/cotacoes/soja-em-grao-sc-60kg"
 
 /** Os contratos da soja em Chicago, com os fechamentos, numa página em português. */
 const val PAGINA_CHICAGO = "https://www.noticiasagricolas.com.br/cotacoes/soja/soja-bolsa-de-chicago-cme-group"
@@ -155,7 +157,7 @@ fun MercadoConteudo(
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            CotacoesDoDia(mercado?.dolar, uf)
+            CotacoesDoDia(mercado?.dolar)
 
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.mercado_aviso),
@@ -214,7 +216,7 @@ private fun PrecosDaConab(mercado: MercadoResponse?, uf: String) {
 
 /** O dólar, com a data do boletim, e os botões que abrem as páginas das cotações. */
 @Composable
-private fun CotacoesDoDia(dolar: DolarPtax?, uf: String) {
+private fun CotacoesDoDia(dolar: DolarPtax?) {
     val secundaria = MaterialTheme.colorScheme.onSurfaceVariant
     Text(stringResource(R.string.mercado_dia_titulo), fontWeight = FontWeight.Bold, fontSize = 16.sp,
          color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
@@ -225,7 +227,7 @@ private fun CotacoesDoDia(dolar: DolarPtax?, uf: String) {
     }
     Text(stringResource(R.string.mercado_dia_texto), fontSize = 12.sp, color = secundaria, lineHeight = 16.sp,
          modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
-    BotaoDePagina(stringResource(R.string.mercado_abrir_agrolink), paginaAgrolink(uf))
+    BotaoDePagina(stringResource(R.string.mercado_abrir_agrolink), PAGINA_AGROLINK)
     BotaoDePagina(stringResource(R.string.mercado_abrir_chicago), PAGINA_CHICAGO)
 }
 

@@ -213,21 +213,19 @@ fun AgroDashboard(abaInicial: Int = 0) {
     }
     // Aumenta a cada "atualizar" e refaz a busca da previsão do município.
     var recarga by remember { mutableStateOf(0) }
-    // Mercado de hoje (praças do Pará e estimativa), um só para o app inteiro:
-    // a Viabilidade, o Histórico e a Estimativa no campo usam o mesmo preço que
-    // a tela Mercado mostra, e a tela Mercado o atualiza a cada minuto.
+    // Mercado de hoje (os preços da CONAB), um só para o app inteiro: a
+    // Viabilidade, o Histórico e a Estimativa no campo usam o mesmo preço que
+    // a tela Mercado mostra.
     var mercadoHoje by remember { mutableStateOf<MercadoResponse?>(null) }
     // Puxar a tela para baixo: true até a previsão e a lista voltarem.
     var atualizando by remember { mutableStateOf(false) }
     var sincronizandoPrevisao by remember { mutableStateOf(false) }
     LaunchedEffect(recarga, uf) {
-        // Sem rede, as praças guardadas ainda servem (cada uma tem a data, e as
-        // de mais de uma semana são ignoradas); a estimativa guardada, não, porque
-        // "estimado agora" deixaria de ser verdade.
+        // Sem rede, os preços guardados ainda servem: cada um tem a data, e os
+        // velhos são ignorados (precoDeReferencia).
         if (mercadoHoje == null) {
             mercadoHoje = sharedPrefs.getString(chaveDoEstado("mercado_1d", uf), null)
                 ?.let { runCatching { gson.fromJson(it, MercadoResponse::class.java) }.getOrNull() }
-                ?.copy(para = null)
         }
         try {
             val m = RetrofitClient.getInstance().getMercado("1d", ufParaApi(uf))

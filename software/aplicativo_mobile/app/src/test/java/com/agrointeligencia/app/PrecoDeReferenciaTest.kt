@@ -108,11 +108,6 @@ class PrecoDeReferenciaTest {
     }
 
     @Test
-    fun paginaDaAgrolinkEmCadaEstado() {
-        assertEquals("https://www.agrolink.com.br/cotacoes/historico/mt/soja-em-grao-sc-60kg", paginaAgrolink("MT"))
-    }
-
-    @Test
     fun nomeDoMesNoIdiomaDoApp() {
         assertEquals("novembro", nomeDoMes("2026-11"))
         assertEquals("nov/2026", nomeDoMes("nov/2026"))

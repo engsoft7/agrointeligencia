@@ -293,7 +293,7 @@
     <string name="mercado_dia_titulo">Today\'s quotes</string>
     <string name="mercado_dolar">Dollar: R$ %1$s on %2$s</string>
     <string name="mercado_dolar_fonte">Central Bank of Brazil, PTAX selling rate (open data, ODbL license).</string>
-    <string name="mercado_dia_texto">The daily quote by town and soybean in Chicago open on the publisher\'s own page.</string>
+    <string name="mercado_dia_texto">The daily quote by town and soybean in Chicago open on the publisher\'s own page. On Agrolink, choose your state.</string>
     <string name="mercado_abrir_agrolink">See today\'s soybean on Agrolink</string>
     <string name="mercado_abrir_chicago">See soybean in Chicago</string>
     <string name="alertas_regiao">Region</string>

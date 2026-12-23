@@ -301,7 +301,7 @@
     <string name="mercado_dia_titulo">Cotações do dia</string>
     <string name="mercado_dolar">Dólar: R$ %1$s em %2$s</string>
     <string name="mercado_dolar_fonte">Banco Central do Brasil, PTAX de venda (dados abertos, licença ODbL).</string>
-    <string name="mercado_dia_texto">A cotação do dia por cidade e a soja em Chicago abrem na página de quem as publica.</string>
+    <string name="mercado_dia_texto">A cotação do dia por cidade e a soja em Chicago abrem na página de quem as publica. Na Agrolink, escolha o seu estado.</string>
     <string name="mercado_abrir_agrolink">Ver a soja do dia na Agrolink</string>
     <string name="mercado_abrir_chicago">Ver a soja em Chicago</string>
     <string name="alertas_regiao">Região</string>
