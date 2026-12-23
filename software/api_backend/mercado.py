@@ -36,8 +36,9 @@ CABECALHOS = {"User-Agent": "AgroInteligencia (+https://github.com/engsoft7/agro
               "Accept": "application/json"}
 # Onde o usuário vê Chicago: só o endereço da página, nenhum número copiado.
 PAGINA_CHICAGO = "https://www.noticiasagricolas.com.br/cotacoes/soja/soja-bolsa-de-chicago-cme-group"
-# O histórico da soja em cada estado, na página da Agrolink.
-PAGINA_AGROLINK = "https://www.agrolink.com.br/cotacoes/historico/{uf}/soja-em-grao-sc-60kg"
+# A cotação do dia em cada praça, na página da Agrolink (o estado se escolhe lá).
+# A do histórico por estado só tem a média do mês.
+PAGINA_AGROLINK = "https://www.agrolink.com.br/cotacoes/soja-em-grao-sc-60kg"
 PERIODOS = ("1d", "5d", "1mo", "6mo")
 # Carnaval e fim de ano juntam feriados e fim de semana: dez dias alcançam o
 # último boletim em qualquer época.
@@ -46,10 +47,6 @@ VALIDADE_S = 3600
 # Com a fonte fora do ar, espera antes de perguntar de novo.
 ESPERA_APOS_FALHA_S = 300
 _cache, _trava = {}, threading.Lock()
-
-
-def pagina_agrolink(uf: str) -> str:
-    return PAGINA_AGROLINK.format(uf=uf.lower())
 
 
 def le_ptax(resposta: dict) -> dict | None:

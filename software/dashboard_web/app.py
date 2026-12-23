@@ -1279,7 +1279,7 @@ def buscar_dolar():
 
 
 # Onde ver a cotação do dia e a soja em Chicago: os mesmos endereços do aplicativo.
-PAGINA_AGROLINK = "https://www.agrolink.com.br/cotacoes/historico/{uf}/soja-em-grao-sc-60kg"
+PAGINA_AGROLINK = "https://www.agrolink.com.br/cotacoes/soja-em-grao-sc-60kg"
 PAGINA_CHICAGO = "https://www.noticiasagricolas.com.br/cotacoes/soja/soja-bolsa-de-chicago-cme-group"
 
 
@@ -1999,7 +1999,7 @@ if tela_atual == "💰 Viabilidade Financeira":
             st.markdown(f"**Dólar:** R\\$ {valor} em {dia}. "
                         f"Fonte: [{dolar['fonte']}]({dolar['url']}), licença ODbL.")
         b1, b2 = st.columns(2)
-        b1.link_button("Ver a soja do dia na Agrolink", PAGINA_AGROLINK.format(uf=UF.lower()))
+        b1.link_button("Ver a soja do dia na Agrolink", PAGINA_AGROLINK)
         b2.link_button("Ver a soja em Chicago", PAGINA_CHICAGO)
 
     # A seção é um acréscimo à página: se falhar, por fonte, formato ou módulo

@@ -94,7 +94,7 @@ def test_painel_nao_recebe_chicago():
 
 
 def test_o_endereco_da_agrolink_so_vai_para_o_botao():
-    assert mercado.pagina_agrolink("MT").endswith("/historico/mt/soja-em-grao-sc-60kg")
+    assert mercado.PAGINA_AGROLINK.endswith("/cotacoes/soja-em-grao-sc-60kg")
 
 
 def test_nenhum_programa_do_produto_le_o_yahoo():

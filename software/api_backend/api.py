@@ -438,7 +438,7 @@ def get_mercado(periodo: str = "1d", uf: str | None = None):
                                             LEVANTAMENTO["levantamento_extenso"])
         return {
             **SEM_PRECO_DO_DIA, "uf": ce.estado.uf, "dolar": mercado.dolar(),
-            "agrolink_url": mercado.pagina_agrolink(ce.estado.uf), "chicago_url": mercado.PAGINA_CHICAGO,
+            "agrolink_url": mercado.PAGINA_AGROLINK, "chicago_url": mercado.PAGINA_CHICAGO,
             "conab_saca": lev["preco_recebido_saca"], "conab_fonte": lev["textos"]["descricao"],
             "conab_mensal": precos_conab.mensal(ce.estado.uf),
             "conab_semanal_regional": precos_conab.semanal_regional(ce.estado.uf),
@@ -446,7 +446,7 @@ def get_mercado(periodo: str = "1d", uf: str | None = None):
     return {
         **SEM_PRECO_DO_DIA,
         "dolar": mercado.dolar(),
-        "agrolink_url": mercado.pagina_agrolink("PA"),
+        "agrolink_url": mercado.PAGINA_AGROLINK,
         "chicago_url": mercado.PAGINA_CHICAGO,
         "conab_saca": PRECO_RECEBIDO_CONAB_SACA,
         "conab_fonte": descricao_do_levantamento(),
