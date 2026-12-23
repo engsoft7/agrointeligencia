@@ -25,7 +25,7 @@
         96
       ],
       "limiar_picos": 0.05,
-      "diferenca_maxima_para_o_pytorch": 6.213784217834473e-06,
+      "diferenca_maxima_para_o_pytorch": 9.745359420776367e-06,
       "teste_publicado": {
         "imagens": 218,
         "vagens": 10768,
@@ -63,7 +63,7 @@
         256
       ],
       "limiar_picos": 0.02,
-      "diferenca_maxima_para_o_pytorch": 3.266334533691406e-05,
+      "diferenca_maxima_para_o_pytorch": 2.384185791015625e-05,
       "teste_publicado": {
         "imagens": 218,
         "vagens": 10768,
@@ -120,7 +120,7 @@
     }
   },
   "segundos_por_foto_neste_computador": {
-    "v1": 0.011998176574707031,
-    "v2": 0.032529473304748535
+    "v1": 0.02135002613067627,
+    "v2": 0.06129276752471924
   }
 }
