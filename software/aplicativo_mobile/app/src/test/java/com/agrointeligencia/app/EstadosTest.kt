@@ -48,16 +48,15 @@ class EstadosTest {
     }
 
     @Test
-    fun pracasDoEstadoEPracaMaisPerto() {
+    fun regiaoMaisPertoNoEstado() {
         val hoje = java.time.LocalDate.of(2027, 3, 2)
-        val mt = MercadoResponse(uf = "MT", pracas_para = emptyList(), pracas = listOf(
-            PracaPara("Sorriso", "MT", 110.0, "2027-03-01"), PracaPara("Rondonópolis", "MT", 115.0, "2027-03-01")))
-        assertEquals(2, mt.pracasDoEstado().size)
-        assertEquals(0, MercadoResponse(pracas = mt.pracas).pracasDoEstado().size)  // sem uf, o campo do Pará
+        val regioes = listOf(
+            PrecoConabRegional("MT", "510008", "Sorriso", "2027-02-22", "2027-02-26", 110.0),
+            PrecoConabRegional("MT", "510005", "Rondonópolis", "2027-02-22", "2027-02-26", 115.0))
         val sedes = mapOf(
             "Sorriso" to LugarTempo("Sorriso", -12.5425, -55.7211, "5107925"),
             "Rondonópolis" to LugarTempo("Rondonópolis", -16.4673, -54.6372, "5107602"),
             "Lucas do Rio Verde" to LugarTempo("Lucas do Rio Verde", -13.0588, -55.9042, "5105259"))
-        assertEquals("Sorriso", pracaParaUsar("Lucas do Rio Verde", mt.pracasDoEstado(), hoje, sedes)?.praca)
+        assertEquals("Sorriso", conabSemanalParaUsar("Lucas do Rio Verde", regioes, hoje, sedes)?.regiao_imediata)
     }
 }

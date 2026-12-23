@@ -467,15 +467,12 @@ fun AgroDashboard(abaInicial: Int = 0) {
     }
 
     // Um preço padrão para o app inteiro: o de hoje (precoDeReferencia, em
-    // Pracas.kt: a praça do dia, a CONAB semanal da região mais perto ou a
-    // média do mês no estado) e, sem ele, o levantamento de custos da CONAB.
-    // Antes a Viabilidade, o Histórico e a Estimativa no campo podiam usar
-    // preços diferentes para a mesma lavoura. A praça do dia continua à parte
-    // para os alertas de preço, que são de praça.
-    val pracaHoje = pracaParaUsar(selectedMunicipio, mercadoHoje?.pracasDoEstado().orEmpty(), sedes = sedes)
-    val precoDeHoje = precoDeReferencia(selectedMunicipio, mercadoHoje?.pracasDoEstado().orEmpty(),
-                                        mercadoHoje?.conab_semanal_regional.orEmpty(), mercadoHoje?.conab_mensal,
-                                        sedes = sedes)
+    // PrecoDeReferencia.kt: a CONAB semanal da região mais perto ou a média do
+    // mês no estado) e, sem ele, o levantamento de custos da CONAB. Antes a
+    // Viabilidade, o Histórico e a Estimativa no campo podiam usar preços
+    // diferentes para a mesma lavoura.
+    val conabSemanal = mercadoHoje?.conab_semanal_regional.orEmpty()
+    val precoDeHoje = precoDeReferencia(selectedMunicipio, conabSemanal, mercadoHoje?.conab_mensal, sedes = sedes)
     val precoPadraoAtual: Double? = precoDeHoje?.valor ?: kpis?.soja_preco_saca
 
     // O resumo para compartilhar (Relatorio.kt) e para ouvir (Fala.kt), com os
@@ -756,7 +753,8 @@ fun AgroDashboard(abaInicial: Int = 0) {
                     )
                 }
                 currentTab == 8 -> item {
-                    AlertasTela(sharedPrefs, lugarTempo, mercadoHoje?.pracasDoEstado().orEmpty(), pracaHoje) {
+                    AlertasTela(sharedPrefs, lugarTempo, conabSemanal,
+                                conabSemanalParaUsar(selectedMunicipio, conabSemanal, sedes = sedes)) {
                         currentTab = 0
                     }
                 }
@@ -921,9 +919,7 @@ fun AgroDashboard(abaInicial: Int = 0) {
                                 item {
                                     TituloSecao(Icons.Filled.MonetizationOn, stringResource(R.string.secao_viabilidade),
                                                 Modifier.padding(top = 8.dp))
-                                    ResumoFinanceiroCard(projecao, k, mercadoHoje?.para,
-                                                         mercadoHoje?.pracasDoEstado().orEmpty(), selectedMunicipio, sedes,
-                                                         mercadoHoje?.conab_semanal_regional.orEmpty(),
+                                    ResumoFinanceiroCard(projecao, k, selectedMunicipio, sedes, conabSemanal,
                                                          mercadoHoje?.conab_mensal)
                                 }
                             }

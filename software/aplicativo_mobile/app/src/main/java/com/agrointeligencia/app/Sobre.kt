@@ -108,8 +108,8 @@ fun MetodologiaCard(kpis: FinancaResponse?, validacao: ValidacaoModelo?) {
             // o rótulo vem da API, junto com a frase que diz onde o preço está na
             // série da praça: quando a CONAB publica levantamento novo, esta tela
             // acompanha sem recompilar o APK.
-            // O preço padrão é o da praça do Pará em dia (Agrolink, Pracas.kt); o da
-            // CONAB fica de reserva. O custo é sempre o da CONAB, e de outro estado:
+            // O preço padrão é o semanal ou o mensal da CONAB (PrecoDeReferencia.kt).
+            // O custo é sempre o da CONAB, e, no Pará, o de outro estado:
             // a série de custos de soja de 1997 a 2026 tem 35 praças em 13 UFs e
             // nenhuma no Pará (conferido em 06/11/2026, pesquisa/dados/conab/LEIA-ME.md).
             val estado = estadoDoApp(kpis?.uf)
@@ -171,6 +171,7 @@ fun MetodologiaCard(kpis: FinancaResponse?, validacao: ValidacaoModelo?) {
                 lineHeight = 16.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Start
             )
+            BotaoLicencas()
         }
     }
 }

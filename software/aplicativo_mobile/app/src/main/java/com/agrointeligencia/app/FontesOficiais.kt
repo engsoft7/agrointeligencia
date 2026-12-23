@@ -31,11 +31,13 @@ import androidx.compose.ui.unit.sp
 /**
  * O que é ([dado], texto de strings.xml) e de quem é ([instituicao]: texto de
  * strings.xml, ou o nome próprio da instituição quando [instituicaoNome] vem
- * preenchido, igual em qualquer idioma).
+ * preenchido, igual em qualquer idioma). [credito] é a frase que a licença da
+ * fonte pede, quando pede uma.
  */
-data class Fonte(val dado: Int, val instituicao: Int, val url: String, val instituicaoNome: String? = null)
+data class Fonte(val dado: Int, val instituicao: Int, val url: String, val instituicaoNome: String? = null,
+                 val credito: Int? = null)
 
-private fun fonte(dado: Int, nome: String, url: String) = Fonte(dado, 0, url, nome)
+private fun fonte(dado: Int, nome: String, url: String, credito: Int? = null) = Fonte(dado, 0, url, nome, credito)
 
 val FONTES_OFICIAIS = listOf(
     Fonte(R.string.fonte_produtividade, R.string.fonte_produtividade_inst, "https://sidra.ibge.gov.br/tabela/1612"),
@@ -43,11 +45,14 @@ val FONTES_OFICIAIS = listOf(
     fonte(R.string.fonte_custo, "CONAB",
           "https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao"),
     // Os preços agropecuários que a CONAB levanta toda semana e publica abertos:
-    // a média do mês no estado aparece no Mercado (precos_conab.py, na API).
+    // são o preço padrão do app e aparecem no Mercado (precos_conab.py, na API).
     // O link é a página de preços no gov.br: o portal de onde a API baixa os
     // arquivos está, desde dezembro de 2026, com certificado de outro nome.
     fonte(R.string.fonte_preco_conab, "CONAB",
           "https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/precos-agropecuarios"),
+    // O dólar do dia da tela Mercado (mercado.py, na API).
+    fonte(R.string.fonte_dolar, "Banco Central do Brasil",
+          "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes", R.string.credito_ptax),
     // A página do Ministério sobre a ferrugem asiática traz a portaria do
     // calendário em vigor: o link não envelhece quando sai a portaria nova.
     Fonte(R.string.fonte_calendario, R.string.fonte_calendario_inst,
@@ -63,11 +68,11 @@ val FONTES_OFICIAIS = listOf(
 val OUTRAS_FONTES = listOf(
     Fonte(R.string.fonte_vegetacao, R.string.fonte_vegetacao_inst,
           "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13Q1"),
-    fonte(R.string.fonte_mascara, "MapBiomas", "https://brasil.mapbiomas.org"),
+    fonte(R.string.fonte_mascara, "MapBiomas", "https://brasil.mapbiomas.org", R.string.credito_mapbiomas),
     fonte(R.string.fonte_chuva, "CHIRPS", "https://www.chc.ucsb.edu/data/chirps"),
-    fonte(R.string.fonte_clima, "ERA5-Land, Copernicus", "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"),
+    fonte(R.string.fonte_clima, "ERA5-Land, Copernicus", "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
+          R.string.credito_copernicus),
     fonte(R.string.fonte_previsao, "Open-Meteo", "https://open-meteo.com"),
-    fonte(R.string.fonte_preco_para, "Agrolink", "https://www.agrolink.com.br/cotacoes/historico/pa/soja-em-grao-sc-60kg"),
 )
 
 /** Aviso de não afiliação e as fontes com link, na tela Sobre. Tocar numa fonte abre o endereço. */
@@ -94,6 +99,9 @@ fun FontesDosDados() {
                 ) {
                     Text(stringResource(f.dado) + ": " + (f.instituicaoNome ?: stringResource(f.instituicao)),
                          fontSize = 12.sp, color = secundaria, lineHeight = 16.sp)
+                    f.credito?.let {
+                        Text(stringResource(it), fontSize = 12.sp, color = secundaria, lineHeight = 16.sp)
+                    }
                     Text(f.url, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary,
                          textDecoration = TextDecoration.Underline, lineHeight = 16.sp)
                 }

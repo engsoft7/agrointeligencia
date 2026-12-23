@@ -24,7 +24,7 @@ class RelatorioTest {
         municipio = "Paragominas", uf = "PA", hoje = LocalDate.of(2026, 11, 14),
         projecao = PrevisaoHistorico(2027, 3150.0, 0.0, 420.0),
         ultimoReal = PrevisaoHistorico(2025, 3300.0, 3310.0, 0.0),
-        precoDeHoje = PracaPara("Paragominas", "PA", 133.12, "2026-11-13").comoReferencia(),
+        precoDeHoje = PrecoDeReferencia(133.12, OrigemDoPreco.CONAB_SEMANAL, "Paragominas", "2026-11-13"),
         precoUsado = 133.12, resultadoPorHa = 1234.5, sacasPorHa = 52.5,
         plantioCalendario = "Semeadura permitida até 28/02/2027",
         plantioZarc = "ZARC hoje: risco de 30% (Grupo II, AD3)", plantioRegiao = "II",
@@ -44,7 +44,7 @@ class RelatorioTest {
         assertEquals("Esperada na safra 2027: 3.150 kg/ha (cerca de 53 sacas por hectare), com erro típico de ± 420 kg/ha.",
                      r.secoes[0].linhas[0])
         assertEquals("Último dado do IBGE, safra 2025: 3.310 kg/ha.", r.secoes[0].linhas[1])
-        assertEquals("Saca em Paragominas: R$ 133,12 (Agrolink, 13/11).", r.secoes[1].linhas[0])
+        assertEquals("Saca na região de Paragominas: R$ 133,12 (CONAB, semana até 13/11).", r.secoes[1].linhas[0])
         assertEquals("Resultado estimado: R$ 1.234,50 por hectare, com 52,5 sacas por hectare a R$ 133,12.",
                      r.secoes[1].linhas[1])
         assertEquals("Semeadura permitida até 28/02/2027 (Região II do estado na portaria).", r.secoes[2].linhas[0])
@@ -54,7 +54,7 @@ class RelatorioTest {
 
     @Test
     fun precoDaConabDizARegiaoOuOMes() {
-        // Sem praça em dia, o preço de hoje é o da CONAB, e a linha diz de onde.
+        // O preço de hoje é o da CONAB, e a linha diz de onde.
         val semanal = dados.copy(municipio = "Cerejeiras", uf = "RO",
             precoDeHoje = PrecoDeReferencia(121.2, OrigemDoPreco.CONAB_SEMANAL, "Vilhena", "2026-12-04"))
         assertEquals("Saca na região de Vilhena: R$ 121,20 (CONAB, semana até 04/12).",

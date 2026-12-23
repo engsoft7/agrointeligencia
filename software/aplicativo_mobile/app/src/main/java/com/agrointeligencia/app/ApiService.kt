@@ -192,57 +192,8 @@ data class AssociacaoClimatica(val chuva: EfeitoClimatico? = null, val temperatu
 
 data class PingResponse(val status: String, val model_loaded: Boolean)
 
-/** Uma vela da cotação de Chicago, já em R$/saca; t em segundos (Unix). */
-/**
- * Uma vela de Chicago em R$/saca. "pa" é o preço estimado no Pará no mesmo
- * instante: o fechamento somado à base do Pará no mês (ver EstimativaPara).
- * Nulo quando a API não tem a base.
- */
-data class Vela(val t: Long, val o: Double, val h: Double, val l: Double, val c: Double, val pa: Double? = null)
-
-/** Médias de um mês, em R$/saca: Pará (Agrolink), Chicago, e a base entre elas. */
-data class MesPara(val mes: String, val para: Double, val nacional: Double? = null, val chicago: Double, val base: Double)
-
-/**
- * Preço estimado da soja no Pará. Ninguém publica o físico paraense ao longo
- * do dia; a estimativa soma à cotação de Chicago a base do Pará, isto é, a
- * diferença entre a média mensal do Pará publicada pela Agrolink e a média de
- * Chicago em reais no mesmo mês. É estimativa, não cotação de praça.
- */
-data class EstimativaPara(
-    val fonte: String,
-    val url: String? = null,
-    val mes_base: String,
-    val base_brl_saca: Double,
-    val meses: List<MesPara>? = null,
-    val estimado_brl_saca: Double? = null
-)
-
-/**
- * Soja na CBOT convertida para R$/saca pelo dólar de cada instante. Chega com
- * atraso de 10 a 15 minutos: é a cotação gratuita, não a de tempo real, que
- * exige licença paga da bolsa. A tela declara o atraso.
- */
-data class CotacaoBolsa(
-    val fonte: String,
-    val periodo: String,
-    val intervalo: String,
-    val atraso_min: Int,
-    val atualizado_em: Long,
-    val ultimo_brl_saca: Double,
-    val ultimo_usd_bushel: Double? = null,
-    val cambio: Double? = null,
-    val variacao_periodo_pct: Double,
-    val maxima_periodo: Double,
-    val minima_periodo: Double,
-    val velas: List<Vela>
-)
-
-/**
- * Cotação diária de uma praça do Pará na Agrolink. "data" é a da última
- * atualização (AAAA-MM-DD): uma praça parada continua listada com o valor velho.
- */
-data class PracaPara(val praca: String, val uf: String? = "PA", val valor: Double, val data: String)
+/** O dólar do último boletim do Banco Central (PTAX de venda), com o dia dele ("AAAA-MM-DD"). */
+data class DolarPtax(val valor: Double, val data: String)
 
 /**
  * Preço da soja em grão recebido pelo produtor no estado, média do mês mais
@@ -267,11 +218,13 @@ data class PrecoConabRegional(
     val longitude: Double? = null
 )
 
+/**
+ * Os preços da tela Mercado. A API ainda manda, vazios, os campos da cotação
+ * diária e de Chicago que o app 2.11.2 lia; esta versão os ignora.
+ */
 data class MercadoResponse(
-    // Nulo quando a fonte não respondeu: a tela diz que a cotação está
-    // indisponível em vez de exibir um número inventado.
-    val cotacao: CotacaoBolsa? = null,
-    val fisico: CotacaoFisica? = null,
+    // Nulo com a API antiga ou o Banco Central fora do ar: a tela omite a linha.
+    val dolar: DolarPtax? = null,
     val conab_saca: Double? = null,
     val conab_fonte: String? = null,
     // Nulo com a API antiga ou enquanto a coleta da CONAB não tem o estado: a
@@ -279,15 +232,8 @@ data class MercadoResponse(
     val conab_mensal: PrecoConabMensal? = null,
     // Série regional é explicitamente geográfica; não representa preço municipal.
     val conab_semanal_regional: List<PrecoConabRegional>? = null,
-    // Nulo quando a API é mais antiga ou a fonte da base não respondeu: a tela
-    // omite a estimativa do Pará em vez de inventar uma base.
-    val para: EstimativaPara? = null,
-    // Nulo ou vazio com a API antiga ou a fonte fora do ar: a tela fica com a estimativa.
-    val pracas_para: List<PracaPara>? = null,
-    val pracas_fonte: String? = null,
-    // Com ?uf= de outro estado: a sigla e as praças dele (pracasDoEstado, em Estados.kt).
-    val uf: String? = null,
-    val pracas: List<PracaPara>? = null
+    // Com ?uf= de outro estado, a sigla dele.
+    val uf: String? = null
 )
 
 /**

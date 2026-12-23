@@ -72,7 +72,8 @@ class AlertasTest {
                 inicio = "2026-11-14 10:00", fim = "2026-11-15 10:00")))
         },
         previsao = { previsaoComJanela() },
-        mercado = { MercadoResponse(pracas_para = listOf(PracaPara("Paragominas", "PA", 133.12, "2026-11-13"))) },
+        mercado = { MercadoResponse(conab_semanal_regional = listOf(
+            PrecoConabRegional("PA", "150007", "Paragominas", "2026-11-09", "2026-11-13", 133.12))) },
         agora = { agora },
     )
 
@@ -80,7 +81,7 @@ class AlertasTest {
     fun conferenciaNotificaCadaCoisaUmaVez() = runBlocking {
         prefs.edit().putBoolean(PREF_ALERTA_INMET, true).putBoolean(PREF_ALERTA_PULVERIZACAO, true)
             .putBoolean(PREF_ALERTA_PRECO, true).putFloat(PREF_ALERTA_PRECO_ALVO, 130f)
-            .putString(PREF_ALERTA_PRECO_PRACA, "Paragominas").commit()
+            .putString(PREF_ALERTA_PRECO_REGIAO, "Paragominas").commit()
         Alertas.guardaContexto(prefs, SEDES_MUNICIPAIS["Paragominas"], "PA")
 
         confereAlertas(app, fontes)

@@ -34,13 +34,12 @@ class AuditoriaTest {
         assumeTrue("sem respostas gravadas da API", pasta.isDirectory)
         val hoje = LocalDate.now()
         val mercado: MercadoResponse? = le("mercado")
-        val pracas = mercado?.pracas_para.orEmpty()
         val municipios = pasta.listFiles().orEmpty().map { it.name }
             .filter { it.startsWith("previsao_") }.map { it.removePrefix("previsao_").removeSuffix(".json") }.sorted()
         val falhas = mutableListOf<String>()
         val linhas = mutableListOf(
-            "municipio;safra;kg_ha;sc_ha_resumo;sc_ha_campo;erro_tipico_kg_ha;ultimo_ibge;kg_ha_ibge;praca;" +
-                "data_praca;preco;receita;custo;lucro;retorno_pct;equilibrio_sc;lucro_cartao_historico;anos_sem_dado"
+            "municipio;safra;kg_ha;sc_ha_resumo;sc_ha_campo;erro_tipico_kg_ha;ultimo_ibge;kg_ha_ibge;lugar_preco;" +
+                "data_preco;preco;receita;custo;lucro;retorno_pct;equilibrio_sc;lucro_cartao_historico;anos_sem_dado"
         )
 
         for (m in municipios) {
@@ -58,12 +57,9 @@ class AuditoriaTest {
             if (proj.rendimento_predito !in 1000.0..6000.0) falhas += "$m: projeção implausível (${proj.rendimento_predito} kg/ha)"
             if (proj.margem_erro <= 0) falhas += "$m: projeção sem erro típico"
 
-            // Preço padrão: o de hoje (a praça em dia mais perto; sem ela, a CONAB
-            // semanal da região ou a média do mês); sem ele, o levantamento da CONAB.
-            val praca = pracaParaUsar(m, pracas, hoje)
-            if (praca != null && !cotacaoEmDia(praca, hoje)) falhas += "$m: praça ${praca.praca} parada (${praca.data})"
-            val referencia = precoDeReferencia(m, pracas, mercado?.conab_semanal_regional.orEmpty(),
-                                               mercado?.conab_mensal, hoje)
+            // Preço padrão: o de hoje (a CONAB semanal da região ou a média do
+            // mês); sem ele, o levantamento de custos.
+            val referencia = precoDeReferencia(m, mercado?.conab_semanal_regional.orEmpty(), mercado?.conab_mensal, hoje)
             val preco = referencia?.valor ?: fin.soja_preco_saca
             if (preco !in 50.0..300.0) falhas += "$m: preço implausível ($preco)"
 

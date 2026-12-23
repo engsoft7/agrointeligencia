@@ -53,9 +53,10 @@ class CampoCapturasDeTelaTest {
         File("build/dados_capturas/$nome.json").takeIf { it.exists() }
             ?.let { Gson().fromJson(it.readText(), T::class.java) }
 
-    // Sem as respostas gravadas, o exemplo de CapturasDeTelaTest: Barcarena, ontem.
-    private val praca = pracaParaUsar("Paragominas", real<MercadoResponse>("mercado")?.pracas_para.orEmpty())
-        ?: PracaPara("Barcarena", "PA", 148.5, LocalDate.now().minusDays(1).toString())
+    // Sem as respostas gravadas, um exemplo: a região de Paragominas, há uma semana.
+    private val regiao = conabSemanalParaUsar("Paragominas", real<MercadoResponse>("mercado")?.conab_semanal_regional.orEmpty())
+        ?: PrecoConabRegional("PA", "150007", "Paragominas", LocalDate.now().minusDays(11).toString(),
+                              LocalDate.now().minusDays(7).toString(), 148.5)
     private val projecao = real<PrevisaoResponse>("previsao")?.historico?.let { projecaoDaSafra(it) }
 
     private fun captura(escuro: Boolean) {
@@ -64,8 +65,8 @@ class CampoCapturasDeTelaTest {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                         EstimativaCampoTela(
-                            precoPadrao = praca.valor,
-                            fontePreco = "Cotação de ${praca.praca} em ${dataCurta(praca.data)} (Agrolink).",
+                            precoPadrao = regiao.preco_saca,
+                            fontePreco = "Preço da CONAB na região de ${regiao.regiao_imediata}, semana até ${dataCurta(regiao.fim)}.",
                             referenciaKgHa = projecao?.rendimento_predito ?: 3297.0,
                             rotuloReferencia = "Paragominas em ${projecao?.ano ?: anoDaSafraEmCurso()}",
                             aoVoltar = {},

@@ -274,7 +274,7 @@ class PercursoNoAparelhoTest {
             tela("23_historico_mt")
 
             aba("Mercado")
-            espera("Soja em Chicago")
+            espera("Cotações do dia")
             tela("24_mercado_mt")
 
             aba("Sobre")
@@ -357,7 +357,7 @@ class PercursoNoAparelhoTest {
             rola("09_historico", 3)
 
             aba("Mercado")
-            espera("Soja em Chicago")
+            espera("Cotações do dia")
             espera("R$", 90_000)
             tela("10_mercado")
             rola("11_mercado", 1) // cabeçalho e o cartão do Mercado: um passo

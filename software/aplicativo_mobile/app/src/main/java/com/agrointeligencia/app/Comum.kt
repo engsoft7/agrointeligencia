@@ -233,36 +233,3 @@ internal fun ItemLegenda(cor: Color, rotulo: String, faixa: Boolean = false, tra
         Text(rotulo, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-
-/**
- * Marcas redondas para um eixo de preço: passo de 1, 2, 2,5 ou 5 vezes uma
- * potência de 10, cobrindo [min, max] com umas quatro divisões. O eixo antes
- * dividia a faixa exata em três e saía com 135,87 / 141,04 / 146,20.
- */
-fun eixoRedondo(min: Double, max: Double, divisoes: Int = 4): List<Double> {
-    val bruto = (max - min).coerceAtLeast(0.01) / divisoes
-    val potencia = Math.pow(10.0, kotlin.math.floor(kotlin.math.log10(bruto)))
-    val passo = listOf(1.0, 2.0, 2.5, 5.0, 10.0).first { it * potencia >= bruto } * potencia
-    val inicio = kotlin.math.floor(min / passo) * passo
-    // Faixa vazia (preço parado) ainda precisa de duas marcas para ter escala.
-    val fim = (kotlin.math.ceil(max / passo) * passo).let { if (it <= inicio) inicio + passo else it }
-    return generateSequence(inicio) { it + passo }.takeWhile { it <= fim + passo / 2 }.toList()
-}
-
-/**
- * Faixa do eixo de preço com pelo menos 1% do preço. Num pregão calmo, ou com
- * poucas velas, a faixa dos dados é de centavos, e o eixo ajustado a ela fazia
- * um movimento de R$ 0,10 parecer uma queda enorme.
- */
-fun faixaDoEixo(min: Double, max: Double, fracaoMinima: Double = 0.01): Pair<Double, Double> {
-    val minimo = (min + max) / 2 * fracaoMinima
-    if (max - min >= minimo) return min to max
-    val meio = (min + max) / 2
-    return (meio - minimo / 2) to (meio + minimo / 2)
-}
-
-/** Rótulo de uma marca: sem casas quando o passo é inteiro ("136"), com duas quando não. */
-fun rotuloEixo(v: Double, marcas: List<Double>): String {
-    val passo = if (marcas.size > 1) marcas[1] - marcas[0] else 1.0
-    return if (passo >= 1 && kotlin.math.abs(passo - passo.roundToInt()) < 1e-9) milhar(v) else reais(v)
-}
