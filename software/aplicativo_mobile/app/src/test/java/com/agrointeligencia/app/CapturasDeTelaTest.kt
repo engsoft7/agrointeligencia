@@ -356,7 +356,7 @@ class CapturasDeTelaTest {
         val projecaoUf = projecaoDaSafra(p.historico) ?: p.historico.maxByOrNull { it.ano }!!
         Text("$municipio (${estadoDoApp(uf).nome})", style = MaterialTheme.typography.titleMedium)
         ResumoAgronomicoCard(projecaoUf, ultimoObservado(p.historico))
-        ResumoFinanceiroCard(projecaoUf, f, null, emptyList(), municipio, sedesDoEstado(uf, m?.sedes))
+        ResumoFinanceiroCard(projecaoUf, f, municipio, sedesDoEstado(uf, m?.sedes))
         MetodologiaCard(f, p.validacao)
     }
 
