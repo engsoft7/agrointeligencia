@@ -5,7 +5,7 @@ boa para conferir o leiaute mas imprópria para mostrar o produto a alguém: o
 histórico de Paragominas que aparecia não era o de Paragominas. Este script
 sobe a API no próprio processo, sem servidor nem rede para o Render, pede as
 mesmas rotas que o aplicativo pede e grava cada resposta em JSON na pasta que
-o teste lê. A rota de mercado consulta o Yahoo Finance; quando ele não
+o teste lê. A rota de mercado consulta o Banco Central; quando ele não
 responde, o arquivo não é gravado e o teste volta aos dados de exemplo só
 naquela tela.
 
@@ -72,7 +72,7 @@ def main(municipio: str = "Paragominas") -> None:
         for nome, rota in rotas.items():
             resposta = cliente.get(rota)
             dados = resposta.json() if resposta.status_code == 200 else None
-            if nome == "mercado" and dados and not dados.get("cotacao"):
+            if nome == "mercado" and dados and not dados.get("dolar"):
                 dados = None
             if nome == "avisos" and dados and not dados.get("disponivel"):
                 dados = None

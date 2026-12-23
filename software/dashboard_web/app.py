@@ -920,18 +920,6 @@ def ano_da_safra_em_curso(hoje: date | None = None) -> int:
     return hoje.year + 1 if hoje.month >= 8 else hoje.year
 
 
-@st.cache_data(ttl=7200, show_spinner=False)
-def _pracas_do_estado(uf: str = "PA") -> list:
-    try:
-        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "api_backend"))
-        import precos_para
-        return precos_para.pracas_do_estado(uf)
-    except Exception as e:  # rede ou formato da fonte
-        print(f"[painel] cotações das praças indisponíveis: {type(e).__name__}: {e}",
-              flush=True)
-        return []
-
-
 @st.cache_data(ttl=3600, show_spinner=False)
 def _conab_mensal(uf: str = "PA") -> dict | None:
     """Média do mês da CONAB no estado (precos_conab.py, no api_backend), ou None."""
@@ -997,49 +985,48 @@ def referencia_conab_md(conab: dict | None, no_estado: str) -> str:
             f"média de {mes}/{ano}: {brl_md(preco, 2)}/sc.")
 
 
-def _sem_acento(texto: str) -> str:
-    import unicodedata
-    return "".join(c for c in unicodedata.normalize("NFD", texto.lower())
-                   if unicodedata.category(c) != "Mn")
+# As mesmas validades do aplicativo (Pracas.kt).
+DIAS_CONAB_SEMANAL_EM_DIA = 21
+MESES_CONAB_MENSAL_EM_DIA = 2
 
 
-_COORD_PRACAS_EXTRA = {"barcarena": (-1.5058, -48.6258), "belem": (-1.4558, -48.5039),
-                       "parauapebas": (-6.0678, -49.9037)}
+def preco_de_referencia(municipio: str, hoje: date | None = None) -> dict | None:
+    """O preço padrão da saca, na mesma ordem do aplicativo (precoDeReferencia, Pracas.kt).
 
-
-def praca_para_usar(municipio: str, hoje: date | None = None) -> dict | None:
-    """A cotação diária que o painel oferece como preço padrão: entre as praças
-    do estado selecionado atualizadas na última semana, a mais perto da sede do município."""
+    Primeiro a semana da CONAB na região imediata com a sede mais perto da do
+    município, de até 21 dias; depois a média do mês da CONAB no estado, de até
+    dois meses antes. Sem as duas, None: vale o levantamento de custos.
+    """
     import math
     hoje = hoje or date.today()
-    em_dia = []
-    for p in _pracas_do_estado(UF):
-        try:
-            idade = (hoje - date.fromisoformat(p["data"])).days
-        except (KeyError, TypeError, ValueError):
-            continue
-        if 0 <= idade <= 7:
-            em_dia.append(p)
-    if not em_dia:
-        return None
-    linha = _muni[_muni.cod_ibge7 == _cod_por_nome.get(municipio)]
-    if linha.empty:
-        return max(em_dia, key=lambda p: p["data"])
-    la0, lo0 = math.radians(float(linha.latitude.iloc[0])), math.radians(float(linha.longitude.iloc[0]))
-    coords = {_sem_acento(n): (la, lo) for n, la, lo in
-              zip(_muni.municipio, _muni.latitude, _muni.longitude)}
-    if UF == "PA":
-        coords.update(_COORD_PRACAS_EXTRA)
 
-    def distancia(p):
-        c = coords.get(_sem_acento(p["praca"]))
-        if c is None:
-            return float("inf")
-        la1, lo1 = math.radians(c[0]), math.radians(c[1])
-        a = (math.sin((la1 - la0) / 2) ** 2
-             + math.cos(la0) * math.cos(la1) * math.sin((lo1 - lo0) / 2) ** 2)
-        return 2 * 6371 * math.asin(math.sqrt(a))
-    return min(em_dia, key=distancia)
+    linha = _muni[_muni.cod_ibge7 == _cod_por_nome.get(municipio)]
+    if not linha.empty:
+        la0 = math.radians(float(linha.latitude.iloc[0]))
+        lo0 = math.radians(float(linha.longitude.iloc[0]))
+
+        def distancia(r):
+            la1, lo1 = math.radians(r["latitude"]), math.radians(r["longitude"])
+            a = (math.sin((la1 - la0) / 2) ** 2
+                 + math.cos(la0) * math.cos(la1) * math.sin((lo1 - lo0) / 2) ** 2)
+            return 2 * 6371 * math.asin(math.sqrt(a))
+
+        em_dia = [r for r in _conab_semanal_regional(UF)
+                  if r.get("latitude") is not None and r.get("longitude") is not None
+                  and 0 <= (hoje - date.fromisoformat(r["fim"])).days <= DIAS_CONAB_SEMANAL_EM_DIA]
+        if em_dia:
+            r = min(em_dia, key=distancia)
+            fim = date.fromisoformat(r["fim"]).strftime("%d/%m")
+            return {"valor": float(r["preco_saca"]),
+                    "texto": f"CONAB, preço recebido pelo produtor na região de {r['regiao_imediata']}, "
+                             f"a mais perto do município, na semana encerrada em {fim}"}
+    mensal = _conab_mensal(UF)
+    if mensal:
+        ano, mes = map(int, mensal["mes"].split("-"))
+        if 0 <= (hoje.year - ano) * 12 + hoje.month - mes <= MESES_CONAB_MENSAL_EM_DIA:
+            return {"valor": float(mensal["preco_saca"]),
+                    "texto": f"CONAB, preço recebido pelo produtor {ESTADO.no}, média de {mes:02d}/{ano}"}
+    return None
 
 
 @st.cache_data(show_spinner=False)
@@ -1278,31 +1265,22 @@ def brl(v: float, dec: int = 0) -> str:
     return f"{'-' if negativo else ''}R$ {s}"
 
 
-# A cotação física por praça da Notícias Agrícolas saiu do painel em 14/11/2026:
-# desde 12/11 o site exige um desafio do Cloudflare e barra acesso automático
-# (issue #187). O preço do dia vem das praças do Pará na Agrolink.
-
-
-# Estimativa do preço no Pará: Chicago do último mês, dia a dia, com a base
-# mensal do Pará somada a cada vela. Dez minutos de cache: a cotação de bolsa
-# já vem com atraso de 10 a 15, e a base muda uma vez por dia.
-@st.cache_data(ttl=600)
-def buscar_preco_para():
+# O painel não copia cotação diária (api_backend/mercado.py): mostra o dólar do
+# Banco Central e abre as páginas da Agrolink e de Chicago por botão.
+@st.cache_data(ttl=3600, show_spinner=False)
+def buscar_dolar():
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "api_backend"))
         import mercado
-        import precos_para
-        cot = mercado.cotacao("1mo")
-        para = precos_para.estima(cot, precos_para.serie_mensal())
-        if para is None:
-            return None, cot
-        pa = para.pop("velas_pa")
-        if cot and pa:
-            cot = {**cot, "velas": [{**v, "pa": p} for v, p in zip(cot["velas"], pa)]}
-        return para, cot
+        return mercado.dolar()
     except Exception as e:  # noqa: BLE001 — abrir o painel vale mais
-        print(f"[painel] preço do Pará indisponível: {type(e).__name__}: {e}", flush=True)
-        return None, None
+        print(f"[painel] dólar indisponível: {type(e).__name__}: {e}", flush=True)
+        return None
+
+
+# Onde ver a cotação do dia e a soja em Chicago: os mesmos endereços do aplicativo.
+PAGINA_AGROLINK = "https://www.agrolink.com.br/cotacoes/historico/{uf}/soja-em-grao-sc-60kg"
+PAGINA_CHICAGO = "https://www.noticiasagricolas.com.br/cotacoes/soja/soja-bolsa-de-chicago-cme-group"
 
 
 
@@ -1769,9 +1747,8 @@ if tela_atual == "💰 Viabilidade Financeira":
         custos_locais = {'custo_ha': r.get('custo_ha'), 'vtn_ha': r.get('vtn_ha')}
         preco_referencia = r.get('soja_preco_saca',
                                  PRECO_RECEBIDO_CONAB_PADRAO_SACA)
-        preco_cbot = r.get('soja_preco_cbot_saca')
         if UF != "PA":
-            # get_financas dá Chicago; preço e custo são os da praça da CONAB no estado.
+            # Preço e custo são os da praça da CONAB no estado.
             custos_locais = {'custo_ha': CUSTO_OPERACIONAL_PADRAO_HA, 'vtn_ha': None}
             preco_referencia = PRECO_RECEBIDO_CONAB_PADRAO_SACA
     except Exception as e:
@@ -1785,18 +1762,13 @@ if tela_atual == "💰 Viabilidade Financeira":
             "todos os campos continuam editáveis.")
         custos_locais = {'custo_ha': CUSTO_OPERACIONAL_PADRAO_HA, 'vtn_ha': None}
         preco_referencia = PRECO_RECEBIDO_CONAB_PADRAO_SACA
-        preco_cbot = None
 
     # O padrão é preço de PORTEIRA, da mesma praça de onde vem o custo, para a
-    # margem não sair inflada. Paranaguá (porto) e CBOT (bolsa) ficam como
-    # comparação: os dois estão acima do que se recebe no Pará.
-    # Como no aplicativo: a cotação do dia na praça do Pará mais perto do
-    # município (Agrolink) e, sem nenhuma em dia, o preço recebido da CONAB.
-    praca_hoje = praca_para_usar(municipio)
-    default_preco = float(praca_hoje["valor"]) if praca_hoje else float(preco_referencia)
-    comparacoes = []
-    if preco_cbot:
-        comparacoes.append(f"futuro em Chicago convertido, {brl_md(preco_cbot, 2)}")
+    # margem não sair inflada: porto e bolsa estão acima do que se recebe no Pará.
+    # Como no aplicativo: a CONAB semanal da região mais perto, a média do mês no
+    # estado e, sem as duas em dia, o preço do levantamento de custos.
+    referencia = preco_de_referencia(municipio)
+    default_preco = referencia["valor"] if referencia else float(preco_referencia)
     # A frase que situa o preço na série vem do levantamento gerado, não
     # escrita aqui: sem ela o usuário lê o padrão como "o preço da soja",
     # quando ele pode ser o piso do triênio — e a margem é quase toda dirigida
@@ -1806,18 +1778,11 @@ if tela_atual == "💰 Viabilidade Financeira":
                    f"{PRACA_CONAB}, levantamento de {LEV_ESTADO['levantamento_extenso']} "
                    f"— preço de porteira, e da mesma praça de onde vem o custo "
                    f"abaixo. {esc_md(LEV_ESTADO['textos']['nota_preco'])}")
-    if praca_hoje:
-        _dia = date.fromisoformat(praca_hoje["data"]).strftime("%d/%m")
-        fonte_preco = (f"**Cotação:** {praca_hoje['praca']}, {_dia} (Agrolink): cotação do "
-                       f"dia na praça {ESTADO.do} mais perto do município, a mesma que o "
-                       f"aplicativo usa; na fazenda o preço pode ser menor, pelo frete. "
-                       f"Sem cotação em dia, o padrão é o preço recebido da CONAB em "
-                       f"{PRACA_CONAB} ({brl_md(PRECO_RECEBIDO_CONAB_PADRAO_SACA, 2)}), "
-                       f"levantamento de {LEV_ESTADO['levantamento_extenso']}.")
-    if comparacoes:
-        fonte_preco += (" Para comparação: " + "; ".join(comparacoes) +
-                        ". São preços de porto e de bolsa, acima do que se "
-                        f"recebe na porteira {ESTADO.no}.")
+    if referencia:
+        fonte_preco = (f"**Preço:** {referencia['texto']}, o mesmo que o aplicativo usa. Vale para a "
+                       f"região ou o estado, não é cotação do município. Sem ele, o padrão é o preço do "
+                       f"levantamento de custos em {PRACA_CONAB} "
+                       f"({brl_md(PRECO_RECEBIDO_CONAB_PADRAO_SACA, 2)}), de {LEV_ESTADO['levantamento_extenso']}.")
     # A média do mês da CONAB no estado, coletada todo dia (precos-conab.yml).
     fonte_preco += referencia_conab_md(_conab_mensal(UF), ESTADO.no)
     fonte_preco += referencia_conab_regional_md(_conab_semanal_regional(UF))
@@ -1826,7 +1791,7 @@ if tela_atual == "💰 Viabilidade Financeira":
     # O aviso vem antes dos campos, e não como nota de rodapé: se o preço está
     # velho, quem vai ler a margem precisa saber disso antes de lê-la.
     _aviso_conab = (aviso_de_defasagem(levantamento=LEV_ESTADO)
-                     if praca_hoje is None else None)
+                     if referencia is None else None)
     _aviso_custo = aviso_custo_defasado(levantamento=LEV_ESTADO)
     if _aviso_conab:
         st.warning(f"**Preço de referência possivelmente desatualizado.** {_aviso_conab}")
@@ -2022,64 +1987,29 @@ if tela_atual == "💰 Viabilidade Financeira":
 
     st.divider()
 
-    # ── PREÇO DA SOJA NO PARÁ ────────────────────────────────────────────────
-    # Ninguém publica o físico paraense ao longo do dia. A estimativa soma à
-    # cotação de Chicago a base do Pará no mês (precos_para.py, no api_backend):
-    # a média mensal do Pará publicada pela Agrolink menos a de Chicago em
-    # reais. Sem a série, a seção some em vez de mostrar uma base inventada.
-    def secao_preco_para():
-        st.subheader("Preço da soja no Pará")
-        para, cot_mes = buscar_preco_para()
-        if not para or not para.get("meses"):
-            info_popover("A série mensal do Pará não pôde ser consultada agora; "
-                       "a estimativa volta quando a fonte responder.")
-        else:
-            # O Streamlit Cloud, ao receber um push, roda o app.py novo mas mantém
-            # na memória os módulos já importados: ui.charts continuava sendo a
-            # versão de antes, sem estas duas funções, e a página caía com
-            # ImportError. Recarrega quando o módulo em memória está velho.
-            import importlib
-            import ui.charts as graficos
-            if not hasattr(graficos, "plot_para_diario"):
-                graficos = importlib.reload(graficos)
-            plot_para_mensal, plot_para_diario = graficos.plot_para_mensal, graficos.plot_para_diario
-            ultimo = para["meses"][-1]
-            mes_txt = pd.Timestamp(para["mes_base"] + "-01").strftime("%m/%Y")
-            m1, m2, m3 = st.columns(3)
-            if para.get("estimado_brl_saca") is not None:
-                m1.metric("Pará, estimado agora", brl(para["estimado_brl_saca"], 2) + "/sc")
-            if cot_mes:
-                m2.metric("Chicago agora, em reais", brl(cot_mes["ultimo_brl_saca"], 2) + "/sc")
-            m3.metric(f"Base do Pará ({mes_txt})",
-                      ("+" if para["base_brl_saca"] >= 0 else "−") + brl(abs(para["base_brl_saca"]), 2) + "/sc")
-            st.plotly_chart(plot_para_mensal(para["meses"], is_dark=is_dark),
-                            width="stretch", config={"displayModeBar": False})
-            info_popover(
-                f"Médias mensais em reais por saca. Pará: {para['fonte']}; o mês corrente "
-                f"entra com a média parcial. Chicago: contrato mais próximo da CBOT, "
-                f"convertido pelo dólar de cada dia. A base de cada mês é a diferença "
-                f"entre as duas — em {mes_txt}, Pará {brl_md(ultimo['para'], 2)} e "
-                f"Chicago {brl_md(ultimo['chicago'], 2)}.")
-            if cot_mes and cot_mes.get("velas"):
-                st.plotly_chart(plot_para_diario(cot_mes["velas"], is_dark=is_dark),
-                                width="stretch", config={"displayModeBar": False})
-                info_popover(
-                    f"Último mês, dia a dia (fechamento de cada pregão). O Pará estimado é "
-                    f"Chicago de cada dia somado à base do mês — estimativa, não cotação de praça. Cotação "
-                    f"de bolsa com atraso de cerca de {cot_mes.get('atraso_min', 10)} min.")
+    # ── COTAÇÕES DO DIA ──────────────────────────────────────────────────────
+    # O dólar é o do Banco Central. O preço do dia por cidade e Chicago ficam
+    # nas páginas de quem publica: os termos delas não permitem copiar os números.
+    def secao_cotacoes():
+        st.subheader("Cotações do dia")
+        dolar = buscar_dolar()
+        if dolar:
+            dia = date.fromisoformat(dolar["data"]).strftime("%d/%m/%Y")
+            valor = f"{dolar['valor']:.4f}".replace(".", ",")
+            st.markdown(f"**Dólar:** R\\$ {valor} em {dia}. "
+                        f"Fonte: [{dolar['fonte']}]({dolar['url']}), licença ODbL.")
+        b1, b2 = st.columns(2)
+        b1.link_button("Ver a soja do dia na Agrolink", PAGINA_AGROLINK.format(uf=UF.lower()))
+        b2.link_button("Ver a soja em Chicago", PAGINA_CHICAGO)
 
-
-    # A estimativa do Pará é um acréscimo à página: se ela falhar, por fonte,
-    # formato ou módulo desatualizado no servidor, o simulador e o resto da
-    # página continuam. O erro vai para o log com o tipo e a mensagem, que o
-    # Streamlit Cloud esconde da tela.
+    # A seção é um acréscimo à página: se falhar, por fonte, formato ou módulo
+    # desatualizado no servidor, o simulador e o resto continuam. O erro vai
+    # para o log com o tipo e a mensagem, que o Streamlit Cloud esconde da tela.
     try:
-        # A estimativa pela base mensal da Agrolink só existe para o Pará.
-        if UF == "PA":
-            secao_preco_para()
+        secao_cotacoes()
     except Exception as e:  # noqa: BLE001 — abrir a página vale mais
-        print(f"[painel] seção do Pará falhou: {type(e).__name__}: {e}", flush=True)
-        info_popover("A estimativa do preço no Pará está indisponível no momento.")
+        print(f"[painel] seção de cotações falhou: {type(e).__name__}: {e}", flush=True)
+        info_popover("As cotações estão indisponíveis no momento.")
 
     st.divider()
 
@@ -2412,13 +2342,13 @@ with st.expander("Sobre a tecnologia e as fontes de dados", expanded=False):
     * **Google Earth Engine (GEE):** Plataforma primária de ETL satelital em larga escala.
       * *MODIS (MOD13Q1 / Terra)*: Séries temporais de Índices de Vegetação (NDVI, EVI).
       * *CHIRPS*: Malha meteorológica para mensuração de Precipitação e Volume de Chuva.
-      * *ERA5-Land*: Banco climático de temperatura global para extração de Evapotranspiração Potencial e Balanço Hídrico.
-    * **Projeto MapBiomas:** Extração de uso e cobertura do solo para os recortes estaduais disponíveis; a cobertura varia conforme a base de cada UF.
+      * *ERA5-Land*: Banco climático de temperatura global para extração de Evapotranspiração Potencial e Balanço Hídrico. Contém informação modificada do Copernicus Climate Change Service (2026); nem a Comissão Europeia nem o ECMWF respondem pelo uso que se faça dela.
+    * **Projeto MapBiomas:** Coleção 10.1 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil, acessada em julho de 2026 (Pará) e novembro de 2026 (outros estados) pelo Google Earth Engine ([brasil.mapbiomas.org](https://brasil.mapbiomas.org)). Extração de uso e cobertura do solo para os recortes estaduais disponíveis; a cobertura varia conforme a base de cada UF.
 
     ### Dados econômicos do simulador
-''' + f'''{texto_conab_sobre(LEV_ESTADO, UF, NOME_ESTADO)[0]}''' + '''    * **Yahoo Finance (CBOT `ZS=F` e `BRL=X`):** contrato futuro de Chicago
-      convertido para reais por saca de 60 kg, também exibido como comparação.
-      É cotação de bolsa e fica acima do preço físico brasileiro.
+''' + f'''{texto_conab_sobre(LEV_ESTADO, UF, NOME_ESTADO)[0]}''' + '''    * **Banco Central do Brasil (PTAX):** dólar de venda do último boletim
+      publicado, sob a licença ODbL. A cotação do dia por cidade (Agrolink) e a soja em
+      Chicago não são copiadas: os botões abrem a página de quem as publica.
     * **Open-Meteo e INMET (tela Tempo na lavoura):** previsão do tempo do
       Open-Meteo (CC BY 4.0), relida a cada meia hora, e avisos meteorológicos
       do INMET. A janela de pulverização segue a Embrapa Soja (Adegas e

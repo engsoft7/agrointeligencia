@@ -4,7 +4,6 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-import mercado
 from idioma import mes_por_extenso_en, textos_en
 
 
@@ -150,8 +149,7 @@ CUSTO_REFERENCIA_HA  = CUSTO_OPERACIONAL_HA
 #
 # Não se usa Paranaguá nem Chicago como referência: Paranaguá é preço de porto
 # no Paraná e o CBOT é bolsa em dólar; ambos ficam acima do que o produtor
-# recebe no Pará, onde ainda se descontam frete e base. Os dois continuam sendo
-# consultados e exibidos como comparação, nunca como padrão da simulação.
+# recebe no Pará, onde ainda se descontam frete e base.
 #
 # Usar o preço da mesma praça de onde vem o custo mantém a conta internamente
 # consistente: receita e custo saem do mesmo levantamento. O gerador garante
@@ -163,11 +161,10 @@ PRODUTIVIDADE_REFERENCIA_SC = LEVANTAMENTO["produtividade_referencia_sc_ha"]
 
 
 # ── PREÇO FÍSICO DO DIA ──────────────────────────────────────────────────────
-# Até 14/11/2026 o produto lia aqui, como comparação, a cotação física por
-# praça da Notícias Agrícolas. Desde 12/11/2026 o site exige um desafio do
-# Cloudflare e barra acesso automático (issue #187), e a fonte saiu do produto.
-# O preço do dia que o aplicativo e o painel usam vem das praças do Pará na
-# Agrolink (precos_para.py).
+# O produto não copia cotação diária: a Notícias Agrícolas barra acesso
+# automático desde 12/11/2026 (issue #187), e a Agrolink saiu em 23/12/2026,
+# porque os termos dela não permitem republicar (mercado.py). O preço padrão é
+# o que a CONAB publica toda semana por região (precos_conab.py).
 
 
 # ── IDADE DO LEVANTAMENTO ────────────────────────────────────────────────────
@@ -323,20 +320,6 @@ def get_custos_locais(municipio: str):
             "vtn_ha": VTN_LAVOURA_APTIDAO_BOA.get(mun)}
 
 def get_financas(municipio: str):
-    # Chicago convertido, só para comparação no painel. Sem resposta do Yahoo
-    # fica None e o painel omite a comparação: até 8/12/2026 ficava R$ 120,00,
-    # um número fixo apresentado como "futuro em Chicago convertido".
-    brl_price_bag = None
-    try:
-        soja = mercado.grafico("ZS=F", "1d", "1d", timeout=8)
-        cambio = mercado.grafico("BRL=X", "1d", "1d", timeout=8)
-        price_cents = soja['chart']['result'][0]['meta']['regularMarketPrice']
-        usd_price_bag = (price_cents / 100) * mercado.BUSHELS_POR_SACA
-        usd_brl = float(cambio['chart']['result'][0]['meta']['regularMarketPrice'])
-        brl_price_bag = round(usd_price_bag * usd_brl, 2)
-    except Exception as e:
-        print("Erro online financas:", e, flush=True)
-
     raw_municipio = REV_MUNICIPIOS.get(municipio, municipio)
     custos = get_custos_locais(raw_municipio)
     
@@ -345,8 +328,9 @@ def get_financas(municipio: str):
     return {
         # referência da simulação: preço de porteira da CONAB
         "soja_preco_saca": PRECO_RECEBIDO_CONAB_SACA,
-        # cotação de bolsa, só para comparação na interface
-        "soja_preco_cbot_saca": brl_price_bag,
+        # Sempre vazio desde 23/12/2026 (mercado.py); o campo fica porque o
+        # aplicativo e os painéis já instalados o conhecem.
+        "soja_preco_cbot_saca": None,
         "custo_ha": custo_ha,
         "vtn_ha": custos["vtn_ha"],
         "margem_ebitda_estimada": 0.0,

@@ -1,7 +1,7 @@
 # Auditoria dos números do aplicativo, sob pedido.
 #
 # 1. auditoria_numeros.py lê a API em produção para os 38 municípios e confere
-#    cada número com a própria fonte: IBGE (SIDRA), Agrolink, Yahoo Finance,
+#    cada número com a própria fonte: IBGE (SIDRA), Banco Central,
 #    o levantamento da CONAB versionado e o INMET.
 # 2. AuditoriaTest passa as mesmas respostas pelo código das telas do app e
 #    confere que Resumo, Viabilidade, Histórico e Estimativa no campo dizem a

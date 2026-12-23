@@ -1,6 +1,6 @@
 # Roda, no Actions, uma análise de pesquisa/10_trabalhos_futuros que precisa
-# de fontes que o ambiente de desenvolvimento não alcança (Agrolink, Yahoo,
-# INMET, Open-Meteo) e grava o resultado na própria branch.
+# de fontes que o ambiente de desenvolvimento não alcança (INMET,
+# Open-Meteo) e grava o resultado na própria branch.
 #
 # Disparo: um push a uma branch de trabalho cujo commit diga, na mensagem,
 # "[roda: 03_retroteste_preco_para.py]" (o nome de um script da pasta) ou o

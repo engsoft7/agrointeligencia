@@ -3,7 +3,7 @@
 Tocantins e Rondônia.
 
 O Pará é o recorte da dissertação, e tudo dele fica como estava: base, nomes,
-custo de Pedro Afonso (TO), praças da Agrolink. Mato Grosso e Maranhão entram
+custo de Pedro Afonso (TO). Mato Grosso e Maranhão entram
 com a mesma conta (pesquisa/10_trabalhos_futuros/06_amazonia_legal.py mostrou
 ganho sobre a referência nos dois) e a base montada por
 software/automacao_github/monta_base_estados.py, em pesquisa/dados/estados/.

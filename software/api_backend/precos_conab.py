@@ -8,14 +8,12 @@ software/automacao_github/coleta_precos_conab.py). Este módulo só lê esse
 arquivo: a API não depende do portal da CONAB estar no ar, e um mês novo chega
 pelo merge automático da coleta, sem mexer no código.
 
-Vai à tela Mercado do aplicativo e ao painel como referência oficial, ao lado
-da cotação do dia da Agrolink: é preço de porteira, sem frete até o porto, e é
-a média do mês. O mês vai sempre junto, para a tela não passar o número de um
+Vai à tela Mercado do aplicativo e ao painel como referência oficial: é preço
+de porteira, sem frete até o porto, e é a média do mês. O mês vai sempre junto, para a tela não passar o número de um
 mês passado por preço de hoje.
 
-Desde o aplicativo 2.11.2, a semana regional e a média do mês também entram
-como preço padrão da Viabilidade quando nenhuma praça tem cotação da última
-semana: primeiro a região mais perto do município, com a semana de até 21
+A semana regional e a média do mês são também o preço padrão da Viabilidade:
+primeiro a região mais perto do município, com a semana de até 21
 dias, depois a média do estado de até dois meses antes. Só sem as duas o
 padrão volta ao levantamento de custos (financas.py), que pode ter meses
 (Pracas.kt, precoDeReferencia).

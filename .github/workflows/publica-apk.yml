@@ -228,7 +228,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      # Uma fonte que não responde (o Open-Meteo ou a cotação do Yahoo) deixa
+      # Uma fonte que não responde (o Open-Meteo ou as cotações) deixa
       # a tela dela de fora das imagens. Antes de desistir, mais tentativas: a
       # previsão, até três vezes, e a coleta inteira, mais uma vez, quando falta
       # a cotação.

@@ -65,14 +65,15 @@ Abre em `http://localhost:8501`.
   Pedro Afonso (TO) como referência regional do Pará; Sorriso ou Primavera do
   Leste para Mato Grosso, conforme proximidade; Balsas para Maranhão; Pedro
   Afonso para Tocantins; e Sorriso (MT) como referência regional para Rondônia.
-  Quando há cotação Agrolink da praça mais próxima atualizada nos últimos sete
-  dias, ela é o preço padrão; sem cotação válida, o painel usa o preço recebido
-  pela CONAB no levantamento da praça de referência. A fonte e a data aparecem
+  O preço padrão é o que a CONAB publica toda semana para a região mais próxima
+  ou, sem semana recente, a média do mês no estado; sem as duas, o painel usa o
+  preço recebido no levantamento da praça de referência. A fonte e a data aparecem
   na tela. O custo vem do levantamento CONAB, não de uma cotação diária. Ambos
   os campos são editáveis e devem ser ajustados ao orçamento real da fazenda. A margem operacional não desconta
   terra, impostos ou financiamento. O painel avisa quando o levantamento está
-  envelhecido. Chicago aparece apenas como comparação de bolsa, nunca como
-  preço recebido pelo produtor. O Valor da Terra Nua só é exibido onde há dado
+  envelhecido. O dólar é o PTAX do Banco Central; a cotação
+  do dia por cidade (Agrolink) e a soja em Chicago abrem por botão, na página de
+  quem as publica. O Valor da Terra Nua só é exibido onde há dado
   fiscal municipal oficial disponível; não é estimado nem entra na margem.
 - Mostra a série histórica oficial (PAM/IBGE), destacando em vermelho as safras
   cuja produtividade repete exatamente o valor do ano anterior.
