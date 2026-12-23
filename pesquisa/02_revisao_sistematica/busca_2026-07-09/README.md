@@ -6,18 +6,26 @@ Estes são os arquivos da busca que deu origem ao fluxograma PRISMA da revisão.
 |---|---|---|
 | `Triagem_2026-07-09.ipynb` | 09/07/2026 07:58 | Notebook executado no Colab, com a saída da execução |
 | `prisma_numeros.json` | 09/07/2026 07:57 | Totais gravados pelo notebook |
-| `triagem_rsl.csv` | 09/07/2026 07:58 | Os 1.182 registros que passaram na triagem automática |
+| `triagem_rsl.csv` | 09/07/2026 07:58 | Os 1.182 registros que passaram na triagem automática, sem os resumos dos artigos |
 | `triagem_refinada.csv` | 09/07/2026 08:02 | Os 70 estudos que seguiram para a leitura do resumo |
 
 SHA-256 dos arquivos de dados:
 
 ```
 f0c40b254acae07a6b9afc2bb6eefb6102ffc7efc8fb73375f434589fd782aef  prisma_numeros.json
-a5e6280bae728a2550fed8e12408e158d7ed5e7897e396091f28f3e6b146a566  triagem_rsl.csv
+4a497432c4fddf87f18ba7c2a95a5d06e914017f63cbd212975b5f19949e8bac  triagem_rsl.csv
 cee7fdad3afaf7e5f7a954721cd31145fa15a17eb5094bf1f75b689cd5c9493c  triagem_refinada.csv
 ```
 
-Os três arquivos de dados são cópias exatas dos originais. O notebook tem uma única mudança: o e-mail do autor, que o código passava ao OpenAlex e ao Crossref como `mailto`, foi retirado; a identificação de autoria do Colab (`authorship_tag`) também saiu dos metadados. O código e a saída da execução estão como foram gravados. O original, no Drive, tem SHA-256 `86826cd7da39e4287e58b4b5680ca82c144ef53a35caf3d1da84db4dabab259a`.
+`prisma_numeros.json` e `triagem_refinada.csv` são cópias exatas dos originais. `triagem_rsl.csv` tem uma mudança, explicada abaixo. O notebook tem uma única mudança: o e-mail do autor, que o código passava ao OpenAlex e ao Crossref como `mailto`, foi retirado; a identificação de autoria do Colab (`authorship_tag`) também saiu dos metadados. O código e a saída da execução estão como foram gravados. O original, no Drive, tem SHA-256 `86826cd7da39e4287e58b4b5680ca82c144ef53a35caf3d1da84db4dabab259a`.
+
+## Resumos retirados de `triagem_rsl.csv`
+
+Até a versão 2.9.0 deste repositório, `triagem_rsl.csv` trazia o resumo de cada um dos 1.182 artigos. Os direitos desses textos são das editoras ou dos autores, e a licença deste repositório não os cobre, por isso a coluna `abstract` saiu. As outras colunas não mudaram: título, ano, fonte, citações, DOI e base continuam iguais, na mesma ordem.
+
+No lugar dela entrou `soja_no_resumo` (S ou N), calculada a partir dos resumos antes da retirada: diz se `soy` aparece no resumo. É a única informação do resumo que a regra de escopo usa, então os 70 estudos continuam saindo do arquivo sem sobra nem falta.
+
+O arquivo original, com os resumos, tem SHA-256 `a5e6280bae728a2550fed8e12408e158d7ed5e7897e396091f28f3e6b146a566` e está no Drive do autor. Para ler um resumo, abra o DOI do artigo. Nove registros não têm DOI e se acham pelo título. O script `../01_busca_bases_abertas.py` refaz a busca, mas o resultado muda com o tempo, porque as bases são atualizadas.
 
 ## O que os arquivos mostram
 
