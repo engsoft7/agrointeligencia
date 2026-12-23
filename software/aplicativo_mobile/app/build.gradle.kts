@@ -53,6 +53,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Símbolos de depuração nativos vão junto no AAB (Play Console usa nas falhas).
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
             if (file("../agro_playstore.jks").exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
