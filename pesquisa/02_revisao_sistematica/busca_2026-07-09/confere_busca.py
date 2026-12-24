@@ -3,7 +3,9 @@
 Os quatro arquivos desta pasta vieram do Google Drive do autor, gravados no dia da busca:
   - Triagem_2026-07-09.ipynb: o notebook executado no Colab, com a saída original;
   - prisma_numeros.json: os totais gravados pelo notebook;
-  - triagem_rsl.csv: os 1.182 registros que passaram na triagem automática;
+  - triagem_rsl.csv: os 1.182 registros que passaram na triagem automática. Os resumos
+    dos artigos saíram depois da v2.9.0, porque os direitos são das editoras; no lugar ficou
+    a coluna soja_no_resumo (S ou N), calculada a partir deles antes da retirada;
   - triagem_refinada.csv: os 70 estudos que seguiram para a leitura do resumo.
 
 O script confere:
@@ -36,7 +38,7 @@ ARTIGO = {
     "triados_por_escopo": 70,
 }
 
-# Regra de escopo (título e resumo em minúsculas)
+# Regra de escopo (título em minúsculas; no resumo, a coluna soja_no_resumo)
 SOJA = re.compile(r"soy")
 RENDIMENTO_TITULO = re.compile(r"yield")
 PREVISAO_TITULO = re.compile(r"predict|forecast|estimat")
@@ -86,11 +88,13 @@ for chave in ("identificacao", "duplicatas_removidas", "triados", "excluidos_tri
 elegiveis = ler_csv("triagem_rsl.csv")
 confere(len(elegiveis) == p["elegiveis_leitura_integral"], f"triagem_rsl.csv tem {len(elegiveis)} registros")
 
+confere("abstract" not in elegiveis[0] and {r["soja_no_resumo"] for r in elegiveis} == {"S", "N"},
+        "triagem_rsl.csv não traz os resumos e marca em todos os registros se o resumo cita soja")
+
 selecionados = {}
 for r in elegiveis:
     titulo = (r["titulo"] or "").lower()
-    resumo = (r["abstract"] or "").lower()
-    if not (SOJA.search(titulo) or SOJA.search(resumo)):
+    if not (SOJA.search(titulo) or r["soja_no_resumo"] == "S"):
         continue
     if RENDIMENTO_TITULO.search(titulo) and PREVISAO_TITULO.search(titulo) and TECNICA_TITULO.search(titulo):
         selecionados[r["doi"].strip().lower()] = ("ALTA" if SOJA.search(titulo) else "MEDIA", r["base"])
