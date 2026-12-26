@@ -70,9 +70,11 @@ def le_ptax(resposta: dict) -> dict | None:
 def _baixa(hoje: date | None = None) -> dict:
     hoje = hoje or date.today()
     inicio = hoje - timedelta(days=DIAS_DE_BUSCA)
-    r = requests.get(URL, headers=CABECALHOS, timeout=15, params={
-        "@i": f"'{inicio:%m-%d-%Y}'", "@f": f"'{hoje:%m-%d-%Y}'",
-        "$orderby": "dataHoraCotacao desc", "$top": "1", "$format": "json"})
+    # O endereço vai montado aqui, e não por params=: o requests troca o espaço
+    # do $orderby por "+", e o Banco Central responde 400 a isso.
+    consulta = (f"@i='{inicio:%m-%d-%Y}'&@f='{hoje:%m-%d-%Y}'"
+                "&$orderby=dataHoraCotacao%20desc&$top=1&$format=json")
+    r = requests.get(f"{URL}?{consulta}", headers=CABECALHOS, timeout=15)
     r.raise_for_status()
     return r.json()
 
