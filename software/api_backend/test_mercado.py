@@ -12,6 +12,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import requests
+
 import mercado  # noqa: E402
 
 # Resposta real do serviço, lida em 23/12/2026.
@@ -63,7 +65,11 @@ def test_pede_ao_banco_central_e_se_identifica(monkeypatch):
     monkeypatch.setattr(mercado.requests, "get", get)
     mercado._baixa(date(2026, 12, 23))
     assert pedido["url"].startswith("https://olinda.bcb.gov.br/")
-    assert pedido["params"]["@i"] == "'12-13-2026'" and pedido["params"]["@f"] == "'12-23-2026'"
+    # O endereço como sai pela rede: com "+" no lugar do espaço, o Banco Central
+    # responde 400 (foi assim na primeira publicação, em 26/12/2026).
+    enviado = requests.Request("GET", pedido["url"], params=pedido["params"]).prepare().url
+    assert "@i='12-13-2026'&@f='12-23-2026'" in enviado
+    assert "$orderby=dataHoraCotacao%20desc" in enviado and "+" not in enviado
     assert "Mozilla" not in pedido["headers"]["User-Agent"]
 
 

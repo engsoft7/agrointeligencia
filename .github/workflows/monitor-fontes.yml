@@ -12,12 +12,14 @@ on:
   schedule:
     - cron: "37 10 * * *"
   workflow_dispatch:
-  # Também quando o próprio workflow muda, para conferi-lo antes do merge.
+  # Também quando o próprio workflow ou a leitura do Banco Central muda, para
+  # conferir a resposta de verdade da fonte antes do merge.
   push:
     # Pushes do Dependabot rodam sem segredos e com o token só de leitura (ver .github/dependabot.yml).
     branches-ignore: ['dependabot/**']
     paths:
       - ".github/workflows/monitor-fontes.yml"
+      - "software/api_backend/mercado.py"
 
 permissions:
   contents: read
