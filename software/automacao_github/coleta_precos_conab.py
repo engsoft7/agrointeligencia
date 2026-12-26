@@ -11,9 +11,8 @@ Portal de Informações Agropecuárias, em arquivos de texto abertos:
 Os dois trazem todos os produtos e níveis de comercialização (varejo, atacado,
 preço pago e preço recebido pelo produtor), em R$/kg. Daqui sai só a soja em
 grão no preço recebido pelo produtor, nos cinco estados do produto
-(software/api_backend/estados.py), também em R$/saca de 60 kg. É a reserva
-oficial da Agrolink, que não tem contrato com o produto e já mudou de formato
-sem aviso.
+(software/api_backend/estados.py), também em R$/saca de 60 kg. É o preço
+padrão do produto desde que a cópia da Agrolink saiu, em 23/12/2026.
 
 O portal ficou com o certificado emitido para outro nome de 23/10 a 15/11/2026
 (visto pelo monitor das fontes), e a coleta esperou: baixar sem conferir o

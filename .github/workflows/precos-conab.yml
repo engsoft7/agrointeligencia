@@ -1,5 +1,5 @@
 # Preço da soja em grão recebido pelo produtor, da CONAB, por semana e
-# município e por mês e estado: a reserva oficial da Agrolink.
+# município e por mês e estado: o preço padrão do produto.
 #
 # Todo dia, o coletor (software/automacao_github/coleta_precos_conab.py) baixa
 # os dois arquivos do Portal de Informações Agropecuárias, com a verificação de

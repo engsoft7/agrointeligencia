@@ -16,7 +16,11 @@ ingênuas: Chicago sem base, e o Pará do mês anterior (persistência).
 É a média do mês, e não o preço de cada instante: a Agrolink não publica o
 diário em texto, e só a média mensal pode ser conferida.
 
-Roda no Actions (a Agrolink e o Yahoo não respondem a todo ambiente).
+Resultado congelado: desde 23/12/2026 o produto não lê a Agrolink nem o Yahoo
+Finance, cujos termos não permitem a cópia por programa, e precos_para.py saiu.
+O script e os erros calculados ficam como registro da pesquisa. Para refazer a
+conta é preciso uma série de preços com autorização; o leitor antigo está no
+commit b769a9e.
 
 Uso:   python 03_retroteste_preco_para.py
 Saída: retroteste_preco_para.json
@@ -30,7 +34,10 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(AQUI, '..', '..'))
 sys.path.insert(0, os.path.join(REPO, 'software', 'api_backend'))
-import precos_para  # noqa: E402
+try:
+    import precos_para  # noqa: E402
+except ModuleNotFoundError:
+    raise SystemExit('precos_para.py saiu do produto em 23/12/2026; veja o cabeçalho deste script.')
 
 
 def erros(obs, prev):
@@ -61,7 +68,6 @@ def main():
         'estimativa_do_produto': erros(obs, [m['estimativa'] for m in completos]),
         'chicago_sem_base': erros(obs, [m['chicago'] for m in completos]),
         'persistencia_mes_anterior': erros(obs, [m['persistencia'] for m in completos]),
-        'meses': meses,
     }
     with open(os.path.join(AQUI, 'retroteste_preco_para.json'), 'w', encoding='utf-8') as f:
         json.dump(saida, f, indent=2, ensure_ascii=False)

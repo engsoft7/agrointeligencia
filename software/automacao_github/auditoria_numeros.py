@@ -8,8 +8,7 @@ Auditoria dos números do aplicativo: o que a API em produção entrega para os
 própria (sem o código da API).
 
   produtividade  IBGE, PAM (SIDRA, tabela 1612, variável 112, soja)
-  praças do PA   Agrolink, páginas regionais de cada praça
-  Chicago        Yahoo Finance (ZS=F em centavos de dólar por bushel, BRL=X)
+  dólar          Banco Central, PTAX do último boletim
   custo          levantamento da CONAB versionado em pesquisa/dados/conab
   avisos         INMET, avisos ativos (geocódigo do município)
 
@@ -41,7 +40,6 @@ API = (os.environ.get("AUDITORIA_API") or "https://api.engsoft7.com.br").rstrip(
 SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "software/aplicativo_mobile/app/build/auditoria"
 CABECALHO = {"User-Agent": "Mozilla/5.0 (auditoria AgroInteligencia)"}
 BELEM = timezone(timedelta(hours=-3))
-BUSHEL_POR_SACA = 60 / 27.2155     # saca de 60 kg em bushels de soja (27,2155 kg)
 TEMPO_KOTLIN = RAIZ / "software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/Tempo.kt"
 
 conferencias: list[dict] = []
@@ -140,76 +138,22 @@ def confere_pam(respostas, sede):
              nota=f"{len(divergentes)}: " + "; ".join(divergentes) if divergentes else "")
 
 
-# ── Agrolink ─────────────────────────────────────────────────────────────────
-def pracas_agrolink():
-    achadas = {}
-    for cidade in ("barcarena", "redencao", "paragominas", "parauapebas"):
-        pagina = pega(f"https://www.agrolink.com.br/regional/pa/{cidade}/cotacoes", json_=False)
-        if not pagina:
-            continue
-        pagina = pagina.replace('\\"', '"')
-        for obj in re.findall(r"\{[^{}]*\}", pagina):
-            if '"uf":"PA"' not in obj or not re.search(r'"produto":"Soja em Gr[^"]*60Kg"', obj):
-                continue
-            c = re.search(r'"cidade":"([^"]+)"', obj); p = re.search(r'"preco":([\d.]+)', obj)
-            ms = re.search(r'"atualizacaoMs":(\d+)', obj)
-            if c and p and ms:
-                dia = datetime.fromtimestamp(int(ms.group(1)) / 1000, tz=BELEM).strftime("%Y-%m-%d")
-                atual = achadas.get(c.group(1))
-                if atual is None or dia > atual[1]:
-                    achadas[c.group(1)] = (float(p.group(1)), dia)
-    return achadas
-
-
-def confere_pracas(mercado):
-    fonte = pracas_agrolink()
-    app = {p["praca"]: (p["valor"], p["data"]) for p in (mercado or {}).get("pracas_para") or []}
-    if not fonte:
-        registra("Praças do Pará (Agrolink)", "páginas regionais", "sem fonte")
+# ── Dólar ────────────────────────────────────────────────────────────────────
+def confere_dolar(mercado):
+    """O dólar da API contra a série 1 do SGS (PTAX de venda), outro serviço do Banco Central."""
+    d = (mercado or {}).get("dolar")
+    serie = pega("https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/5?formato=json")
+    if not d or not serie:
+        registra("Dólar (Banco Central)", "PTAX de venda", "sem fonte", nota="API ou Banco Central sem resposta")
         return
-    for praca in sorted(set(fonte) | set(app)):
-        a, f = app.get(praca), fonte.get(praca)
-        if a is None or f is None:
-            registra("Praças do Pará (Agrolink)", praca, "divergente", a, f,
-                     "só no app" if f is None else "só na fonte")
-        else:
-            ok = abs(a[0] - f[0]) < 0.005 and a[1] == f[1]
-            registra("Praças do Pará (Agrolink)", praca, "ok" if ok else "divergente",
-                     f"R$ {a[0]:.2f} em {a[1]}", f"R$ {f[0]:.2f} em {f[1]}",
-                     "" if ok else "a API guarda as praças por 2 h; refazer se a fonte mudou há pouco")
-
-
-# ── Chicago ──────────────────────────────────────────────────────────────────
-def yahoo(simbolo):
-    j = pega(f"https://query1.finance.yahoo.com/v8/finance/chart/{simbolo}?range=1d&interval=5m")
-    try:
-        return j["chart"]["result"][0]["meta"]["regularMarketPrice"]
-    except Exception:  # noqa: BLE001
-        return None
-
-
-def confere_chicago(mercado):
-    c = (mercado or {}).get("cotacao")
-    zs, brl = yahoo("ZS=F"), yahoo("BRL=X")
-    if not c or zs is None or brl is None:
-        registra("Chicago (CBOT)", "cotação", "sem fonte", nota="API ou Yahoo sem resposta")
+    dia = "/".join(d["data"].split("-")[::-1])
+    fonte = next((float(x["valor"]) for x in serie if x["data"] == dia), None)
+    if fonte is None:
+        registra("Dólar (Banco Central)", "PTAX de venda", "sem fonte", f"R$ {d['valor']:.4f} em {dia}",
+                 nota="a série não tem esse dia")
         return
-    fonte = zs / 100 * BUSHEL_POR_SACA * brl
-    dif = c["ultimo_brl_saca"] / fonte - 1
-    registra("Chicago (CBOT)", "R$/saca", "ok" if abs(dif) < 0.015 else "divergente",
-             f"R$ {c['ultimo_brl_saca']:.2f}", f"R$ {fonte:.2f}",
-             f"diferença {dif * 100:+.2f}% (as duas leituras têm minutos de distância)")
-    if c.get("ultimo_usd_bushel") and c.get("cambio"):
-        conta = c["ultimo_usd_bushel"] * BUSHEL_POR_SACA * c["cambio"]
-        registra("Chicago (CBOT)", "conversão da própria API", "ok" if abs(conta - c["ultimo_brl_saca"]) < 0.05
-                 else "divergente", f"R$ {c['ultimo_brl_saca']:.2f}", f"R$ {conta:.2f}",
-                 "US$/bushel × 2,2046 bushels/saca × câmbio")
-    p = (mercado or {}).get("para") or {}
-    if p.get("estimado_brl_saca") is not None:
-        conta = c["ultimo_brl_saca"] + p["base_brl_saca"]
-        registra("Média do Pará estimada", "Chicago + base", "ok" if abs(conta - p["estimado_brl_saca"]) < 0.05
-                 else "divergente", f"R$ {p['estimado_brl_saca']:.2f}", f"R$ {conta:.2f}",
-                 f"base de {p['mes_base']}: R$ {p['base_brl_saca']:+.2f}")
+    registra("Dólar (Banco Central)", "PTAX de venda", "ok" if abs(d["valor"] - fonte) < 0.00005 else "divergente",
+             f"R$ {d['valor']:.4f} em {dia}", f"R$ {fonte:.4f}")
 
 
 # ── CONAB ────────────────────────────────────────────────────────────────────
@@ -288,8 +232,7 @@ def main():
     faltam = [m for m in lista for r in ("previsao", "financas") if respostas.get((r, m)) is None]
     registra("API", "respostas dos 38 municípios", "ok" if not faltam else "divergente", nota="; ".join(faltam))
     confere_pam(respostas, {m: sede[m] for m in lista if m in sede})
-    confere_pracas(respostas["mercado"])
-    confere_chicago(respostas["mercado"])
+    confere_dolar(respostas["mercado"])
     confere_conab(respostas, lista)
     confere_avisos(sede)
 

@@ -493,7 +493,9 @@ Play App Signing, em que a chave do workflow é a de envio e pode ser trocada.
   erro de R$ 8,54. Chicago sem a base erra R$ 5,78 (viés de +R$ 4,22). Repetir
   o Pará do mês anterior erra R$ 2,92 em média, um pouco menos, mas chega a
   R$ 10,03 no pior mês. A estimativa serve ao que se propõe, acompanhar o dia
-  com a bolsa, e não é melhor que a persistência na média do mês.
+  com a bolsa, e não é melhor que a persistência na média do mês. Em
+  23/12/2026 a estimativa e a cópia da Agrolink saíram do produto, porque os
+  termos das fontes não permitem republicar; o resultado fica como registro.
 - **Validação da janela de pulverização** (`10_trabalhos_futuros/04_valida_tempo_inmet.py`):
   a previsão do Open-Meteo (arquivo das rodadas de curto prazo, o caso mais
   favorável) contra 12 estações automáticas do INMET em municípios da base, de

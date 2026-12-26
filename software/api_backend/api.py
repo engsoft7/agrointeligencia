@@ -8,11 +8,10 @@ import validacao
 import estados
 import historico_oficial
 import mercado
-import precos_para
 import precos_conab
 import avisos_inmet
 import plantio
-from operacao import RefreshGate, health_payload
+from operacao import health_payload
 from idioma import idioma as idioma_do_pedido, textos_en
 from fastapi import FastAPI, Header, HTTPException
 from functools import lru_cache
@@ -26,7 +25,6 @@ import hashlib
 import joblib
 import json
 import sklearn
-import requests
 import sys
 import threading
 import time
@@ -36,58 +34,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard_web"))
 import model as M
 
-# ── Background Yahoo Finance cache ──────────────────────────────────
-# Guarda apenas a cotação de bolsa, usada como comparação. O preço da
-# simulação é o de porteira da CONAB, constante e definido em financas.py.
-_finance_cache = {"cbot_saca": None, "usd_brl": None, "ts": 0.0}
-_finance_lock = threading.Lock()
-_finance_refresh_gate = RefreshGate()
-
-
-def _iniciar_refresh_finance() -> bool:
-    """Inicia no máximo uma atualização de cotações por processo."""
-    return _finance_refresh_gate.start(
-        lambda: threading.Thread(target=_refresh_finance, daemon=True).start()
-    )
-
-
-def _refresh_finance():
-    """Fetch CBOT soy + USD/BRL in background, update cache."""
-    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-               'Accept': 'application/json'}
-    try:
-        r_cbot = requests.get('https://query1.finance.yahoo.com/v8/finance/chart/ZS=F',
-                              headers=headers, timeout=10)
-        price_cents = r_cbot.json()['chart']['result'][0]['meta']['regularMarketPrice']
-        usd_price_bag = (price_cents / 100) * 2.20462
-
-        r_usd = requests.get('https://query1.finance.yahoo.com/v8/finance/chart/BRL=X',
-                             headers=headers, timeout=10)
-        usd_brl = float(r_usd.json()['chart']['result'][0]['meta']['regularMarketPrice'])
-
-        brl_price_bag = round(usd_price_bag * usd_brl, 2)
-        with _finance_lock:
-            _finance_cache["cbot_saca"] = brl_price_bag
-            _finance_cache["usd_brl"] = usd_brl
-            _finance_cache["ts"] = time.time()
-        print(f"Finance cache atualizado: R$ {brl_price_bag}/sc", flush=True)
-    except Exception as e:
-        print(f"Finance refresh erro (usando cache): {e}", flush=True)
-    finally:
-        _finance_refresh_gate.finish()
-
-    # A cotação física por praça vinha da Notícias Agrícolas, que desde
-    # 12/11/2026 barra acesso automático (issue #187) e saiu do produto. Os
-    # campos preco_fisico, precos_fisicos e soja_preco_paranagua_saca seguem
-    # nas respostas, vazios, porque o aplicativo já instalado os conhece.
-
-def _get_cached_finance():
-    """Return cached finance data; refresh in background if stale (>15 min)."""
-    with _finance_lock:
-        data = _finance_cache.copy()
-    if time.time() - data["ts"] > 900:  # 15 min
-        _iniciar_refresh_finance()
-    return data
+# Campos de cotação que já saíram do produto e seguem nas respostas, vazios,
+# porque o aplicativo já instalado os conhece: a soja em Chicago (até
+# 23/12/2026, ver mercado.py) e o físico por praça da Notícias Agrícolas, que
+# desde 12/11/2026 barra acesso automático (issue #187).
+SEM_COTACAO = {"soja_preco_cbot_saca": None, "soja_preco_paranagua_saca": None,
+               "preco_fisico": None, "precos_fisicos": []}
+SEM_PRECO_DO_DIA = {"cotacao": None, "para": None, "pracas_para": [], "pracas": [],
+                    "pracas_fonte": None, "fisico": None}
 
 
 class EstadoCarregado:
@@ -199,8 +153,6 @@ async def app_lifespan(app: FastAPI):
     # Prepara o histórico dos municípios em segundo plano, para a primeira
     # abertura de cada um não esperar as estimativas; depois, os outros estados.
     threading.Thread(target=lambda: (_aquece_historicos("PA"), _carrega_outros_estados()), daemon=True).start()
-    # Pre-populate finance cache in background
-    _iniciar_refresh_finance()
     yield
 
 app = FastAPI(title="AgroInteligência API", description="FastAPI for Soybean Yield Prediction System", lifespan=app_lifespan)
@@ -245,7 +197,7 @@ def _componentes_do_custo() -> dict:
             "taxa_cessr": c.get("taxa_receita")}
 
 
-def _financas_de_outro_estado(municipio: str, ce: "EstadoCarregado", fin: dict, lang: str = "pt") -> dict:
+def _financas_de_outro_estado(municipio: str, ce: "EstadoCarregado", lang: str = "pt") -> dict:
     """O mesmo formato do Pará, com preço e custo da praça da CONAB no estado."""
     cod = next((c for c, (nome, _, _) in ce.sedes.items() if nome == municipio), None)
     sede = ce.sedes[cod][1:] if cod is not None else None
@@ -258,10 +210,7 @@ def _financas_de_outro_estado(municipio: str, ce: "EstadoCarregado", fin: dict, 
         "municipio": municipio,
         "uf": ce.estado.uf,
         "soja_preco_saca": lev["preco_recebido_saca"],
-        "soja_preco_cbot_saca": fin["cbot_saca"],
-        "soja_preco_paranagua_saca": fin.get("paranagua_saca"),
-        "preco_fisico": fin.get("fisico"),
-        "precos_fisicos": fin.get("cotacoes") or [],
+        **SEM_COTACAO,
         "custo_ha": lev["custo_operacional_ha"],
         "custo_variavel_saca": lev["custo_variavel_saca"],
         "custo_fixo_ha": lev["custo_fixo_saca"] * lev["produtividade_referencia_sc_ha"],
@@ -290,12 +239,11 @@ def _financas_de_outro_estado(municipio: str, ce: "EstadoCarregado", fin: dict, 
 def get_financas(municipio: str, uf: str | None = None, lang: str | None = None,
                  accept_language: str | None = Header(default=None)):
     lg = idioma_do_pedido(lang, accept_language)
-    fin = _get_cached_finance()
     ce = _estado_carregado(uf)
     if ce.estado.uf != "PA":
         if municipio not in set(ce.df["municipio"]):
             raise HTTPException(status_code=404, detail="Município não encontrado")
-        return _financas_de_outro_estado(municipio, ce, fin, lg)
+        return _financas_de_outro_estado(municipio, ce, lg)
 
     raw_municipio = REVERSE_FORMATADOS.get(municipio, municipio)
     custos = get_custos_locais(raw_municipio)
@@ -303,18 +251,9 @@ def get_financas(municipio: str, uf: str | None = None, lang: str | None = None,
     
     return {
         "municipio": municipio,
-        # Preço de porteira da CONAB, da mesma praça de onde vem o custo. A
-        # cotação de Chicago vai ao lado, para comparação, e nunca como padrão.
+        # Preço de porteira da CONAB, da mesma praça de onde vem o custo.
         "soja_preco_saca": PRECO_RECEBIDO_CONAB_SACA,
-        "soja_preco_cbot_saca": fin["cbot_saca"],
-        "soja_preco_paranagua_saca": fin.get("paranagua_saca"),
-        # Cotação física diária da praça mais próxima do usuário, e a lista
-        # inteira do que a fonte publicou. É a única referência diária do
-        # produto: o padrão vem de levantamento bimestral. Porto e terminal
-        # não são preço de porteira — daí a praça e o tipo virem junto, para
-        # a tela dizer de onde o número veio.
-        "preco_fisico": fin.get("fisico"),
-        "precos_fisicos": fin.get("cotacoes") or [],
+        **SEM_COTACAO,
         "custo_ha": custo_ha,
         # Componentes do custo. Com o custo aberto por item (planilha da série
         # histórica da CONAB), custo_area_ha, custo_transporte_saca e taxa_cessr
@@ -432,7 +371,6 @@ def get_kpis_economia(lang: str | None = None, accept_language: str | None = Hea
     if AppState.df is None:
          raise HTTPException(status_code=503, detail="Modelo não carregado")
     
-    fin = _get_cached_finance()
     # Antes: custo_ha = preço da saca * 55 * 0,65, fórmula sem origem que fazia
     # o custo variar com a cotação. Custeio de lavoura não acompanha o preço de
     # venda. Passa a usar a referência da CONAB, a mesma do painel web.
@@ -440,15 +378,7 @@ def get_kpis_economia(lang: str | None = None, accept_language: str | None = Hea
 
     return {
          "soja_preco_saca": PRECO_RECEBIDO_CONAB_SACA,
-         "soja_preco_cbot_saca": fin["cbot_saca"],
-         "soja_preco_paranagua_saca": fin.get("paranagua_saca"),
-         # Cotação física diária da praça mais próxima do usuário, e a lista
-         # inteira do que a fonte publicou. É a única referência diária do
-         # produto: o padrão vem de levantamento bimestral. Porto e terminal
-         # não são preço de porteira — daí a praça e o tipo virem junto, para
-         # a tela dizer de onde o número veio.
-         "preco_fisico": fin.get("fisico"),
-         "precos_fisicos": fin.get("cotacoes") or [],
+         **SEM_COTACAO,
          "custo_ha": custo_ha,
          # Componentes do custo. Com o custo aberto por item (planilha da série
          # histórica da CONAB), custo_area_ha, custo_transporte_saca e taxa_cessr
@@ -482,57 +412,45 @@ def _get_eventos_enso():
 
 @app.get("/api/mercado")
 def get_mercado(periodo: str = "1d", uf: str | None = None):
-    """Soja na CBOT em R$/saca ao longo do período, com as referências físicas.
+    """O dólar do dia e as referências de preço da soja no estado.
 
-    A cotação de bolsa vem com atraso de 10 a 15 minutos (ver mercado.py). As
-    referências situam o número: o físico do dia na praça mais próxima do Pará
-    e o preço de porteira do levantamento da CONAB, que é o padrão da simulação.
+    "dolar" traz o PTAX do Banco Central, com a data do boletim (mercado.py).
+    "conab_semanal_regional" traz o preço recebido pelo produtor em cada região
+    imediata na última semana publicada, e "conab_mensal", a média do mês no
+    estado (precos_conab.py); nulo quando a coleta ainda não tem o estado.
+    "agrolink_url" e "chicago_url" são as páginas que os botões das telas
+    abrem: o produto não copia os números delas.
 
-    "pracas_para" traz a cotação diária de cada praça do Pará na Agrolink.
-    "para" traz a estimativa do preço no Pará (ver precos_para.py): cada vela
-    ganha "pa", a cotação de Chicago daquele instante somada à base do Pará no
-    mês, e o bloco traz a série mensal de onde a base sai.
-    "conab_mensal" traz o preço da soja em grão recebido pelo produtor no
-    estado, média do mês mais recente da CONAB, com o mês (ver
-    precos_conab.py); nulo quando a coleta ainda não tem o estado.
+    "cotacao" e "para" (Chicago e a estimativa feita com ela), "pracas_para",
+    "pracas" e "pracas_fonte" (a cotação diária da Agrolink) saíram em
+    23/12/2026: os termos das duas fontes não permitem republicar. Seguem na
+    resposta, vazios, porque o aplicativo já instalado os conhece: sem eles,
+    ele diz que a cotação está indisponível, omite a lista das praças e passa
+    o preço padrão para a CONAB semanal. "periodo" segue aceito, sem efeito.
     """
     if periodo not in mercado.PERIODOS:
         raise HTTPException(status_code=400,
                             detail=f"período deve ser um de {sorted(mercado.PERIODOS)}")
-    fin = _get_cached_finance()
-    cotacao = mercado.cotacao(periodo)
     ce = _estado_carregado(uf)
     if ce.estado.uf != "PA":
-        # Fora do Pará, Chicago e as praças da Agrolink no estado; a estimativa
-        # pela base mensal (precos_para.py) é só do Pará.
         praca_csv, rotulo = estados.praca_conab(ce.estado, None)
         lev = estados.levantamento_da_praca(praca_csv, rotulo, LEVANTAMENTO["levantamento"],
                                             LEVANTAMENTO["levantamento_extenso"])
         return {
-            "cotacao": cotacao, "para": None, "uf": ce.estado.uf,
-            "pracas_para": [], "pracas": precos_para.pracas_do_estado(ce.estado.uf),
-            "pracas_fonte": precos_para.FONTE_PRACAS,
-            "fisico": fin.get("fisico"),
+            **SEM_PRECO_DO_DIA, "uf": ce.estado.uf, "dolar": mercado.dolar(),
+            "agrolink_url": mercado.PAGINA_AGROLINK, "chicago_url": mercado.PAGINA_CHICAGO,
             "conab_saca": lev["preco_recebido_saca"], "conab_fonte": lev["textos"]["descricao"],
             "conab_mensal": precos_conab.mensal(ce.estado.uf),
             "conab_semanal_regional": precos_conab.semanal_regional(ce.estado.uf),
         }
-    para = precos_para.estima(cotacao, precos_para.serie_mensal())
-    if para is not None:
-        pa = para.pop("velas_pa")
-        if cotacao and pa:
-            cotacao = {**cotacao, "velas": [{**v, "pa": p} for v, p in zip(cotacao["velas"], pa)]}
     return {
-        "cotacao": cotacao,
-        "para": para,
-        # Cotação diária de cada praça do Pará (Agrolink), com a data da última
-        # atualização: o número real do dia, ao lado da estimativa.
-        "pracas_para": precos_para.pracas_do_para(),
-        "pracas_fonte": precos_para.FONTE_PRACAS,
-        "fisico": fin.get("fisico"),
+        **SEM_PRECO_DO_DIA,
+        "dolar": mercado.dolar(),
+        "agrolink_url": mercado.PAGINA_AGROLINK,
+        "chicago_url": mercado.PAGINA_CHICAGO,
         "conab_saca": PRECO_RECEBIDO_CONAB_SACA,
         "conab_fonte": descricao_do_levantamento(),
-        # Referência oficial ao lado da Agrolink: média do mês, de porteira.
+        # Referência oficial de porteira: a média do mês e a semana por região.
         "conab_mensal": precos_conab.mensal("PA"),
         "conab_semanal_regional": precos_conab.semanal_regional("PA"),
     }
