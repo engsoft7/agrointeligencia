@@ -19,8 +19,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: software/dashboard_frontend/package.json
+          cache-dependency-path: software/dashboard_frontend/package-lock.json
       - name: Instala dependências
-        run: npm install
+        run: npm ci
       - name: Valida build de produção
         run: npm run build

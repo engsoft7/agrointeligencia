@@ -11,7 +11,7 @@ Frontend oficial em React, TypeScript e Vite, integrado à API REST em FastAPI. 
 
 ```bash
 cd software/dashboard_frontend
-npm install
+npm ci
 npm run dev
 ```
 
