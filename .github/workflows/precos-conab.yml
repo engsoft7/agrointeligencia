@@ -15,13 +15,19 @@
 # sem nunca desligar a verificação, e o agendamento roda duas vezes por dia
 # para que uma troca passageira não deixe o dia sem coleta.
 #
+# As duas execuções ficam de dia. Entre cerca de 22h30 e 2h30 de Belém (1h40 a
+# 5h15 em UTC) o portal quase nunca responde: de 10 a 27/12/2026, 16 das 17
+# execuções dessa faixa falharam, contra 2 das 18 de dia. O GitHub
+# costuma atrasar o agendamento de 3 a 6 horas, então o das 23:41 UTC caía
+# justamente ali e abria uma issue de falha por dia.
+#
 # Numa branch só mostra o que mudaria: PR e issue só a partir da main.
 name: Preços da CONAB
 
 on:
   schedule:
     - cron: "41 11 * * *"
-    - cron: "41 23 * * *"
+    - cron: "41 15 * * *"
   workflow_dispatch:
   push:
     # Pushes do Dependabot rodam sem segredos e com o token só de leitura (ver .github/dependabot.yml).
