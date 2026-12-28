@@ -11,7 +11,7 @@ composeBom = "2026.06.01"
 retrofit = "3.0.0"
 coroutines = "1.11.0"
 robolectric = "4.18.1"
-roborazzi = "1.82.0"
+roborazzi = "1.84.0"
 litert = "1.4.0"
 
 [libraries]
