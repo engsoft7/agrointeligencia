@@ -389,8 +389,9 @@ novos e nove alterados em relação à `v2.4.3`.
 Quinze dos novos estão em `pesquisa/08_previsao_futura/`. Oito são análises
 que avaliam a previsão em janela crescente, treinando só com safras anteriores
 à prevista, e confrontam os modelos com o modelo de referência da dissertação;
-uma delas confere contra a PAM 2025 a projeção de produção registrada antes de
-o IBGE publicá-la. Três são módulos comuns (`comum.py`, `fases.py` e
+uma delas confere contra a PAM 2025 a projeção de produção calculada só com
+dados até 2024, antes de a PAM 2025 entrar na base, embora o IBGE já a tivesse
+publicado. Três são módulos comuns (`comum.py`, `fases.py` e
 `conab.py`), e quatro são os coletores de `coleta/`, que o GitHub Actions
 executa para baixar a PAM, as séries do Atlântico tropical da NOAA, a série
 histórica de safras da CONAB e as séries diárias e de 8 e 16 dias do Earth
