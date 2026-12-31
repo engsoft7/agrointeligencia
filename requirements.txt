@@ -12,7 +12,7 @@ requests>=2.34.2
 streamlit>=1.69.0
 altair>=6.4.0,<7
 folium>=1.0.0
-streamlit-folium>=0.28.1
+streamlit-folium>=0.29.0
 # anyio FIXADO: o bump 4.14.1->4.14.2 (trazido pela instalação do folium)
 # coincidiu com o Segmentation fault no Streamlit Cloud. O folium não depende de
 # anyio, então este pin mantém o mapa interativo sem reintroduzir o crash.
