@@ -2055,6 +2055,7 @@ if tela_atual == "💰 Viabilidade Financeira":
     # nas páginas de quem publica: os termos delas não permitem copiar os números.
     def secao_cotacoes():
         st.subheader("Cotações do dia")
+        st.caption("Na página de quem publica: os números não são copiados aqui.")
         dolar = buscar_dolar()
         if dolar:
             dia = date.fromisoformat(dolar["data"]).strftime("%d/%m/%Y")
