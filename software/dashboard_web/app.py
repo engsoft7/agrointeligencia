@@ -439,63 +439,70 @@ st.markdown(css_mobile, unsafe_allow_html=True)
 # alguma coisa (sinal da margem, fase climática, marca). Quatro matizes
 # concorrendo em quatro cartões de validação era ruído, não hierarquia.
 CSS_VARS_LIGHT = """
-        --app-bg: #fbfbfd;
-        --card-bg: #ffffff;
+        --app-bg: #ffffff;
+        --card-bg: #f5f5f7;
         --card-border: rgba(0,0,0,0.08);
-        --card-border-forte: rgba(0,0,0,0.16);
+        --card-border-forte: rgba(0,0,0,0.18);
         --text-pure: #1d1d1f;
         --text-muted: #6e6e73;
-        --text-faint: #6e6e73;   /* 5,07:1 sobre branco */
-        --accent: #1a7f37;
-        --accent-suave: rgba(26,127,55,0.10);
-        --positivo: #1a7f37;
-        --negativo: #c9252d;
-        --card-shadow: 0 1px 2px rgba(0,0,0,0.04);
-        --card-shadow-hover: 0 4px 16px rgba(0,0,0,0.08);
+        --text-faint: #6e6e73;
+        --accent: #0071e3;
+        --accent-suave: rgba(0,113,227,0.12);
+        --positivo: #248a3d;
+        --negativo: #d70015;
+        --card-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        --card-shadow-hover: 0 12px 30px rgba(0,0,0,0.08);
+        --hero-glow: radial-gradient(80% 70% at 85% 15%, rgba(40,180,99,0.10), transparent 68%);
 """
 
 CSS_VARS_DARK = """
         --app-bg: #000000;
-        --card-bg: #141416;
-        --card-border: rgba(255,255,255,0.09);
-        --card-border-forte: rgba(255,255,255,0.20);
+        --card-bg: #161617;
+        --card-border: rgba(255,255,255,0.10);
+        --card-border-forte: rgba(255,255,255,0.22);
         --text-pure: #f5f5f7;
-        --text-muted: #a1a1a6;
-        --text-faint: #98989d;   /* 6,41:1 sobre o cartão */
-        --accent: #30d158;
-        --accent-suave: rgba(48,209,88,0.14);
+        --text-muted: #86868b;
+        --text-faint: #86868b;
+        --accent: #2997ff;
+        --accent-suave: rgba(41,151,255,0.16);
         --positivo: #30d158;
         --negativo: #ff453a;
         --card-shadow: none;
-        --card-shadow-hover: 0 4px 20px rgba(0,0,0,0.6);
+        --card-shadow-hover: 0 16px 36px rgba(0,0,0,0.55);
+        --hero-glow: radial-gradient(80% 70% at 85% 15%, rgba(48,209,88,0.15), transparent 68%);
 """
 
 CSS_GLASS = '''<style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
     :root {
 __VARS__
-        --raio: 12px;
-        --raio-pequeno: 9px;
+        --raio: 20px;
+        --raio-pequeno: 12px;
+        --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     }
 
     /* ── BASE ────────────────────────────────────────────────────────── */
     html, body, [class*="css"], .stApp {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif !important;
         -webkit-font-smoothing: antialiased !important;
         -moz-osx-font-smoothing: grayscale !important;
         text-rendering: optimizeLegibility !important;
+        letter-spacing: -0.012em;
         background-color: var(--app-bg) !important;
         color: var(--text-pure);
+        transition: background-color 0.28s var(--ease), color 0.28s var(--ease);
     }
     [data-testid="stAppViewContainer"] {
         background-color: var(--app-bg) !important;
         background-image: none !important;
     }
     /* O Streamlit reserva um vão enorme no topo antes do primeiro elemento. */
-    .block-container { padding-top: 2.5rem !important; max-width: 1180px; }
+    .block-container { padding-top: 2.4rem !important; max-width: 1120px; }
     [data-testid="stAppDeployButton"] { display: none; }
-    [data-testid="stHeader"] { background: transparent !important; }
+    [data-testid="stHeader"] {
+        background: color-mix(in srgb, var(--app-bg) 78%, transparent) !important;
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
 
     /* Números alinham coluna a coluna, como em planilha. */
     .kpi-value, .eco-value, [data-testid="stMetricValue"],
@@ -529,7 +536,7 @@ __VARS__
     .kpi-card:hover, .eco-card:hover, [data-testid="stMetric"]:hover {
         border-color: var(--card-border-forte);
         box-shadow: var(--card-shadow-hover);
-        transform: translateY(-1px);
+        transform: translateY(-3px);
     }
 
     /* ── TIPOGRAFIA DOS CARTÕES ──────────────────────────────────────── */
@@ -545,11 +552,11 @@ __VARS__
     }
     [data-testid="stMetricLabel"] p { font-size: 0.75rem !important; }
     .kpi-value, .eco-value, [data-testid="stMetricValue"] {
-        font-family: 'Inter', sans-serif !important;
-        font-weight: 600 !important;
-        font-size: 1.75rem !important;
-        line-height: 1.15 !important;
-        letter-spacing: -0.025em !important;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif !important;
+        font-weight: 700 !important;
+        font-size: 1.85rem !important;
+        line-height: 1.12 !important;
+        letter-spacing: -0.03em !important;
         color: var(--text-pure) !important;
         display: block;
         margin-top: 10px;
@@ -565,10 +572,13 @@ __VARS__
 
     /* ── NÚMERO PRINCIPAL ────────────────────────────────────────────── */
     .hero-card {
-        background: var(--card-bg); border: 1px solid var(--card-border);
-        border-radius: var(--raio); box-shadow: var(--card-shadow);
-        padding: 24px 26px 22px; margin-bottom: 14px;
+        background-color: var(--card-bg); background-image: var(--hero-glow);
+        border: 1px solid var(--card-border);
+        border-radius: 26px; box-shadow: var(--card-shadow);
+        padding: 30px 32px 26px; margin-bottom: 18px;
+        transition: border-color 0.25s var(--ease), transform 0.3s var(--ease);
     }
+    .hero-card:hover { border-color: var(--card-border-forte); transform: translateY(-2px); }
     .hero-label {
         font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em;
         text-transform: uppercase; color: var(--text-faint);
@@ -614,8 +624,8 @@ __VARS__
         margin-bottom: 28px;
     }
     .premium-title {
-        font-size: 2rem; font-weight: 600; color: var(--text-pure);
-        letter-spacing: -0.035em; line-height: 1.15; margin-bottom: 10px;
+        font-size: 2.35rem; font-weight: 700; color: var(--text-pure);
+        letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 10px;
         background: none; -webkit-text-fill-color: initial;
     }
     .header-separator { display: none; }
@@ -665,15 +675,19 @@ __VARS__
         box-shadow: 0 0 0 3px var(--accent-suave) !important;
     }
     .stButton > button, [data-testid="stDownloadButton"] > button {
-        border-radius: var(--raio-pequeno) !important;
+        border-radius: 999px !important;
         border: 1px solid var(--card-border) !important;
         background: var(--card-bg) !important; color: var(--text-pure) !important;
-        font-weight: 500 !important; font-size: 0.84rem !important;
-        padding: 8px 16px !important; transition: all .15s ease;
+        font-weight: 500 !important; font-size: 0.85rem !important;
+        padding: 9px 18px !important; transition: all .2s var(--ease);
     }
     .stButton > button:hover, [data-testid="stDownloadButton"] > button:hover {
         border-color: var(--card-border-forte) !important;
         background: var(--app-bg) !important;
+        transform: translateY(-1px);
+    }
+    .stButton > button:active, [data-testid="stDownloadButton"] > button:active {
+        transform: scale(0.98);
     }
     [data-baseweb="radio"] { font-size: 0.85rem; }
 
