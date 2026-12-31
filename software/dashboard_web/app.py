@@ -689,6 +689,53 @@ __VARS__
     .stButton > button:active, [data-testid="stDownloadButton"] > button:active {
         transform: scale(0.98);
     }
+    /* Popovers e link-buttons em pílula padrão Apple */
+    [data-testid="stPopover"] > button,
+    [data-testid="stLinkButton"] > a {
+        border-radius: 999px !important;
+        border: 1px solid var(--card-border) !important;
+        background: var(--card-bg) !important;
+        color: var(--text-pure) !important;
+        font-weight: 500 !important;
+        font-size: 0.84rem !important;
+        padding: 7px 16px !important;
+        transition: all 0.2s var(--ease) !important;
+    }
+    [data-testid="stPopover"] > button:hover,
+    [data-testid="stLinkButton"] > a:hover {
+        border-color: var(--card-border-forte) !important;
+        transform: translateY(-1px);
+    }
+    /* Steppers (+/-) do number input arredondados e limpos */
+    [data-testid="stNumberInput"] > div {
+        border-radius: var(--raio-pequeno) !important;
+        border: 1px solid var(--card-border) !important;
+        background: var(--card-bg) !important;
+        overflow: hidden;
+    }
+    [data-testid="stNumberInput"] button {
+        border: none !important;
+        background: transparent !important;
+        color: var(--text-muted) !important;
+    }
+    [data-testid="stNumberInput"] button:hover {
+        color: var(--text-pure) !important;
+        background: var(--accent-suave) !important;
+    }
+    /* Navegação lateral com hover em pílula suave */
+    [data-testid="stSidebar"] [data-baseweb="radio"] label {
+        padding: 6px 10px !important;
+        border-radius: 10px !important;
+        transition: background-color 0.18s var(--ease) !important;
+    }
+    [data-testid="stSidebar"] [data-baseweb="radio"] label:hover {
+        background: var(--accent-suave) !important;
+    }
+    /* Cartões com acabamento Apple Bento */
+    .eco-card, .kpi-card {
+        border-radius: 22px !important;
+        padding: 22px 24px 24px !important;
+    }
     [data-baseweb="radio"] { font-size: 0.85rem; }
 
     .stTabs [data-baseweb="tab-list"] {
