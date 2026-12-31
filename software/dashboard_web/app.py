@@ -1402,7 +1402,7 @@ st.sidebar.caption("Baseline: Quantas sacas/ha a fazenda colhe em um ano normal?
 
 def info_popover(explicacao: str, rotulo: str = "Ver explicação") -> None:
     """Mostra explicações sob demanda, sem ocupar espaço permanente na tela."""
-    with st.popover("ⓘ", help=rotulo):
+    with st.popover(f"ⓘ {rotulo}"):
         st.markdown(explicacao)
 
 
@@ -1940,25 +1940,8 @@ if tela_atual == "💰 Viabilidade Financeira":
     </div>
     """, unsafe_allow_html=True)
 
-    info_popover(
-        f"As faixas vêm do erro típico do modelo (± {dec(erro_sacas)} sc/ha, "
-        f"o mesmo do cartão de validação), convertido a {brl_md(preco)} por saca: "
-        f"± {brl_md(erro_reais)}/ha. A faixa cobre só o erro do modelo na "
-        f"produtividade — não cobre variação de preço nem de custo, que na "
-        f"prática pesam mais. A margem é receita bruta menos custo operacional: "
-        f"não desconta terra, impostos nem financiamento, e o custo por hectare "
-        f"não cresce junto com a produtividade projetada.")
-
-    # Duas leituras que o número principal não entrega sozinho: quanto sobra
-    # depois de remunerar terra e capital, e o que o próprio levantamento de
-    # referência apurou. Sem elas a margem operacional é fácil de ler como lucro.
     renda_fatores_ha = CUSTO_TOTAL_PADRAO_HA - CUSTO_OPERACIONAL_PADRAO_HA
     margem_total = margem_ha - renda_fatores_ha
-    info_popover(
-        f"**A custo total:** a margem acima é operacional e não remunera o "
-        f"patrimônio empregado. Descontando também a renda de fatores da CONAB "
-        f"({brl_md(renda_fatores_ha, 2)}/ha, que remunera terra e capital), "
-        f"sobram {brl_md(margem_total)}/ha.")
     if sinal_incerto and margem_outro_rateio is not None:
         baixo, alto = sorted((margem_ha, margem_outro_rateio))
         st.warning(
@@ -1975,29 +1958,48 @@ if tela_atual == "💰 Viabilidade Financeira":
 
     resultado_ref = (PRECO_RECEBIDO_CONAB_SACA_REF
                      - CUSTO_OPERACIONAL_CONAB_SACA_REF) * PRODUTIVIDADE_REFERENCIA_CONAB_SC
-    info_popover(
-        f"**Na praça de referência:** no mesmo levantamento da CONAB, em "
-        f"{PRACA_CONAB}, o preço recebido ({brl_md(PRECO_RECEBIDO_CONAB_SACA_REF, 2)}"
-        f"/sc) ficou abaixo do custo operacional "
-        f"({brl_md(CUSTO_OPERACIONAL_CONAB_SACA_REF, 2)}/sc): a lavoura apurou "
-        f"{brl_md(resultado_ref)}/ha ali. O resultado positivo aqui depende de a "
-        f"produtividade {rotulo_prod} ({dec(est_sacas_ha)} sc/ha) superar a de "
-        f"referência do levantamento ({PRODUTIVIDADE_REFERENCIA_CONAB_SC:.0f} sc/ha), "
-        f"já que o custo por hectare não acompanha essa diferença.")
     if vtn_publicado is None:
-        info_popover(
+        nota_vtn = (
             f"**Valor da Terra Nua ({disp(municipio)}):** a Receita Federal não "
             f"publica VTN para este município na tabela do exercício 2026. O "
             f"painel informa isso em vez de estimar um valor.")
     else:
-        info_popover(
-            # duas casas: a Receita publica o VTN ao centavo e a nota existe para ser
-            # conferida contra a tabela oficial
+        nota_vtn = (
             f"**Valor da Terra Nua ({disp(municipio)}):** {brl_md(vtn_publicado, 2)}"
             f"/ha — Receita Federal, tabela do exercício 2026, classe lavoura de "
             f"aptidão boa. É referência fiscal, base de cálculo do ITR, e não "
             f"preço de mercado. É patrimônio: não entra na margem e não é campo "
             f"de simulação.")
+
+    notas_financeiras = "\n\n---\n\n".join([
+        (
+            f"**Faixas e metodologia:** as faixas vêm do erro típico do modelo (± {dec(erro_sacas)} sc/ha, "
+            f"o mesmo do cartão de validação), convertido a {brl_md(preco)} por saca: "
+            f"± {brl_md(erro_reais)}/ha. A faixa cobre só o erro do modelo na "
+            f"produtividade — não cobre variação de preço nem de custo, que na "
+            f"prática pesam mais. A margem é receita bruta menos custo operacional: "
+            f"não desconta terra, impostos nem financiamento, e o custo por hectare "
+            f"não cresce junto com a produtividade projetada."
+        ),
+        (
+            f"**A custo total:** a margem acima é operacional e não remunera o "
+            f"patrimônio empregado. Descontando também a renda de fatores da CONAB "
+            f"({brl_md(renda_fatores_ha, 2)}/ha, que remunera terra e capital), "
+            f"sobram {brl_md(margem_total)}/ha."
+        ),
+        (
+            f"**Na praça de referência:** no mesmo levantamento da CONAB, em "
+            f"{PRACA_CONAB}, o preço recebido ({brl_md(PRECO_RECEBIDO_CONAB_SACA_REF, 2)}"
+            f"/sc) ficou abaixo do custo operacional "
+            f"({brl_md(CUSTO_OPERACIONAL_CONAB_SACA_REF, 2)}/sc): a lavoura apurou "
+            f"{brl_md(resultado_ref)}/ha ali. O resultado positivo aqui depende de a "
+            f"produtividade {rotulo_prod} ({dec(est_sacas_ha)} sc/ha) superar a de "
+            f"referência do levantamento ({PRODUTIVIDADE_REFERENCIA_CONAB_SC:.0f} sc/ha), "
+            f"já que o custo por hectare não acompanha essa diferença."
+        ),
+        nota_vtn,
+    ])
+    info_popover(notas_financeiras, "Notas metodológicas, custo total e VTN")
 
     st.divider()
 
