@@ -305,3 +305,149 @@ button,select{touch-action:manipulation}
 @media(hover:none){
   .nav-item:hover,.kpi:hover,.alert-card:hover,.primary:hover{transform:none}
 }
+
+/* ==========================================================================
+   Apple Pro Visual System — Unified with engsoft7.com.br
+   ========================================================================== */
+:root{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  letter-spacing:-0.012em;
+}
+.app{
+  --bg:#000000;
+  --side:#0a0a0c;
+  --panel:#161617;
+  --soft:#1d1d1f;
+  --text:#f5f5f7;
+  --muted:#86868b;
+  --border:rgba(255,255,255,0.10);
+  --grid:rgba(255,255,255,0.08);
+  --green:#30d158;
+  --blue:#2997ff;
+  background-color:var(--bg);
+  background-image:radial-gradient(60% 45% at 80% 0%,rgba(48,209,88,0.10),transparent 70%);
+  transition:background-color .28s cubic-bezier(.25,.1,.25,1),color .28s cubic-bezier(.25,.1,.25,1);
+}
+.app.light{
+  --bg:#ffffff;
+  --side:#f5f5f7;
+  --panel:#f5f5f7;
+  --soft:#ebebef;
+  --text:#1d1d1f;
+  --muted:#6e6e73;
+  --border:rgba(0,0,0,0.08);
+  --grid:rgba(0,0,0,0.06);
+  --green:#248a3d;
+  --blue:#0071e3;
+  background-color:var(--bg);
+  background-image:radial-gradient(60% 45% at 80% 0%,rgba(36,138,61,0.06),transparent 70%);
+}
+.sidebar{
+  background:var(--side);
+  border-right:1px solid var(--border);
+  box-shadow:none;
+}
+.brand b,.heading h1,.hero h2,.section-title h3,.panel-title h3,.kpi>b,.hero-year b,.finance b,.planting-season b,.zarc-heading h4,.alert-heading b{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  letter-spacing:-0.03em;
+}
+.nav-item{
+  border-radius:12px;
+  font-family:inherit;
+  font-size:13px;
+  transition:background .2s cubic-bezier(.25,.1,.25,1),color .2s ease,transform .2s ease;
+}
+.nav-item.active{
+  background:var(--soft);
+  color:var(--text);
+  box-shadow:none;
+}
+.topbar{
+  height:56px;
+  background:color-mix(in srgb,var(--bg) 78%,transparent);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.icon-btn,.outline{
+  border-radius:999px;
+  background:var(--panel);
+  border:1px solid var(--border);
+}
+.icon-btn:hover,.outline:hover{
+  border-color:rgba(255,255,255,0.24);
+  color:var(--text);
+}
+.app.light .icon-btn:hover,.app.light .outline:hover{
+  border-color:rgba(0,0,0,0.22);
+}
+.filters select,.city-select,.period,.zarc-filters select{
+  border-radius:12px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  font-family:inherit;
+}
+.hero{
+  border-radius:28px;
+  background:radial-gradient(75% 70% at 85% 20%,rgba(48,209,88,0.18),transparent 65%),var(--panel);
+  border:1px solid var(--border);
+  box-shadow:none;
+}
+.app.light .hero{
+  background:radial-gradient(75% 70% at 85% 20%,rgba(36,138,61,0.10),transparent 65%),#f5f5f7;
+}
+.hero h2{color:var(--text)}
+.hero p{color:var(--muted)}
+.hero-tag{
+  background:var(--soft);
+  border:1px solid var(--border);
+  color:var(--green);
+}
+.hero-year small{color:var(--muted)}
+.hero-year b{color:var(--text)}
+.primary{
+  border-radius:999px;
+  background:#0071e3;
+  color:#ffffff;
+  font-family:inherit;
+  font-weight:500;
+  padding:11px 20px;
+  box-shadow:none;
+}
+.primary:hover{
+  background:#0077ed;
+  filter:none;
+  transform:translateY(-1px);
+}
+.kpi,.panel{
+  border-radius:22px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  box-shadow:none;
+  transition:transform .3s cubic-bezier(.25,.1,.25,1),border-color .22s ease;
+}
+.kpi:hover,.panel:hover{
+  border-color:rgba(255,255,255,0.2);
+}
+.app.light .kpi:hover,.app.light .panel:hover{
+  border-color:rgba(0,0,0,0.16);
+}
+.kpi:hover{
+  transform:translateY(-3px);
+  box-shadow:none;
+}
+.kpi-head span,.insight>span{
+  border-radius:12px;
+  background:var(--soft);
+  color:var(--green);
+}
+.workspace,.json-card,.scenario-result,.planting-date,.zarc-section{
+  border-radius:16px;
+  background:var(--soft);
+  border:1px solid var(--border);
+}
+.text-link{color:var(--blue);font-family:inherit}
+footer a{color:var(--blue)}
+
