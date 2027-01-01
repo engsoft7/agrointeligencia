@@ -23,6 +23,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.core.app.ActivityScenario
@@ -321,9 +322,13 @@ class PercursoNoAparelhoTest {
             regra.onNode(hasSetTextAction()).performTextInput("Sor")
             espera("Sorriso", 30_000)
             regra.onAllNodesWithText("Sorriso").onLast().performClick()
-            espera("Município escolhido no aplicativo", 30_000)
-            confere("sem internet, o Mapa troca de estado e vai a Sorriso", existe("Sorriso"))
+            espera(MAPA_NA_TELA, 20_000)
             tela("31_mapa_mt_sem_internet")
+            // Numa tela baixa, o quadro do município fica fora da vista, e a lista ainda não o montou.
+            regra.onNode(hasScrollToIndexAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+                .performScrollToNode(hasText("Município escolhido no aplicativo"))
+            confere("sem internet, o Mapa troca de estado e vai a Sorriso", existe("Sorriso") && existe("(IBGE)"))
+            tela("31_mapa_mt_sem_internet_municipio")
             anota("fim\tmapa sem internet completo")
         } catch (e: Throwable) {
             anota("FALHA\t${e.javaClass.simpleName}: ${e.message?.lines()?.firstOrNull()}")
