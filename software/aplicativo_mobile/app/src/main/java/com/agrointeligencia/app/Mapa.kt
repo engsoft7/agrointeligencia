@@ -238,11 +238,11 @@ class EstadoDoMapa {
 }
 
 /**
- * A altura do mapa na janela: em pé, pouco menos da metade, para caberem as
- * safras e a legenda; deitada, quase tudo o que sobra, com uma beirada para rolar a página.
+ * A altura do mapa na janela: em pé, uns 40%, para caberem o valor do
+ * município tocado, as safras e a legenda; deitada, quase tudo o que sobra, com uma beirada para rolar a página.
  */
 fun alturaDoMapa(larguraDp: Int, alturaDp: Int): Dp =
-    if (larguraDp > alturaDp) (alturaDp * 0.62f).coerceIn(220f, 640f).dp else (alturaDp * 0.43f).coerceIn(280f, 640f).dp
+    if (larguraDp > alturaDp) (alturaDp * 0.62f).coerceIn(220f, 640f).dp else (alturaDp * 0.4f).coerceIn(280f, 640f).dp
 
 @Composable
 fun rememberEstadoDoMapa(): EstadoDoMapa = rememberSaveable(saver = EstadoDoMapa.Guarda) { EstadoDoMapa() }
@@ -606,13 +606,14 @@ fun LazyListScope.itensDoMapa(
                     }
                     BotoesDoMapa(estado, procurandoPosicao, aoPedirPosicao, Modifier.align(Alignment.BottomEnd).padding(4.dp))
                 }
+                LinhaDoFoco(dados, estado, foco)
                 // As safras logo embaixo do mapa: quem passa os anos olha para ele, não para a legenda.
                 if (estado.visao.camada != Camada.TENDENCIA) SafrasDoMapa(safras, estado, Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp))
                 LegendaDoMapa(safras, estado.visao, escuro)
             }
         }
     }
-    item(key = "foco") { MunicipioEmFoco(dados, estado, foco, doApp, aoAbrirPrevisao) }
+    if (foco != null) item(key = "foco") { MunicipioEmFoco(dados, estado, foco, doApp, aoAbrirPrevisao) }
     foco?.let { cod -> safras.porCodigo[cod] }?.let { m ->
         item(key = "evolucao") { EvolucaoDoMunicipio(safras, m, estado.visao.safra) }
     }
@@ -754,21 +755,50 @@ private fun descricaoDoMapa(dados: DadosDoMapa, estado: EstadoDoMapa, app: Estad
     return base + destaque + extremos
 }
 
+/** O valor com a unidade ou, sem ele, o motivo. */
+@Composable
+private fun valorOuMotivo(s: SafrasDoEstado, c: Camada, m: SerieDoMunicipio?, valor: Double?): String = when {
+    valor != null -> comUnidade(c, valor)
+    m == null || c != Camada.TENDENCIA -> stringResource(R.string.mapa_sem_valor)
+    s.tendencia(m) == null -> stringResource(R.string.mapa_tendencia_poucas)
+    else -> stringResource(R.string.mapa_tendencia_incerta)
+}
+
+/** Colado ao mapa: quem toca num município vê o valor dele na hora, sem descer a página até o quadro. */
+@Composable
+private fun LinhaDoFoco(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?) {
+    val s = dados.safras; val v = estado.visao
+    val valores = remember(s, v) { s.valores(v) }
+    val noMapa = dados.geometria.porCodigo[foco]
+    val m = s.porCodigo[foco]
+    // Passando as safras sozinho, o leitor de tela falaria um número por segundo.
+    val anuncia = !estado.tocando
+    val fundo = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 4.dp)
+        .semantics(mergeDescendants = true) { if (anuncia) liveRegion = LiveRegionMode.Polite }
+    if (noMapa == null) {
+        Text(stringResource(R.string.mapa_toque), fontSize = 14.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = fundo)
+        return
+    }
+    val valor = valorOuMotivo(s, v.camada, m, valores[noMapa.cod])
+    @Composable fun nome(modifier: Modifier) = Text(m?.nome ?: noMapa.nome, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onSurface, modifier = modifier)
+    @Composable fun numero(lado: TextAlign) = Text(valor, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
+                                                   textAlign = lado, color = MaterialTheme.colorScheme.onSurface)
+    // Com a letra grande, um embaixo do outro: lado a lado quebravam no meio da palavra.
+    if (LocalDensity.current.fontScale > 1.3f) Column(fundo) { nome(Modifier); numero(TextAlign.Start) }
+    else Row(fundo) { nome(Modifier.weight(1f)); Spacer(Modifier.width(8.dp)); numero(TextAlign.End) }
+}
+
 /** O município tocado (ou o escolhido no aplicativo), com os números das três camadas. */
 @Composable
-fun MunicipioEmFoco(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, doApp: Long?, aoAbrirPrevisao: (String) -> Unit) {
+fun MunicipioEmFoco(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long, doApp: Long?, aoAbrirPrevisao: (String) -> Unit) {
     val s = dados.safras
+    val noMapa = dados.geometria.porCodigo[foco] ?: return
     Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
          modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val noMapa = dados.geometria.porCodigo[foco]
-            if (noMapa == null) {
-                Text(stringResource(R.string.mapa_toque), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                return@Column
-            }
             val m = s.porCodigo[foco]
-            val anuncio = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
-            Column(anuncio, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(m?.nome ?: noMapa.nome, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                      color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
                 if (foco == doApp) Text(stringResource(R.string.mapa_seu_municipio), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
@@ -946,11 +976,7 @@ private fun LazyListScope.listaDoMapa(dados: DadosDoMapa, estado: EstadoDoMapa, 
             Text(m.nome, fontSize = 15.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f),
                  fontWeight = if (m.cod == foco) FontWeight.Bold else FontWeight.Normal)
             Spacer(Modifier.width(8.dp))
-            Text(valor?.let { comUnidade(v.camada, it) } ?: when {
-                v.camada != Camada.TENDENCIA -> stringResource(R.string.mapa_sem_valor)
-                s.tendencia(m) == null -> stringResource(R.string.mapa_tendencia_poucas)
-                else -> stringResource(R.string.mapa_tendencia_incerta)
-            }, fontSize = 14.sp, textAlign = TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(valorOuMotivo(s, v.camada, m, valor), fontSize = 14.sp, textAlign = TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (valor != null && escala != null) {
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.size(14.dp).clip(CircleShape).background(Color(escala.cor(valor))))

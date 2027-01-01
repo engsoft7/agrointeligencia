@@ -335,6 +335,7 @@ class PercursoNoAparelhoTest {
             regra.onAllNodesWithText("Sorriso").onLast().performClick()
             espera(MAPA_NA_TELA, 20_000)
             tela("31_mapa_mt_sem_internet")
+            // O nome do município e o valor dele ficam logo abaixo do mapa.
             confere("sem internet, o Mapa troca de estado e vai a Sorriso",
                     existe("Sorriso") && temNaPagina("Município escolhido no aplicativo"))
             anota("fim\tmapa sem internet completo")

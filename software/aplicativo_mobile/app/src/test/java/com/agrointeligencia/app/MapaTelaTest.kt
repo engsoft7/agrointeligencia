@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
@@ -94,6 +95,10 @@ class MapaTelaTest {
         mapa().assertExists()
         tocaEm("Querência")
         assertEquals(dados.safras.porNome("Querência")!!.cod, estado.foco)
+        // O valor aparece colado ao mapa, sem descer a página.
+        val s = dados.safras
+        compose.onAllNodesWithText("Querência").onFirst().assertIsDisplayed()
+            .assertTextContains("${milhar(s.media(s.porNome("Querência")!!)!!.kg)} kg/ha")
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Escolher e ver a previsão"))
         compose.onNodeWithText("Escolher e ver a previsão").performClick()
         assertEquals("Querência", aberta)
