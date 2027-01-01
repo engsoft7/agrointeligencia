@@ -270,15 +270,26 @@ private class CoresDoMapa(escuro: Boolean) {
  * simplesmente não aparece. Um Path só, reusado, para não alocar a cada quadro.
  */
 private class Tracador {
-    val path = Path()
+    /** Um traçado pronto e a vista em que foi feito. */
+    private class Feito { val path = Path(); var vista = 0 }
+    private val poligonos = HashMap<Long, Feito>()
+    private val tracos = java.util.IdentityHashMap<List<FloatArray>, Feito>()
+    private var vista = 0
     private var a = FloatArray(4096)
     private var b = FloatArray(4096)
     var e = 1f; var dx = 0f; var dy = 0f
     var x0 = 0f; var y0 = 0f; var x1 = 0f; var y1 = 0f
 
+    /**
+     * Com a mesma vista, os traçados valem como estão: trocar de safra ou de
+     * camada só troca as cores, e a placa de vídeo reaproveita o que já tem
+     * deles. Arrastar ou ampliar refaz todos, sem criar objetos novos.
+     */
     fun vista(s: EstadoDoMapa, w: Float, h: Float, margem: Float) {
-        e = s.escala(w, h)
-        dx = w / 2 - s.cx * e; dy = s.meio(h) - s.cy * e
+        val ne = s.escala(w, h); val nx = w / 2 - s.cx * ne; val ny = s.meio(h) - s.cy * ne
+        if (vista > 0 && ne == e && nx == dx && ny == dy && x1 == w + margem && y1 == h + margem) return
+        vista++
+        e = ne; dx = nx; dy = ny
         x0 = -margem; y0 = -margem; x1 = w + margem; y1 = h + margem
     }
 
@@ -312,6 +323,10 @@ private class Tracador {
     }
 
     fun poligono(m: MunicipioNoMapa): Path {
+        val feito = poligonos.getOrPut(m.cod) { Feito() }
+        val path = feito.path
+        if (feito.vista == vista) return path
+        feito.vista = vista
         path.rewind(); path.fillType = PathFillType.EvenOdd
         val inteiro = x(m.caixa.x0) >= x0 && x(m.caixa.x1) <= x1 && y(m.caixa.y0) >= y0 && y(m.caixa.y1) <= y1
         for (anel in m.aneis) {
@@ -336,6 +351,10 @@ private class Tracador {
 
     /** As linhas à vista num traço só, com cada segmento cortado na borda (Liang-Barsky). */
     fun linhas(l: List<FloatArray>): Path {
+        val feito = tracos.getOrPut(l) { Feito() }
+        val path = feito.path
+        if (feito.vista == vista) return path
+        feito.vista = vista
         path.rewind(); path.fillType = PathFillType.NonZero
         for (linha in l) {
             var ax = x(linha[0]); var ay = y(linha[1])
@@ -381,8 +400,8 @@ private class Nomes(private val medidor: TextMeasurer, private val estilo: TextS
 fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descricao: String, escuro: Boolean,
                   modifier: Modifier = Modifier, aoTocar: (MunicipioNoMapa?) -> Unit) {
     val cores = remember(escuro) { CoresDoMapa(escuro) }
-    val tracador = remember { Tracador() }
     val geo = dados.geometria
+    val tracador = remember(geo) { Tracador() }
     val safras = dados.safras
     val visao = estado.visao
     val valores = remember(safras, visao) { safras.valores(visao) }
