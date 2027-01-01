@@ -1,0 +1,35 @@
+# Gera o PDF de rascunho do artigo da JOSS (paper/paper.md) com o mesmo
+# conversor que a revista usa, para conferir formatação e referências antes da
+# submissão. O PDF fica como artefato da execução; nada é versionado.
+name: Artigo JOSS
+
+on:
+  push:
+    paths:
+      - 'paper/**'
+      - '.github/workflows/artigo-joss.yml'
+  pull_request:
+    paths:
+      - 'paper/**'
+      - '.github/workflows/artigo-joss.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Gera o PDF
+        uses: openjournals/openjournals-draft-action@master
+        with:
+          journal: joss
+          paper-path: paper/paper.md
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: artigo-joss
+          path: paper/paper.pdf
