@@ -26,6 +26,26 @@
    "detalhe": ""
   },
   {
+   "item": "o Mapa mostra a legenda e o município",
+   "ok": false,
+   "detalhe": ""
+  },
+  {
+   "item": "o Mapa mostra Área de soja",
+   "ok": false,
+   "detalhe": ""
+  },
+  {
+   "item": "o Mapa mostra Tendência",
+   "ok": false,
+   "detalhe": ""
+  },
+  {
+   "item": "o Mapa passa as safras",
+   "ok": false,
+   "detalhe": ""
+  },
+  {
    "item": "abre a aba Histórico",
    "ok": true,
    "detalhe": ""
@@ -76,8 +96,8 @@
    "detalhe": ""
   },
   {
-   "item": "sem internet: o Mapa explica",
-   "ok": true,
+   "item": "sem internet: o Mapa abre",
+   "ok": false,
    "detalhe": ""
   },
   {
@@ -94,6 +114,21 @@
    "item": "monkey: sem falhas nem ANR",
    "ok": true,
    "detalhe": "3000 eventos, 0 falhas, 0 ANR"
+  },
+  {
+   "item": "o emulador ficou sem internet de novo",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "primeira abertura sem internet: o Mapa abre",
+   "ok": false,
+   "detalhe": ""
+  },
+  {
+   "item": "primeira abertura sem internet: a lista do Mapa abre",
+   "ok": false,
+   "detalhe": ""
   }
  ],
  "acessibilidade": {
@@ -110,7 +145,9 @@
    "sem_rotulo": []
   },
   "r04_resumo_1": {
-   "alvos_pequenos": [],
+   "alvos_pequenos": [
+    "5277,12 (166×34 dp)"
+   ],
    "sem_rotulo": []
   },
   "r04_resumo_2": {
@@ -118,23 +155,50 @@
    "sem_rotulo": []
   },
   "r04_resumo_3": {
-   "alvos_pequenos": [
-    "152,50 (166×1 dp)",
-    "53,8 (166×1 dp)"
-   ],
+   "alvos_pequenos": [],
    "sem_rotulo": []
   },
   "r04_resumo_4": {
-   "alvos_pequenos": [
-    "152,50 (166×1 dp)",
-    "53,8 (166×1 dp)"
-   ],
+   "alvos_pequenos": [],
    "sem_rotulo": []
   },
   "r05_mapa": {
    "alvos_pequenos": [],
    "sem_rotulo": [
-    "WebView em (45,465)"
+    "WebView em (45,530)"
+   ]
+  },
+  "r05_mapa_area": {
+   "alvos_pequenos": [
+    " Leaflet (70×20 dp)",
+    "View (80×23 dp)",
+    "Zoom in (31×31 dp)",
+    "Zoom out (31×31 dp)"
+   ],
+   "sem_rotulo": [
+    "Image em (0,530)"
+   ]
+  },
+  "r05_mapa_tendencia": {
+   "alvos_pequenos": [
+    " Leaflet (70×20 dp)",
+    "View (80×23 dp)",
+    "Zoom in (31×31 dp)",
+    "Zoom out (31×31 dp)"
+   ],
+   "sem_rotulo": [
+    "Image em (0,530)"
+   ]
+  },
+  "r05_mapa_safras": {
+   "alvos_pequenos": [
+    " Leaflet (70×20 dp)",
+    "View (80×23 dp)",
+    "Zoom in (31×31 dp)",
+    "Zoom out (31×31 dp)"
+   ],
+   "sem_rotulo": [
+    "Image em (0,530)"
    ]
   },
   "r06_historico": {
@@ -147,24 +211,34 @@
   },
   "r08_sobre": {
    "alvos_pequenos": [
-    "View (339×11 dp)"
+    "View (339×46 dp)"
    ],
    "sem_rotulo": []
   },
   "r09_estimativa_no_campo": {
-   "alvos_pequenos": [],
-   "sem_rotulo": []
+   "alvos_pequenos": [
+    "View (347×11 dp)"
+   ],
+   "sem_rotulo": [
+    "View em (84,2097)"
+   ]
   },
   "r10_tempo": {
-   "alvos_pequenos": [],
-   "sem_rotulo": []
+   "alvos_pequenos": [
+    "View (102×13 dp)"
+   ],
+   "sem_rotulo": [
+    "View em (123,2094)"
+   ]
   },
   "r11_fonte_200": {
    "alvos_pequenos": [],
    "sem_rotulo": []
   },
   "r12_fonte_200_rolado": {
-   "alvos_pequenos": [],
+   "alvos_pequenos": [
+    "View (227×47 dp)"
+   ],
    "sem_rotulo": []
   },
   "r13_fonte_200_mercado": {
@@ -184,14 +258,28 @@
    "sem_rotulo": []
   },
   "r16_tela_tablet": {
-   "alvos_pequenos": [],
+   "alvos_pequenos": [
+    "5277,12 (360×30 dp)"
+   ],
    "sem_rotulo": []
   },
   "r18_sem_internet": {
+   "alvos_pequenos": [
+    "View (379×4 dp)"
+   ],
+   "sem_rotulo": [
+    "View em (42,2116)"
+   ]
+  },
+  "r18_sem_internet_mapa": {
    "alvos_pequenos": [],
    "sem_rotulo": []
   },
   "r19_sem_internet_mercado": {
+   "alvos_pequenos": [],
+   "sem_rotulo": []
+  },
+  "r20_mapa_primeira_abertura_sem_internet": {
    "alvos_pequenos": [],
    "sem_rotulo": []
   }
@@ -202,27 +290,35 @@
   "largura_px": 1080,
   "altura_px": 2400,
   "densidade_dpi": 420,
-  "apk_mb": 27.6,
-  "partida_fria_primeira_ms": 2181,
-  "partida_fria_sem_municipio_ms": 1771.5,
-  "dados_do_municipio_s": 5.9,
-  "memoria_resumo_kb": 35949,
+  "apk_mb": 27.9,
+  "apk_bytes": 29304379,
+  "partida_fria_primeira_ms": 1704,
+  "partida_fria_sem_municipio_ms": 1401.0,
+  "dados_do_municipio_s": 5.5,
+  "memoria_resumo_kb": 40713,
   "rolagem_resumo": {
-   "quadros": 171.0,
-   "lentos_pct": 95.32,
-   "p50_ms": 73.0,
-   "p90_ms": 129.0,
-   "p99_ms": 200.0
-  },
-  "rolagem_historico": {
-   "quadros": 124.0,
-   "lentos_pct": 94.35,
-   "p50_ms": 81.0,
-   "p90_ms": 129.0,
+   "quadros": 195.0,
+   "lentos_pct": 85.64,
+   "p50_ms": 57.0,
+   "p90_ms": 105.0,
    "p99_ms": 150.0
   },
-  "memoria_depois_das_abas_kb": 89164,
-  "partida_fria_com_municipio_ms": 1213,
+  "mapa_passando_safras": {
+   "quadros": 0.0,
+   "lentos_pct": 0.0,
+   "p50_ms": 4950.0,
+   "p90_ms": 4950.0,
+   "p99_ms": 4950.0
+  },
+  "rolagem_historico": {
+   "quadros": 136.0,
+   "lentos_pct": 83.82,
+   "p50_ms": 65.0,
+   "p90_ms": 101.0,
+   "p99_ms": 121.0
+  },
+  "memoria_depois_das_abas_kb": 85538,
+  "partida_fria_com_municipio_ms": 923,
   "monkey": {
    "eventos": 3000,
    "falhas": 0,
