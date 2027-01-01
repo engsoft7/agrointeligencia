@@ -77,6 +77,7 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -506,8 +507,7 @@ private fun DrawScope.nomes(geo: GeometriaDoEstado, porArea: List<Long>, foco: L
         val r = Rect(canto, Size(w, h))
         if (ocupados.any { it.overlaps(r.inflate(folga)) }) return
         ocupados += r
-        drawText(texto, cores.volta, canto, drawStyle = Stroke(3.dp.toPx(), join = StrokeJoin.Round), alpha = 0.9f)
-        drawText(texto, cores.nome, canto)
+        comContorno(texto, canto, cores.nome, cores.volta)
     }
     geo.porCodigo[foco]?.let { escreve(it, true) }
     for (cod in porArea) if (cod != foco) geo.porCodigo[cod]?.let { escreve(it, false) }
@@ -525,8 +525,17 @@ private fun DrawScope.regua(s: EstadoDoMapa, t: Tracador, medidor: TextMeasurer,
     drawPath(linha, cores.nome, style = Stroke(1.5.dp.toPx()))
     val texto = medidor.measure(milhar(km) + " km", TextStyle(fontSize = letra))
     val canto = Offset(x + 4.dp.toPx(), y - d - texto.size.height)
-    drawText(texto, cores.volta, canto, drawStyle = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
-    drawText(texto, cores.nome, canto)
+    comContorno(texto, canto, cores.nome, cores.volta)
+}
+
+/**
+ * O texto com uma borda em volta, para ler sobre qualquer cor do mapa. O Fill
+ * vai escrito: no Android, sem ele, a letra sai com o traço grosso da borda,
+ * que ficou no pincel do texto, e o nome vira um borrão.
+ */
+internal fun DrawScope.comContorno(texto: TextLayoutResult, canto: Offset, letra: Color, borda: Color) {
+    drawText(texto, borda, canto, alpha = 1f, drawStyle = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
+    drawText(texto, letra, canto, alpha = 1f, drawStyle = Fill)
 }
 
 // ── a tela ────────────────────────────────────────────────────────────────

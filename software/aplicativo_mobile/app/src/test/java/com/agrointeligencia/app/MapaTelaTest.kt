@@ -6,6 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -24,7 +30,13 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -176,6 +188,24 @@ class MapaTelaTest {
         compose.onAllNodesWithText("Cerejeiras").onFirst().performClick()
         assertEquals(s.porNome("Cerejeiras")!!.cod, estado.foco)
         assertTrue("o mapa foi até ele", estado.zoom > 1f)
+    }
+
+    /** O pincel do texto guarda o traço da borda: sem o Fill, o nome sai como um borrão (ver comContorno). */
+    @Test
+    fun oNomeNoMapaTemLetraInteiraEBordaEmVolta() {
+        val densidade = Density(2f)
+        val medidor = TextMeasurer(createFontFamilyResolver(contexto), densidade, LayoutDirection.Ltr)
+        val figura = ImageBitmap(400, 120)
+        CanvasDrawScope().draw(densidade, LayoutDirection.Ltr, Canvas(figura), Size(400f, 120f)) {
+            drawRect(Color.Green)
+            comContorno(medidor.measure("Paragominas", TextStyle(fontSize = 20.sp)), Offset(20f, 20f), Color.Black, Color.White)
+        }
+        val p = figura.toPixelMap()
+        var letra = 0
+        var borda = 0
+        for (x in 0 until p.width) for (y in 0 until p.height) when (p[x, y]) { Color.Black -> letra++; Color.White -> borda++ }
+        assertTrue("letra $letra", letra > 200)
+        assertTrue("borda $borda, letra $letra", borda > letra / 2)
     }
 
     @Config(qualifiers = "en-rUS-w411dp-h891dp-xhdpi")
