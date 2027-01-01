@@ -1,0 +1,81 @@
+# Temporário: acha o que derruba o emulador do Android 14 ao mexer no mapa.
+name: Diagnóstico do mapa no emulador
+on:
+  push:
+    branches: [claude/mapa-diagnostico]
+    paths: [".github/workflows/diagnostico-mapa-emulador.yml"]
+permissions:
+  contents: read
+jobs:
+  mapa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: refaz-emulador-novo, ref: 24ef0ed, build: "" }
+          - { nome: refaz-emulador-nov-2026, ref: 24ef0ed, build: "16740729" }
+          - { nome: guarda-emulador-novo, ref: claude/mapa-offline, build: "" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - run: git checkout -q ${{ matrix.ref }} 2>/dev/null || git checkout -q origin/${{ matrix.ref }}; git log --oneline -1
+        shell: bash {0}
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v6
+      - working-directory: software/aplicativo_mobile
+        run: ./gradlew --no-daemon -q assembleDebug
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cat > /tmp/diag.py <<'PY'
+          import subprocess, sys, time
+          sys.path.insert(0, "software/automacao_github")
+          import teste_aparelho as t
+          inicio = time.time()
+          def vivo(passo):
+              e = subprocess.run("timeout 10 adb get-state; pgrep -c qemu-system", shell=True, capture_output=True, text=True)
+              ok = e.stdout.startswith("device")
+              print(f"{time.time()-inicio:5.0f}s {'vivo' if ok else 'CAIU'} depois de: {passo}", flush=True)
+              if not ok:
+                  print(e.stdout, e.stderr)
+                  print(subprocess.run("sudo dmesg | tail -15; free -m", shell=True, capture_output=True, text=True).stdout, flush=True)
+                  raise SystemExit(0)
+          m = t.res["medidas"]; m["largura_px"], m["altura_px"], m["densidade_dpi"] = 1080, 2400, 420
+          t.adb("install", "-r", "-t", sys.argv[1], timeout=300, check=True)
+          t.abre_frio(); print("boas-vindas", t.espera("Qual é o seu município?", 90) is not None); vivo("abrir")
+          t.aba("Mapa"); print("mapa", t.espera("Produtividade da soja", 20) is not None); vivo("aba Mapa")
+          for volta in range(3):
+              for r in ("Área de soja", "Tendência", "Produtividade", "Safra a safra"):
+                  t.toca(r, 8); time.sleep(1); vivo(f"{volta} {r}")
+              t.sh(f"dumpsys gfxinfo {t.PACOTE} reset")
+              t.toca("Passar as safras", 8)
+              for i in range(8):
+                  time.sleep(3); vivo(f"{volta} passando {3*(i+1)} s")
+              print("fluidez", t.fluidez())
+              t.toca("Média de 5 safras", 8); vivo(f"{volta} média")
+              for i in range(3):
+                  t.toca("Aproximar o mapa", 5); vivo(f"{volta} aproximar {i}")
+              for i in range(6):
+                  t.sh("input swipe 800 900 300 1000 200"); time.sleep(.5)
+              vivo(f"{volta} arrastar")
+              t.toca("Mostrar o estado inteiro", 5); vivo(f"{volta} enquadrar")
+          print("chegou ao fim")
+          PY
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-build: ${{ matrix.build }}
+          script: |
+            adb root; sleep 3; adb wait-for-device; adb shell "setprop persist.sys.locale pt-BR; setprop ctl.restart zygote"; sleep 25; adb wait-for-device
+            sleep 15
+            timeout 600 python3 /tmp/diag.py software/aplicativo_mobile/app/build/outputs/apk/debug/app-debug.apk /tmp/diag || true
