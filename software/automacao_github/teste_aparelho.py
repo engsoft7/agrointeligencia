@@ -330,6 +330,22 @@ def main() -> int:
             time.sleep(6)
         verifica(f"abre a aba {nome}", ok)
         tela(f"r{i:02d}_{nome.lower().replace('ó', 'o')}")
+        if nome == "Mapa":
+            # Desenhado no celular (Mapa.kt): as camadas e a passagem das safras, com a fluidez.
+            verifica("o Mapa mostra a legenda e o município", espera("Produtividade da soja", 15) is not None)
+            for rotulo, titulo in [("Área de soja", "em hectares"), ("Tendência", "Mudança da produtividade")]:
+                toca(rotulo, 10)
+                verifica(f"o Mapa mostra {rotulo}", espera(titulo, 10) is not None)
+                tela(f"r05_mapa_{'area' if 'soja' in rotulo else 'tendencia'}")
+            toca("Produtividade", 10)
+            toca("Safra a safra", 10)
+            sh(f"dumpsys gfxinfo {PACOTE} reset")
+            toca("Passar as safras", 10)
+            time.sleep(8)
+            m["mapa_passando_safras"] = fluidez()
+            verifica("o Mapa passa as safras", espera("safra 20", 10) is not None)
+            time.sleep(16)
+            tela("r05_mapa_safras")
         if nome == "Histórico":
             sh(f"dumpsys gfxinfo {PACOTE} reset")
             rola(8)
@@ -417,7 +433,8 @@ def main() -> int:
     verifica("sem internet: o app avisa", espera("Sem conexão", 10) is not None)
     tela("r18_sem_internet")
     aba("Mapa")
-    verifica("sem internet: o Mapa explica", espera("indisponível sem conexão", 15) is not None)
+    verifica("sem internet: o Mapa abre", espera("Produtividade da soja", 15) is not None)
+    tela("r18_sem_internet_mapa")
     aba("Mercado")
     time.sleep(4)
     tela("r19_sem_internet_mercado")
@@ -440,6 +457,19 @@ def main() -> int:
     (SAIDA / "monkey.txt").write_text(saida[-20000:] + "\n--- logcat crash ---\n" + crash_log[-20000:])
     verifica("monkey: sem falhas nem ANR", falhas == 0 and anrs == 0 and PACOTE not in crash_log,
              f"{m['monkey']['eventos']} eventos, {falhas} falhas, {anrs} ANR")
+
+    # 9. O pior caso do mapa: aplicativo sem nada guardado e sem internet desde
+    # antes de abrir. Os dados vão dentro dele: tem de abrir igual.
+    sh("input keyevent KEYCODE_HOME")
+    if verifica("o emulador ficou sem internet de novo", rede(False)):
+        sh(f"pm clear {PACOTE}")
+        abre_frio()
+        espera("Qual é o seu município?", 60)
+        aba("Mapa")
+        verifica("primeira abertura sem internet: o Mapa abre", espera("Produtividade da soja", 20) is not None)
+        tela("r20_mapa_primeira_abertura_sem_internet")
+        verifica("primeira abertura sem internet: a lista do Mapa abre",
+                 espera_rolando("Ver os municípios em lista", 6) is not None)
     rede(True)
     sh("settings put system font_scale 1.0")
     return 0

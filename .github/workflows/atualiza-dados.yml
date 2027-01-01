@@ -362,6 +362,13 @@ jobs:
             } >> "$RESUMO_MD"
           fi
 
+      # O mapa do aplicativo é desenhado no celular, com os dados que vão dentro
+      # dele: sai da mesma base, no mesmo PR. Sem este passo,
+      # test_gera_mapa_offline.py reprovaria a atualização logo abaixo.
+      - name: Refaz os dados do mapa do aplicativo
+        if: ${{ (steps.pam.outputs.csv_alterado == 'true' || steps.gee.outputs.csv_alterado == 'true' || steps.estados.outputs.csv_alterado == 'true') && !inputs.simular }}
+        run: python software/automacao_github/gera_mapa_offline.py
+
       # Os testes do repositório, com os dados novos, antes de qualquer merge: o
       # PR aberto pelo próprio Actions não dispara o workflow de testes, e a base
       # entra sozinha na main. Os testes que precisam da API inteira ficam de
@@ -389,6 +396,8 @@ jobs:
             pesquisa/10_trabalhos_futuros/dados/amazonia_legal_*.csv
             software/api_backend/financas.py
             software/dashboard_web/app.py
+            software/aplicativo_mobile/app/src/main/assets/mapa/*
+            software/aplicativo_mobile/app/src/test/resources/mapa_servidor.json
           commit-message: "Atualiza a base do painel com dados oficiais (PAM/SIDRA + GEE)"
           title: "Atualização automática da base do painel"
           body-path: /tmp/resumo_pam.md

@@ -593,6 +593,62 @@ class CapturasDeTelaTest {
         }
     }
 
+    // ── a aba Mapa (Mapa.kt), com os dados que vão dentro do aplicativo ───────
+
+    private fun capturaDoMapa(nome: String, uf: String, municipio: String?, visao: VisaoDoMapa = VisaoDoMapa(),
+                              escuro: Boolean = false, perto: Boolean = false, lista: Boolean = false, foco: String? = null) =
+        captura(nome, escuro) {
+            val contexto = androidx.compose.ui.platform.LocalContext.current
+            val janela = androidx.compose.ui.platform.LocalConfiguration.current
+            val dados = androidx.compose.runtime.remember { carregaMapa(contexto, uf)!! }
+            val estado = androidx.compose.runtime.remember {
+                EstadoDoMapa().apply {
+                    mostra(dados.geometria.caixa)
+                    this.visao = visao
+                    emLista = lista
+                    this.foco = dados.safras.porNome(foco)?.cod
+                    if (perto) vaiPara(dados.geometria.municipios.first { it.nome == (foco ?: municipio) })
+                }
+            }
+            SeletorMunicipio(municipio, false, {}, {}, estadoDoApp(uf))
+            Spacer(Modifier.height(16.dp))
+            androidx.compose.foundation.lazy.LazyColumn(
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
+            ) {
+                itensDoMapa(dados, estado, estadoDoApp(uf), municipio, escuro, alturaDoMapa(janela.screenWidthDp, janela.screenHeightDp),
+                            false, {}, {}, {})
+            }
+        }
+
+    @Test fun mapa_claro() = capturaDoMapa("mapa", "PA", "Paragominas")
+
+    @Config(qualifiers = "+night")
+    @Test fun mapa_escuro() = capturaDoMapa("mapa", "MT", "Sorriso", escuro = true)
+
+    @Test fun mapa_perto() = capturaDoMapa("mapa_perto", "MT", "Sorriso", perto = true)
+
+    @Test fun mapa_area() = capturaDoMapa("mapa_area", "TO", "Porto Nacional", VisaoDoMapa(Camada.AREA))
+
+    @Test fun mapa_tendencia() = capturaDoMapa("mapa_tendencia", "MT", "Sorriso", VisaoDoMapa(Camada.TENDENCIA))
+
+    @Test fun mapa_safra() = capturaDoMapa("mapa_safra", "MA", "Balsas", VisaoDoMapa(safra = 2016))
+
+    // A tela inteira, que no celular rola: o município, a evolução e a lista.
+    @Config(qualifiers = "pt-rBR-w411dp-h1800dp-xxhdpi")
+    @Test fun mapa_inteira() = capturaDoMapa("mapa_inteira", "RO", "Vilhena", lista = true)
+
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xxhdpi")
+    @Test fun mapa_pequena() = capturaDoMapa("mapa_pequena", "PA", "Pau D'Arco")
+
+    @Config(qualifiers = "pt-rBR-w800dp-h360dp-land-xhdpi")
+    @Test fun mapa_deitada() = capturaDoMapa("mapa_deitada", "PA", "Paragominas")
+
+    @Config(qualifiers = "en-rUS-w411dp-h891dp-xxhdpi")
+    @Test fun mapa_ingles() = capturaDoMapa("mapa_ingles", "MT", "Sorriso", VisaoDoMapa(Camada.TENDENCIA))
+
+    @Config(qualifiers = "pt-rBR-w411dp-h1800dp-xxhdpi", fontScale = 2f)
+    @Test fun mapa_letra_200() = capturaDoMapa("mapa_letra_200", "PA", "Santana do Araguaia")
+
     // A imagem de destaque da ficha: 1024 x 500 px, com o ícone, o nome e os estados.
     @Config(qualifiers = "pt-rBR-w1024dp-h500dp-mdpi")
     @Test fun loja_destaque() {

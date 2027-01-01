@@ -120,6 +120,8 @@ class PercursoNoAparelhoTest {
         regra.waitUntil(ms) { fechaAvisoDoSistema(); existe(texto) }
 
     private var ultimaOlhada = 0L
+    /** O título da legenda: está na tela quando o mapa foi desenhado. */
+    private val MAPA_NA_TELA = "Produtividade da soja, kg/ha"
 
     /**
      * Fecha o aviso "Pixel Launcher isn't responding" do emulador, que nos
@@ -290,6 +292,59 @@ class PercursoNoAparelhoTest {
         }
     }
 
+    /**
+     * O mapa no pior caso: aplicativo recém-instalado, sem nada guardado e com o
+     * modo avião ligado desde antes de abrir. Tem de mostrar o estado, trocar de
+     * estado, achar um município na lista e abrir os números dele.
+     */
+    @Test
+    fun mapaNaPrimeiraAberturaSemInternet() {
+        var cenario: ActivityScenario<MainActivity>? = null
+        try {
+            desligaRede()
+            if (apiResponde()) {
+                anota("aviso\to emulador continuou com rede; a primeira abertura sem internet não vale aqui")
+                return
+            }
+            cenario = ActivityScenario.launch(MainActivity::class.java)
+            espera("Qual é o seu município?", 60_000)
+            aba("Mapa")
+            espera(MAPA_NA_TELA, 20_000)
+            confere("sem internet e sem nada guardado, o Mapa abre", existe("Toque num município"))
+            tela("30_mapa_primeira_abertura")
+
+            // Outro estado e um município dele, também sem a API.
+            regra.onNodeWithText("Escolha o seu", substring = true).performClick()
+            regra.waitUntil(30_000) { regra.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            regra.onAllNodesWithText("Mato Grosso").onFirst().performClick()
+            regra.waitUntil(30_000) { regra.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            regra.onNode(hasSetTextAction()).performTextInput("Sor")
+            espera("Sorriso", 30_000)
+            regra.onAllNodesWithText("Sorriso").onLast().performClick()
+            espera("Município escolhido no aplicativo", 30_000)
+            confere("sem internet, o Mapa troca de estado e vai a Sorriso", existe("Sorriso"))
+            tela("31_mapa_mt_sem_internet")
+            anota("fim\tmapa sem internet completo")
+        } catch (e: Throwable) {
+            anota("FALHA\t${e.javaClass.simpleName}: ${e.message?.lines()?.firstOrNull()}")
+            runCatching { tela("39_falha_mapa") }
+            throw e
+        } finally {
+            if (android.os.Build.VERSION.SDK_INT >= 30) shell("cmd connectivity airplane-mode disable")
+            shell("svc wifi enable")
+            shell("svc data enable")
+            grava("_mapa")
+            cenario?.close()
+        }
+    }
+
+    private fun desligaRede() {
+        shell("svc wifi disable")
+        shell("svc data disable")
+        if (android.os.Build.VERSION.SDK_INT >= 30) shell("cmd connectivity airplane-mode enable")
+        Thread.sleep(5_000)
+    }
+
     @Test
     fun percorreAsTelasComDadosReais() {
         val safra = anoDaSafraEmCurso()
@@ -343,8 +398,18 @@ class PercursoNoAparelhoTest {
             tela("06_estimativa_no_campo")
 
             aba("Mapa")
-            Thread.sleep(8_000) // o mapa é uma página do servidor numa WebView
+            espera(MAPA_NA_TELA, 20_000)
+            confere("o Mapa põe em foco o município escolhido", existe("Município escolhido no aplicativo"))
             tela("07_mapa")
+            for ((camada, titulo) in listOf("Área de soja" to "Área de soja, em hectares", "Tendência" to "Mudança da produtividade por ano")) {
+                regra.onNodeWithText(camada).performClick()
+                confere("o Mapa mostra a camada $camada", existe(titulo))
+                tela("07_mapa_${camada.take(4).lowercase().replace('á', 'a').replace('ê', 'e')}")
+            }
+            regra.onNodeWithText("Produtividade").performClick()
+            regra.onNodeWithText("Safra a safra").performClick()
+            confere("o Mapa mostra uma safra de cada vez", existe("safra 2025"))
+            tela("07_mapa_safra")
 
             aba("Histórico")
             // Os cartões vêm do ano mais distante para o mais antigo, e a
@@ -368,10 +433,7 @@ class PercursoNoAparelhoTest {
             // Sem internet: o app abre de novo com o que guardou.
             cenario.close()
             cenario = null
-            shell("svc wifi disable")
-            shell("svc data disable")
-            if (android.os.Build.VERSION.SDK_INT >= 30) shell("cmd connectivity airplane-mode enable")
-            Thread.sleep(5_000)
+            desligaRede()
             if (apiResponde()) {
                 // No Android 8 o svc não derruba a rede do emulador, e o modo avião
                 // pede root (run 43551339779): com a rede no ar, as verificações sem
@@ -387,7 +449,8 @@ class PercursoNoAparelhoTest {
             confere("sem internet, o app avisa", existe("Sem conexão"))
             tela("13_sem_internet")
             aba("Mapa")
-            confere("sem internet, o Mapa explica", existe("Mapa indisponível sem conexão"))
+            espera(MAPA_NA_TELA, 20_000)
+            confere("sem internet, o Mapa abre com os números do município", existe("Município escolhido no aplicativo"))
             tela("14_mapa_sem_internet")
             aba("Mercado")
             Thread.sleep(3_000)
