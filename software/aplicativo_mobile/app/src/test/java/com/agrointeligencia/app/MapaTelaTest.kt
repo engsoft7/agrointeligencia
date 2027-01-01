@@ -148,11 +148,14 @@ class MapaTelaTest {
         estado.visao = estado.visao.copy(safra = dados.safras.ultima - 2)
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
+        // O relógio parado não recompõe sozinho: a cada passo, a tela recebe o que mudou.
+        fun passa(ms: Int) = repeat(ms / 100) { compose.mainClock.advanceTimeBy(100); compose.waitForIdle() }
         compose.onNodeWithContentDescription("Passar as safras").performClick()
-        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
+        passa(500)
         assertTrue(estado.tocando)
         assertEquals(dados.safras.ultima - 1, estado.visao.safra)
-        compose.mainClock.advanceTimeBy(3_000)
+        passa(3_000)
         assertEquals(dados.safras.ultima, estado.visao.safra)
         assertFalse(estado.tocando)
         compose.mainClock.autoAdvance = true
