@@ -49,7 +49,8 @@ CIRCULO = re.compile(r"L\.circleMarker\(\s*\[(?P<lat>[-\d.]+), (?P<lon>[-\d.]+)\
 def circulos(html: str) -> dict[tuple[float, float], dict]:
     achados = {}
     for m in CIRCULO.finditer(html):
-        achados[float(m["lat"]), float(m["lon"])] = json.loads(m["opcoes"])
+        # O folium deixa uma vírgula depois da última opção, que o JSON não aceita.
+        achados[float(m["lat"]), float(m["lon"])] = json.loads(re.sub(r",\s*\}", "}", m["opcoes"]))
     return achados
 
 

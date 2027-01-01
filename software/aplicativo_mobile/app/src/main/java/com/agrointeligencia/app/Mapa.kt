@@ -53,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -80,6 +81,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -87,6 +89,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
@@ -121,7 +124,7 @@ fun carregaMapa(context: Context, uf: String): DadosDoMapa? = runCatching {
 /** Um ponto na tela do mapa: onde o produtor está, lido uma vez e nunca guardado. */
 data class PosicaoNoMapa(val lat: Double, val lon: Double)
 
-private const val ZOOM_MAXIMO = 24f
+private const val ZOOM_MAXIMO = 18f
 /** Os botões ficam numa linha embaixo: em coluna, à direita, cobriam Paragominas e a divisa com o Maranhão. */
 private val FAIXA_DOS_BOTOES = 56.dp
 /** Zoom ao escolher um município: uns 1,5 grau em volta dele, como fazia o mapa do servidor. */
@@ -398,7 +401,8 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
     Canvas(
         modifier = modifier
             .clipToBounds()
-            .semantics { contentDescription = descricao }
+            .onSizeChanged { estado.tamanho = it }
+            .semantics { contentDescription = descricao; role = Role.Image }
             .pointerInput(geo) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
@@ -436,9 +440,6 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
                 )
             }
     ) {
-        if (estado.tamanho.width != size.width.toInt() || estado.tamanho.height != size.height.toInt()) {
-            estado.tamanho = IntSize(size.width.toInt(), size.height.toInt())
-        }
         drawRect(cores.fundo)
         tracador.vista(estado, size.width, size.height, 8.dp.toPx())
         val areas = visao.camada == Camada.AREA
@@ -641,11 +642,14 @@ private fun SeletorDeCamada(estado: EstadoDoMapa) {
 
 @Composable
 private fun BotoesDoMapa(estado: EstadoDoMapa, procurando: Boolean, aoPedirPosicao: () -> Unit, modifier: Modifier) {
+    // Derivados: o dedo que amplia muda o zoom a cada quadro, e os botões só mudam nas pontas.
+    val ampliado by remember(estado) { derivedStateOf { estado.zoom > 1.01f } }
+    val noMaximo by remember(estado) { derivedStateOf { estado.zoom > ZOOM_MAXIMO * 0.99f } }
     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp, modifier = modifier) {
         Row {
-            BotaoDoMapa(Icons.Filled.Add, R.string.mapa_aproximar, estado.zoom < ZOOM_MAXIMO * 0.99f) { estado.aproxima(1.7f) }
-            BotaoDoMapa(Icons.Filled.Remove, R.string.mapa_afastar, estado.zoom > 1.01f) { estado.aproxima(1 / 1.7f) }
-            BotaoDoMapa(Icons.Filled.ZoomOutMap, R.string.mapa_enquadrar, estado.zoom > 1.01f) { estado.enquadra() }
+            BotaoDoMapa(Icons.Filled.Add, R.string.mapa_aproximar, !noMaximo) { estado.aproxima(1.7f) }
+            BotaoDoMapa(Icons.Filled.Remove, R.string.mapa_afastar, ampliado) { estado.aproxima(1 / 1.7f) }
+            BotaoDoMapa(Icons.Filled.ZoomOutMap, R.string.mapa_enquadrar, ampliado) { estado.enquadra() }
             if (procurando) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             } else BotaoDoMapa(Icons.Filled.MyLocation, R.string.mapa_onde_estou, true, aoPedirPosicao)

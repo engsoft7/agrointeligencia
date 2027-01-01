@@ -146,6 +146,7 @@ class MapaTelaTest {
         abre()
         compose.onNodeWithText("Safra a safra").performClick()
         estado.visao = estado.visao.copy(safra = dados.safras.ultima - 2)
+        compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         compose.onNodeWithContentDescription("Passar as safras").performClick()
         compose.mainClock.advanceTimeBy(500)
@@ -168,6 +169,7 @@ class MapaTelaTest {
         val maior = s.porCodigo.getValue(valores.maxBy { it.value }.key).nome
         lista.performScrollToNode(hasText(maior))
         for (m in s.municipios) lista.performScrollToNode(hasText(m.nome))
+        lista.performScrollToNode(hasText("Cerejeiras"))
         compose.onAllNodesWithText("Cerejeiras").onFirst().performClick()
         assertEquals(s.porNome("Cerejeiras")!!.cod, estado.foco)
         assertTrue("o mapa foi até ele", estado.zoom > 1f)

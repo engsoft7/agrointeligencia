@@ -281,6 +281,7 @@ def main() -> int:
     dens = re.findall(r"(\d+)", sh("wm density"))
     m["densidade_dpi"] = int(dens[-1]) if dens else 420
     m["apk_mb"] = round(APK.stat().st_size / 2**20, 1)
+    m["apk_bytes"] = APK.stat().st_size
     print(f"Android API {m['api_level']}, {m['largura_px']}x{m['altura_px']} {m['densidade_dpi']} dpi", flush=True)
 
     adb("uninstall", PACOTE)
