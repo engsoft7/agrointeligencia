@@ -145,9 +145,7 @@
    "sem_rotulo": []
   },
   "r04_resumo_1": {
-   "alvos_pequenos": [
-    "5277,12 (166×34 dp)"
-   ],
+   "alvos_pequenos": [],
    "sem_rotulo": []
   },
   "r04_resumo_2": {
@@ -165,40 +163,40 @@
   "r05_mapa": {
    "alvos_pequenos": [],
    "sem_rotulo": [
-    "WebView em (45,530)"
+    "WebView em (45,465)"
    ]
   },
   "r05_mapa_area": {
    "alvos_pequenos": [
     " Leaflet (70×20 dp)",
-    "View (80×23 dp)",
+    "View (80×24 dp)",
     "Zoom in (31×31 dp)",
     "Zoom out (31×31 dp)"
    ],
    "sem_rotulo": [
-    "Image em (0,530)"
+    "Image em (0,465)"
    ]
   },
   "r05_mapa_tendencia": {
    "alvos_pequenos": [
     " Leaflet (70×20 dp)",
-    "View (80×23 dp)",
+    "View (80×24 dp)",
     "Zoom in (31×31 dp)",
     "Zoom out (31×31 dp)"
    ],
    "sem_rotulo": [
-    "Image em (0,530)"
+    "Image em (0,465)"
    ]
   },
   "r05_mapa_safras": {
    "alvos_pequenos": [
     " Leaflet (70×20 dp)",
-    "View (80×23 dp)",
+    "View (80×24 dp)",
     "Zoom in (31×31 dp)",
     "Zoom out (31×31 dp)"
    ],
    "sem_rotulo": [
-    "Image em (0,530)"
+    "Image em (0,465)"
    ]
   },
   "r06_historico": {
@@ -210,35 +208,27 @@
    "sem_rotulo": []
   },
   "r08_sobre": {
-   "alvos_pequenos": [
-    "View (339×46 dp)"
-   ],
+   "alvos_pequenos": [],
    "sem_rotulo": []
   },
   "r09_estimativa_no_campo": {
    "alvos_pequenos": [
-    "View (347×11 dp)"
+    "View (347×36 dp)"
    ],
-   "sem_rotulo": [
-    "View em (84,2097)"
-   ]
+   "sem_rotulo": []
   },
   "r10_tempo": {
    "alvos_pequenos": [
-    "View (102×13 dp)"
+    "View (102×37 dp)"
    ],
-   "sem_rotulo": [
-    "View em (123,2094)"
-   ]
+   "sem_rotulo": []
   },
   "r11_fonte_200": {
    "alvos_pequenos": [],
    "sem_rotulo": []
   },
   "r12_fonte_200_rolado": {
-   "alvos_pequenos": [
-    "View (227×47 dp)"
-   ],
+   "alvos_pequenos": [],
    "sem_rotulo": []
   },
   "r13_fonte_200_mercado": {
@@ -258,18 +248,14 @@
    "sem_rotulo": []
   },
   "r16_tela_tablet": {
-   "alvos_pequenos": [
-    "5277,12 (360×30 dp)"
-   ],
+   "alvos_pequenos": [],
    "sem_rotulo": []
   },
   "r18_sem_internet": {
    "alvos_pequenos": [
-    "View (379×4 dp)"
+    "View (379×29 dp)"
    ],
-   "sem_rotulo": [
-    "View em (42,2116)"
-   ]
+   "sem_rotulo": []
   },
   "r18_sem_internet_mapa": {
    "alvos_pequenos": [],
@@ -292,15 +278,15 @@
   "densidade_dpi": 420,
   "apk_mb": 27.9,
   "apk_bytes": 29304379,
-  "partida_fria_primeira_ms": 1704,
-  "partida_fria_sem_municipio_ms": 1401.0,
-  "dados_do_municipio_s": 5.5,
-  "memoria_resumo_kb": 40713,
+  "partida_fria_primeira_ms": 1604,
+  "partida_fria_sem_municipio_ms": 1137.5,
+  "dados_do_municipio_s": 5.3,
+  "memoria_resumo_kb": 35980,
   "rolagem_resumo": {
-   "quadros": 195.0,
-   "lentos_pct": 85.64,
-   "p50_ms": 57.0,
-   "p90_ms": 105.0,
+   "quadros": 230.0,
+   "lentos_pct": 77.39,
+   "p50_ms": 53.0,
+   "p90_ms": 97.0,
    "p99_ms": 150.0
   },
   "mapa_passando_safras": {
@@ -311,14 +297,14 @@
    "p99_ms": 4950.0
   },
   "rolagem_historico": {
-   "quadros": 136.0,
-   "lentos_pct": 83.82,
-   "p50_ms": 65.0,
-   "p90_ms": 101.0,
-   "p99_ms": 121.0
+   "quadros": 180.0,
+   "lentos_pct": 77.78,
+   "p50_ms": 53.0,
+   "p90_ms": 89.0,
+   "p99_ms": 117.0
   },
-  "memoria_depois_das_abas_kb": 85538,
-  "partida_fria_com_municipio_ms": 923,
+  "memoria_depois_das_abas_kb": 93590,
+  "partida_fria_com_municipio_ms": 757,
   "monkey": {
    "eventos": 3000,
    "falhas": 0,

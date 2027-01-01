@@ -40,15 +40,15 @@
  "densidade_dpi": 420,
  "apk_mb": 27.9,
  "apk_bytes": 29304379,
- "partida_fria_primeira_ms": 1704,
- "partida_fria_sem_municipio_ms": 1401.0,
- "dados_do_municipio_s": 5.5,
- "memoria_resumo_kb": 40713,
+ "partida_fria_primeira_ms": 1604,
+ "partida_fria_sem_municipio_ms": 1137.5,
+ "dados_do_municipio_s": 5.3,
+ "memoria_resumo_kb": 35980,
  "rolagem_resumo": {
-  "quadros": 195.0,
-  "lentos_pct": 85.64,
-  "p50_ms": 57.0,
-  "p90_ms": 105.0,
+  "quadros": 230.0,
+  "lentos_pct": 77.39,
+  "p50_ms": 53.0,
+  "p90_ms": 97.0,
   "p99_ms": 150.0
  },
  "mapa_passando_safras": {
@@ -59,14 +59,14 @@
   "p99_ms": 4950.0
  },
  "rolagem_historico": {
-  "quadros": 136.0,
-  "lentos_pct": 83.82,
-  "p50_ms": 65.0,
-  "p90_ms": 101.0,
-  "p99_ms": 121.0
+  "quadros": 180.0,
+  "lentos_pct": 77.78,
+  "p50_ms": 53.0,
+  "p90_ms": 89.0,
+  "p99_ms": 117.0
  },
- "memoria_depois_das_abas_kb": 85538,
- "partida_fria_com_municipio_ms": 923,
+ "memoria_depois_das_abas_kb": 93590,
+ "partida_fria_com_municipio_ms": 757,
  "monkey": {
   "eventos": 3000,
   "falhas": 0,
@@ -77,14 +77,10 @@
 
 ## Acessibilidade pela árvore do uiautomator
 
-- **r04_resumo_1**: alvos < 48 dp: 5277,12 (166×34 dp); sem rótulo: nenhum
-- **r05_mapa**: alvos < 48 dp: nenhum; sem rótulo: WebView em (45,530)
-- **r05_mapa_area**: alvos < 48 dp:  Leaflet (70×20 dp), View (80×23 dp), Zoom in (31×31 dp), Zoom out (31×31 dp); sem rótulo: Image em (0,530)
-- **r05_mapa_tendencia**: alvos < 48 dp:  Leaflet (70×20 dp), View (80×23 dp), Zoom in (31×31 dp), Zoom out (31×31 dp); sem rótulo: Image em (0,530)
-- **r05_mapa_safras**: alvos < 48 dp:  Leaflet (70×20 dp), View (80×23 dp), Zoom in (31×31 dp), Zoom out (31×31 dp); sem rótulo: Image em (0,530)
-- **r08_sobre**: alvos < 48 dp: View (339×46 dp); sem rótulo: nenhum
-- **r09_estimativa_no_campo**: alvos < 48 dp: View (347×11 dp); sem rótulo: View em (84,2097)
-- **r10_tempo**: alvos < 48 dp: View (102×13 dp); sem rótulo: View em (123,2094)
-- **r12_fonte_200_rolado**: alvos < 48 dp: View (227×47 dp); sem rótulo: nenhum
-- **r16_tela_tablet**: alvos < 48 dp: 5277,12 (360×30 dp); sem rótulo: nenhum
-- **r18_sem_internet**: alvos < 48 dp: View (379×4 dp); sem rótulo: View em (42,2116)
+- **r05_mapa**: alvos < 48 dp: nenhum; sem rótulo: WebView em (45,465)
+- **r05_mapa_area**: alvos < 48 dp:  Leaflet (70×20 dp), View (80×24 dp), Zoom in (31×31 dp), Zoom out (31×31 dp); sem rótulo: Image em (0,465)
+- **r05_mapa_tendencia**: alvos < 48 dp:  Leaflet (70×20 dp), View (80×24 dp), Zoom in (31×31 dp), Zoom out (31×31 dp); sem rótulo: Image em (0,465)
+- **r05_mapa_safras**: alvos < 48 dp:  Leaflet (70×20 dp), View (80×24 dp), Zoom in (31×31 dp), Zoom out (31×31 dp); sem rótulo: Image em (0,465)
+- **r09_estimativa_no_campo**: alvos < 48 dp: View (347×36 dp); sem rótulo: nenhum
+- **r10_tempo**: alvos < 48 dp: View (102×37 dp); sem rótulo: nenhum
+- **r18_sem_internet**: alvos < 48 dp: View (379×29 dp); sem rótulo: nenhum
