@@ -71,14 +71,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -105,6 +109,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -146,6 +151,8 @@ class EstadoDoMapa {
     internal var cy by mutableFloatStateOf(0f)
     internal var zoom by mutableFloatStateOf(1f)
     internal var tamanho by mutableStateOf(IntSize.Zero)
+    /** Há um dedo arrastando ou ampliando agora. */
+    internal var mexendo by mutableStateOf(false)
     /** A faixa de baixo, dos botões e da régua, em pixels: o estado inteiro enquadra acima dela. */
     internal var faixa by mutableFloatStateOf(0f)
     private var caixa: Caixa? = null
@@ -267,7 +274,7 @@ private class CoresDoMapa(escuro: Boolean) {
 /**
  * Leva as linhas do mapa para a tela, cortadas na borda dela. Sem o corte, um
  * contorno ampliado vinte vezes passa do tamanho de textura do Android 8 e
- * simplesmente não aparece. Um Path só, reusado, para não alocar a cada quadro.
+ * simplesmente não aparece. Os Path são guardados e reusados.
  */
 private class Tracador {
     /** Um traçado pronto e a vista em que foi feito. */
@@ -281,12 +288,11 @@ private class Tracador {
     var x0 = 0f; var y0 = 0f; var x1 = 0f; var y1 = 0f
 
     /**
-     * Com a mesma vista, os traçados valem como estão: trocar de safra ou de
-     * camada só troca as cores, e a placa de vídeo reaproveita o que já tem
-     * deles. Arrastar ou ampliar refaz todos, sem criar objetos novos.
+     * Um grau tem [ne] pixels, e o ponto zero do mapa cai em ([nx], [ny]). Com
+     * a mesma vista, os traçados valem como estão: trocar de safra ou de camada
+     * só troca as cores. Outra vista refaz todos, sem criar objetos novos.
      */
-    fun vista(s: EstadoDoMapa, w: Float, h: Float, margem: Float) {
-        val ne = s.escala(w, h); val nx = w / 2 - s.cx * ne; val ny = s.meio(h) - s.cy * ne
+    fun vista(ne: Float, nx: Float, ny: Float, w: Float, h: Float, margem: Float) {
         if (vista > 0 && ne == e && nx == dx && ny == dy && x1 == w + margem && y1 == h + margem) return
         vista++
         e = ne; dx = nx; dy = ny
@@ -386,6 +392,48 @@ private class Tracador {
     }
 }
 
+/**
+ * O mapa pintado numa figura, que a tela só mostra. Desenhar mais de cem
+ * municípios recortados direto na placa de vídeo, a cada quadro, derrubava o
+ * emulador do Android 14 (run 53191093890), e num celular fraco pesa à toa: a
+ * página do servidor, antes, já era desenhada assim (LAYER_TYPE_SOFTWARE).
+ *
+ * Arrastar e ampliar movem a figura, que tem uma sobra em volta; ela só é
+ * pintada de novo quando a sobra acaba, quando a ampliação muda muito ou
+ * quando o dedo sai da tela.
+ */
+private class Figura {
+    // Duas, em revezamento: a placa de vídeo pode ainda estar lendo a anterior.
+    private val folhas = arrayOfNulls<ImageBitmap>(2)
+    private var vez = 0
+    private var feita: Any? = null
+    private var e = 1f; private var dx = 0f; private var dy = 0f
+    private val pincel = CanvasDrawScope()
+
+    fun DrawScope.mostra(chave: Any, tela: Tracador, ampliado: Boolean, mexendo: Boolean,
+                         pinta: DrawScope.(e: Float, dx: Float, dy: Float) -> Unit) {
+        val escala = tela.e / e
+        val atual = folhas[vez]
+        val esquerda = tela.dx - dx * escala; val topo = tela.dy - dy * escala
+        val cobre = atual != null && esquerda <= 0.5f && topo <= 0.5f &&
+            esquerda + atual.width * escala >= size.width - 0.5f && topo + atual.height * escala >= size.height - 0.5f
+        if (!cobre || feita != chave || !(escala == 1f || (mexendo && escala in 0.7f..1.6f))) {
+            val sobraX = if (ampliado) (size.width / 8).roundToInt() else 0
+            val sobraY = if (ampliado) (size.height / 8).roundToInt() else 0
+            val w = ceil(size.width).toInt() + 2 * sobraX; val h = ceil(size.height).toInt() + 2 * sobraY
+            vez = 1 - vez
+            val folha = folhas[vez]?.takeIf { it.width == w && it.height == h } ?: ImageBitmap(w, h).also { folhas[vez] = it }
+            e = tela.e; dx = tela.dx + sobraX; dy = tela.dy + sobraY; feita = chave
+            pincel.draw(this, layoutDirection, Canvas(folha), Size(w.toFloat(), h.toFloat())) { pinta(e, dx, dy) }
+        }
+        val f = tela.e / e
+        // Do mesmo tamanho, em pixels inteiros: meio pixel de diferença borrava as linhas.
+        val x = (tela.dx - dx * f).let { if (f == 1f) it.roundToInt().toFloat() else it }
+        val y = (tela.dy - dy * f).let { if (f == 1f) it.roundToInt().toFloat() else it }
+        withTransform({ translate(x, y); scale(f, f, Offset.Zero) }) { drawImage(folhas[vez]!!) }
+    }
+}
+
 /** Os nomes já medidos, para não medir de novo a cada quadro. */
 private class Nomes(private val medidor: TextMeasurer, private val estilo: TextStyle) {
     private val prontos = HashMap<String, TextLayoutResult>()
@@ -402,6 +450,8 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
     val cores = remember(escuro) { CoresDoMapa(escuro) }
     val geo = dados.geometria
     val tracador = remember(geo) { Tracador() }
+    val tela = remember(geo) { Tracador() }
+    val figura = remember(geo) { Figura() }
     val safras = dados.safras
     val visao = estado.visao
     val valores = remember(safras, visao) { safras.valores(visao) }
@@ -418,6 +468,9 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
     val nomes = remember(medidor, tamanhoNome, escuro) { Nomes(medidor, TextStyle(fontSize = tamanhoNome, fontWeight = FontWeight.Medium)) }
     val nomesFortes = remember(medidor, tamanhoNome, escuro) { Nomes(medidor, TextStyle(fontSize = tamanhoNome * 1.15f, fontWeight = FontWeight.Bold)) }
 
+    val densidade = LocalDensity.current.density
+    val chave = remember(safras, visao, foco, escuro, densidade) { Any() }
+
     Canvas(
         modifier = modifier
             .clipToBounds()
@@ -428,26 +481,29 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
                     awaitFirstDown(requireUnconsumed = false)
                     var andou = Offset.Zero
                     var arrastando = false
-                    do {
-                        val ev = awaitPointerEvent()
-                        val dedos = ev.changes.count { it.pressed }
-                        if (ev.changes.any { it.isConsumed }) { if (dedos < 2) break }
-                        if (dedos >= 2) {
-                            val z = ev.calculateZoom(); val pan = ev.calculatePan()
-                            if (z != 1f) estado.aproxima(z, ev.calculateCentroid(useCurrent = false))
-                            if (pan != Offset.Zero) estado.arrasta(pan)
-                            ev.changes.forEach { if (it.positionChanged()) it.consume() }
-                            arrastando = true
-                        } else if (dedos == 1 && estado.zoom > 1.01f) {
-                            val pan = ev.calculatePan()
-                            andou += pan
-                            if (!arrastando && andou.getDistance() > viewConfiguration.touchSlop) arrastando = true
-                            if (arrastando) {
-                                estado.arrasta(pan)
+                    try {
+                        do {
+                            val ev = awaitPointerEvent()
+                            val dedos = ev.changes.count { it.pressed }
+                            if (ev.changes.any { it.isConsumed }) { if (dedos < 2) break }
+                            if (dedos >= 2) {
+                                val z = ev.calculateZoom(); val pan = ev.calculatePan()
+                                if (z != 1f) estado.aproxima(z, ev.calculateCentroid(useCurrent = false))
+                                if (pan != Offset.Zero) estado.arrasta(pan)
                                 ev.changes.forEach { if (it.positionChanged()) it.consume() }
+                                arrastando = true; estado.mexendo = true
+                            } else if (dedos == 1 && estado.zoom > 1.01f) {
+                                val pan = ev.calculatePan()
+                                andou += pan
+                                if (!arrastando && andou.getDistance() > viewConfiguration.touchSlop) arrastando = true
+                                if (arrastando) {
+                                    estado.mexendo = true
+                                    estado.arrasta(pan)
+                                    ev.changes.forEach { if (it.positionChanged()) it.consume() }
+                                }
                             }
-                        }
-                    } while (ev.changes.any { it.pressed })
+                        } while (ev.changes.any { it.pressed })
+                    } finally { estado.mexendo = false }
                 }
             }
             .pointerInput(geo) {
@@ -460,48 +516,52 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
                 )
             }
     ) {
-        drawRect(cores.fundo)
-        tracador.vista(estado, size.width, size.height, 8.dp.toPx())
-        val areas = visao.camada == Camada.AREA
+        val e = estado.escala(size.width, size.height)
+        tela.vista(e, size.width / 2 - estado.cx * e, estado.meio(size.height) - estado.cy * e, size.width, size.height, 8.dp.toPx())
+        with(figura) { mostra(chave, tela, estado.zoom > 1.01f, estado.mexendo) { e, dx, dy ->
+            drawRect(cores.fundo)
+            tracador.vista(e, dx, dy, size.width, size.height, 8.dp.toPx())
+            val areas = visao.camada == Camada.AREA
 
-        // 1. Os municípios, cada um na cor do seu valor; sem dado, neutro.
-        for (m in geo.municipios) {
-            if (!tracador.aVista(m.caixa)) continue
-            val v = if (areas) null else valores[m.cod]
-            drawPath(tracador.poligono(m), if (v != null && escala != null) Color(escala.cor(v)) else cores.semDado)
-        }
-        // 2. Divisas, rios e o contorno do estado.
-        val fino = (0.6f + 0.25f * min(4f, estado.zoom)).dp.toPx()
-        drawPath(tracador.linhas(geo.divisas), cores.divisa, style = Stroke(fino, join = StrokeJoin.Round))
-        drawPath(tracador.linhas(geo.rios), cores.rio, alpha = if (areas) 0.75f else 0.6f,
-                 style = Stroke(1.3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(tracador.linhas(geo.contorno), cores.contorno, style = Stroke(1.4.dp.toPx(), join = StrokeJoin.Round))
-        // 3. Na área de soja, o círculo na sede: a superfície dele é proporcional aos hectares.
-        if (areas) {
-            val cresce = (1f + 0.35f * (min(estado.zoom, 6f) - 1f))
-            for (cod in porArea) {
-                val s = safras.porCodigo.getValue(cod)
-                val ha = valores[cod] ?: continue
-                val c = Offset(tracador.x(mapaX(s.lon)), tracador.y(mapaY(s.lat)))
-                val r = (raioDoServidor(ha, maiorArea) * 1.35).toFloat().dp.toPx() * cresce
-                drawCircle(cores.circulo.copy(alpha = 0.72f), r, c)
-                drawCircle(cores.volta, r, c, style = Stroke(1.dp.toPx()))
+            // 1. Os municípios, cada um na cor do seu valor; sem dado, neutro.
+            for (m in geo.municipios) {
+                if (!tracador.aVista(m.caixa)) continue
+                val v = if (areas) null else valores[m.cod]
+                drawPath(tracador.poligono(m), if (v != null && escala != null) Color(escala.cor(v)) else cores.semDado)
             }
-        }
-        // 4. O município em foco, com uma borda clara por fora para aparecer sobre qualquer cor.
-        geo.porCodigo[foco]?.let { m ->
-            val p = tracador.poligono(m)
-            drawPath(p, cores.volta, style = Stroke(5.5.dp.toPx(), join = StrokeJoin.Round))
-            drawPath(p, cores.foco, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
-        }
-        nomes(geo, porArea, foco, tracador, nomes, nomesFortes, cores)
+            // 2. Divisas, rios e o contorno do estado.
+            val fino = (0.6f + 0.25f * min(4f, estado.zoom)).dp.toPx()
+            drawPath(tracador.linhas(geo.divisas), cores.divisa, style = Stroke(fino, join = StrokeJoin.Round))
+            drawPath(tracador.linhas(geo.rios), cores.rio, alpha = if (areas) 0.75f else 0.6f,
+                     style = Stroke(1.3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(tracador.linhas(geo.contorno), cores.contorno, style = Stroke(1.4.dp.toPx(), join = StrokeJoin.Round))
+            // 3. Na área de soja, o círculo na sede: a superfície dele é proporcional aos hectares.
+            if (areas) {
+                val cresce = (1f + 0.35f * (min(estado.zoom, 6f) - 1f))
+                for (cod in porArea) {
+                    val s = safras.porCodigo.getValue(cod)
+                    val ha = valores[cod] ?: continue
+                    val c = Offset(tracador.x(mapaX(s.lon)), tracador.y(mapaY(s.lat)))
+                    val r = (raioDoServidor(ha, maiorArea) * 1.35).toFloat().dp.toPx() * cresce
+                    drawCircle(cores.circulo.copy(alpha = 0.72f), r, c)
+                    drawCircle(cores.volta, r, c, style = Stroke(1.dp.toPx()))
+                }
+            }
+            // 4. O município em foco, com uma borda clara por fora para aparecer sobre qualquer cor.
+            geo.porCodigo[foco]?.let { m ->
+                val p = tracador.poligono(m)
+                drawPath(p, cores.volta, style = Stroke(5.5.dp.toPx(), join = StrokeJoin.Round))
+                drawPath(p, cores.foco, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
+            }
+        } }
+        nomes(geo, porArea, foco, tela, nomes, nomesFortes, cores)
         estado.posicao?.let { p ->
-            val c = Offset(tracador.x(mapaX(p.lon)), tracador.y(mapaY(p.lat)))
+            val c = Offset(tela.x(mapaX(p.lon)), tela.y(mapaY(p.lat)))
             drawCircle(cores.posicao.copy(alpha = 0.25f), 16.dp.toPx(), c)
             drawCircle(Color.White, 8.dp.toPx(), c)
             drawCircle(cores.posicao, 6.dp.toPx(), c)
         }
-        regua(estado, tracador, medidor, tamanhoNome, cores)
+        regua(estado, tela, medidor, tamanhoNome, cores)
     }
 }
 

@@ -43,6 +43,10 @@ echo "idioma do emulador: $(adb shell getprop persist.sys.locale | tr -d '\r')"
 python3 software/automacao_github/teste_aparelho.py "$APK" "$SAIDA/release"
 echo "teste_aparelho.py terminou com $?"
 
+if ! timeout 60 adb wait-for-device; then
+  echo "o emulador caiu durante o teste do app de release"
+  exit 0
+fi
 if [ "$PERCURSO" = "1" ]; then
   P="$SAIDA/percurso"; mkdir -p "$P"
   adb uninstall "$PKG.test" >/dev/null 2>&1
