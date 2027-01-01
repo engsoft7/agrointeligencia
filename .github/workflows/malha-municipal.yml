@@ -1,0 +1,49 @@
+# Busca os limites municipais do IBGE para o mapa do aplicativo
+# (coleta_malha_municipal.py): o ambiente de desenvolvimento não alcança o IBGE.
+#
+# Disparo: aba Actions > "Malha municipal do mapa" > Run workflow, ou um push a
+# uma branch de trabalho com "[malha]" na mensagem do commit. Grava em
+# software/aplicativo_mobile/mapa/ na própria branch; nunca na main. Depois,
+# rode software/automacao_github/gera_mapa_offline.py para refazer o arquivo do
+# aplicativo.
+name: Malha municipal do mapa
+
+on:
+  workflow_dispatch:
+  push:
+    # Pushes do Dependabot rodam sem segredos e com o token só de leitura (ver .github/dependabot.yml).
+    branches-ignore: [main, 'dependabot/**']
+    paths:
+      - "software/automacao_github/coleta_malha_municipal.py"
+      - ".github/workflows/malha-municipal.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  malha:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[malha]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Baixa a malha municipal
+        run: |
+          pip install --quiet requests
+          python software/automacao_github/coleta_malha_municipal.py
+      - name: Grava na branch
+        if: always() && github.ref_name != github.event.repository.default_branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add software/aplicativo_mobile/mapa
+          if git diff --cached --quiet; then echo "Nada novo."; exit 0; fi
+          git commit -m "Limites municipais dos cinco estados (malha do IBGE)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin HEAD:"$GITHUB_REF_NAME" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
