@@ -745,7 +745,7 @@ private fun descricaoDoMapa(dados: DadosDoMapa, estado: EstadoDoMapa, app: Estad
     val valores = remember(s, v) { s.valores(v) }
     val base = stringResource(R.string.mapa_descricao, tituloDaCamada(v.camada), periodo(s, v), app.de, app.nome)
     val destaque = dados.geometria.porCodigo[foco]?.let { m ->
-        " " + stringResource(R.string.mapa_destaque, m.nome, valores[m.cod]?.let { comUnidade(v.camada, it) } ?: stringResource(R.string.mapa_sem_valor))
+        " " + stringResource(R.string.mapa_destaque, m.nome, valorOuMotivo(s, v, s.porCodigo[m.cod], valores[m.cod]))
     }.orEmpty()
     val extremos = if (valores.size < 2) "" else {
         val maior = valores.maxBy { it.value }; val menor = valores.minBy { it.value }
@@ -755,11 +755,21 @@ private fun descricaoDoMapa(dados: DadosDoMapa, estado: EstadoDoMapa, app: Estad
     return base + destaque + extremos
 }
 
+/**
+ * Por que um município não tem a média. Em dois deles (Pau D'Arco e Porto
+ * Estrela) o IBGE tem safras na janela, mas o satélite não viu área de soja,
+ * e a média, a mesma do servidor, só usa as safras com área.
+ */
+@Composable
+private fun semMedia(s: SafrasDoEstado, m: SerieDoMunicipio): String =
+    stringResource(if (s.janela.any { !s.kgEm(m, it).isNaN() }) R.string.mapa_sem_area else R.string.mapa_sem_valor)
+
 /** O valor com a unidade ou, sem ele, o motivo. */
 @Composable
-private fun valorOuMotivo(s: SafrasDoEstado, c: Camada, m: SerieDoMunicipio?, valor: Double?): String = when {
-    valor != null -> comUnidade(c, valor)
-    m == null || c != Camada.TENDENCIA -> stringResource(R.string.mapa_sem_valor)
+private fun valorOuMotivo(s: SafrasDoEstado, v: VisaoDoMapa, m: SerieDoMunicipio?, valor: Double?): String = when {
+    valor != null -> comUnidade(v.camada, valor)
+    m == null -> stringResource(R.string.mapa_sem_valor)
+    v.camada != Camada.TENDENCIA -> if (v.safra == null) semMedia(s, m) else stringResource(R.string.mapa_sem_valor)
     s.tendencia(m) == null -> stringResource(R.string.mapa_tendencia_poucas)
     else -> stringResource(R.string.mapa_tendencia_incerta)
 }
@@ -779,7 +789,7 @@ private fun LinhaDoFoco(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?) {
         Text(stringResource(R.string.mapa_toque), fontSize = 14.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = fundo)
         return
     }
-    val valor = valorOuMotivo(s, v.camada, m, valores[noMapa.cod])
+    val valor = valorOuMotivo(s, v, m, valores[noMapa.cod])
     @Composable fun nome(modifier: Modifier) = Text(m?.nome ?: noMapa.nome, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
                                                     color = MaterialTheme.colorScheme.onSurface, modifier = modifier)
     @Composable fun numero(lado: TextAlign) = Text(valor, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
@@ -838,9 +848,9 @@ private fun LinhasDoMunicipio(s: SafrasDoEstado, m: SerieDoMunicipio, safra: Int
         return
     }
     val media = s.media(m)
-    linha(stringResource(R.string.mapa_linha_media), media?.let { kg(it.kg) } ?: nada)
+    linha(stringResource(R.string.mapa_linha_media), media?.let { kg(it.kg) } ?: semMedia(s, m))
     s.ultimaCom(m)?.let { linha(stringResource(R.string.mapa_linha_ultima, it), kg(s.kgEm(m, it))) }
-    linha(stringResource(R.string.mapa_linha_area_media), media?.let { stringResource(R.string.mapa_ha, hectares(it.ha)) } ?: nada)
+    linha(stringResource(R.string.mapa_linha_area_media), media?.let { stringResource(R.string.mapa_ha, hectares(it.ha)) } ?: semMedia(s, m))
     val t = s.tendencia(m)
     linha(stringResource(R.string.mapa_linha_tendencia), when {
         t == null -> stringResource(R.string.mapa_tendencia_poucas)
@@ -976,7 +986,7 @@ private fun LazyListScope.listaDoMapa(dados: DadosDoMapa, estado: EstadoDoMapa, 
             Text(m.nome, fontSize = 15.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f),
                  fontWeight = if (m.cod == foco) FontWeight.Bold else FontWeight.Normal)
             Spacer(Modifier.width(8.dp))
-            Text(valorOuMotivo(s, v.camada, m, valor), fontSize = 14.sp, textAlign = TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(valorOuMotivo(s, v, m, valor), fontSize = 14.sp, textAlign = TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (valor != null && escala != null) {
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.size(14.dp).clip(CircleShape).background(Color(escala.cor(valor))))

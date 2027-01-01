@@ -687,6 +687,7 @@
     <string name="mapa_kg_ano">%1$s kg/ha per year</string>
     <string name="mapa_ha">%1$s ha</string>
     <string name="mapa_sem_valor">no data</string>
+    <string name="mapa_sem_area">no satellite area</string>
     <string name="mapa_sem_dado">No soybean data in this period</string>
     <string name="mapa_tendencia_resumo">Rose in %1$d municipalities, fell in %2$d. In gray, no clear trend (%3$d) or fewer than 7 seasons (%4$d).</string>
     <string name="mapa_tendencia_incerta">no clear trend</string>

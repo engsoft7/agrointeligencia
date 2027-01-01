@@ -683,6 +683,7 @@
     <string name="mapa_kg_ano">%1$s kg/ha por ano</string>
     <string name="mapa_ha">%1$s ha</string>
     <string name="mapa_sem_valor">sem dado</string>
+    <string name="mapa_sem_area">sem área no satélite</string>
     <string name="mapa_sem_dado">Sem dado de soja neste período</string>
     <string name="mapa_tendencia_resumo">Subiu em %1$d municípios, caiu em %2$d. Em cinza, sem tendência clara (%3$d) ou com menos de 7 safras (%4$d).</string>
     <string name="mapa_tendencia_incerta">sem tendência clara</string>

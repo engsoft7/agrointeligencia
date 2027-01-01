@@ -114,6 +114,24 @@ class MapaTelaTest {
         compose.onNodeWithText("Este município não tem soja na base do aplicativo.", substring = true).assertExists()
     }
 
+    /**
+     * Em 2025, Pau D'Arco (PA) e Porto Estrela (MT): há safra do IBGE, mas
+     * nenhuma área de soja no satélite, e a média do servidor os deixa de fora.
+     * A tela diz o motivo, em vez de um "sem dado" que a safra a safra desmente.
+     */
+    @Test
+    fun semAreaNoSateliteDizPorQueNaoTemMedia() {
+        val (uf, m) = ESTADOS_DO_APP.firstNotNullOfOrNull { e ->
+            val s = carregaMapa(contexto, e.uf)!!.safras
+            s.municipios.firstOrNull { m -> s.media(m) == null && s.janela.any { !s.kgEm(m, it).isNaN() } }?.let { e.uf to it }
+        } ?: return
+        abre(uf, m.nome)
+        compose.onAllNodesWithText("sem área no satélite").onFirst().assertIsDisplayed()
+        val safra = dados.safras.janela.last { !dados.safras.kgEm(m, it).isNaN() }
+        estado.visao = estado.visao.copy(safra = safra)
+        compose.onAllNodesWithText("${milhar(dados.safras.kgEm(m, safra))} kg/ha").onFirst().assertIsDisplayed()
+    }
+
     @Test
     fun aproximarAfastarEEnquadrar() {
         abre()
