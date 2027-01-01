@@ -14,9 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nome: refaz-emulador-novo, ref: 24ef0ed, build: "" }
-          - { nome: refaz-emulador-nov-2026, ref: 24ef0ed, build: "16740729" }
-          - { nome: guarda-emulador-novo, ref: claude/mapa-offline, build: "" }
+          - { nome: figura-emulador-novo, ref: claude/mapa-offline, build: "" }
+          - { nome: figura-emulador-nov-2026, ref: claude/mapa-offline, build: "16740729" }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
