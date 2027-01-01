@@ -104,6 +104,7 @@ class PercursoNoAparelhoTest {
             }
             if (!empurrou && System.currentTimeMillis() - t0 > 60_000) {
                 // Um empurrão: o Wi-Fi do emulador às vezes só reconecta assim.
+                anota("aviso\ta rede não voltou em 60 s; religando o Wi-Fi")
                 shell("svc wifi disable")
                 Thread.sleep(2_000)
                 shell("svc wifi enable")
