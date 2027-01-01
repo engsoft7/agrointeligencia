@@ -4,7 +4,7 @@
   {
    "item": "API responde",
    "ok": true,
-   "detalhe": "200 em 477 ms"
+   "detalhe": "200 em 432 ms"
   },
   {
    "item": "API serve a correção da main (Pau D'Arco projeta 2026–2028)",
@@ -154,7 +154,7 @@
   {
    "item": "30 requisições simultâneas sem erro",
    "ok": true,
-   "detalhe": "p95 871 ms"
+   "detalhe": "p95 1014 ms"
   },
   {
    "item": "HTTP sem criptografia redireciona para HTTPS",
@@ -163,85 +163,85 @@
   }
  ],
  "medidas": {
-  "ping_inicial_ms": 477,
+  "ping_inicial_ms": 432,
   "rotas": {
    "previsao": {
     "n": 38,
     "erros": 0,
-    "p50_ms": 31.0,
-    "p95_ms": 54.0,
+    "p50_ms": 27.0,
+    "p95_ms": 37.0,
     "kb_medio": 2.2,
     "comprimido": "38/38"
    },
    "financas": {
     "n": 38,
     "erros": 0,
-    "p50_ms": 27.0,
-    "p95_ms": 31.0,
+    "p50_ms": 26.0,
+    "p95_ms": 28.0,
     "kb_medio": 1.0,
     "comprimido": "38/38"
    },
    "municipios": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 27.0,
-    "p95_ms": 27.0,
+    "p50_ms": 26.0,
+    "p95_ms": 30.0,
     "kb_medio": 0.6,
     "comprimido": "5/5"
    },
    "kpis_economia": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 27.0,
-    "p95_ms": 30.0,
+    "p50_ms": 26.0,
+    "p95_ms": 31.0,
     "kb_medio": 0.9,
     "comprimido": "5/5"
    },
    "mercado 1d": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 32.0,
-    "p95_ms": 34.0,
+    "p50_ms": 28.0,
+    "p95_ms": 38.0,
     "kb_medio": 2.1,
     "comprimido": "5/5"
    },
    "mercado 1mo": {
     "n": 3,
     "erros": 0,
-    "p50_ms": 30.0,
-    "p95_ms": 31.0,
+    "p50_ms": 28.0,
+    "p95_ms": 41.0,
     "kb_medio": 2.1,
     "comprimido": "3/3"
    },
    "contador": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 26.0,
-    "p95_ms": 28.0,
+    "p50_ms": 25.0,
+    "p95_ms": 26.0,
     "kb_medio": 1.1,
     "comprimido": "5/5"
    },
    "avisos (geocode)": {
     "n": 3,
     "erros": 0,
-    "p50_ms": 27.0,
-    "p95_ms": 28.0,
+    "p50_ms": 25.0,
+    "p95_ms": 26.0,
     "kb_medio": 0.1,
     "comprimido": "3/3"
    },
    "avisos (lat/lon)": {
     "n": 3,
     "erros": 0,
-    "p50_ms": 27.0,
-    "p95_ms": 28.0,
+    "p50_ms": 25.0,
+    "p95_ms": 29.0,
     "kb_medio": 0.1,
     "comprimido": "3/3"
    },
    "mapa/render": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 38.0,
-    "p95_ms": 44.0,
+    "p50_ms": 33.0,
+    "p95_ms": 36.0,
     "kb_medio": 101.1,
     "comprimido": "5/5"
    }
@@ -250,42 +250,42 @@
    {
     "caso": "município inexistente",
     "status": "404",
-    "ms": 30
+    "ms": 26
    },
    {
     "caso": "nome com 5.000 letras",
     "status": "404",
-    "ms": 30
+    "ms": 32
    },
    {
     "caso": "aspas e ponto e vírgula",
     "status": "403",
-    "ms": 25
+    "ms": 40
    },
    {
     "caso": "caminho com ../",
     "status": "404",
-    "ms": 30
+    "ms": 24
    },
    {
     "caso": "emoji",
     "status": "404",
-    "ms": 29
+    "ms": 26
    },
    {
     "caso": "finanças de município inexistente",
     "status": "200",
-    "ms": 27
+    "ms": 25
    },
    {
     "caso": "avisos sem parâmetros",
     "status": "400",
-    "ms": 26
+    "ms": 25
    },
    {
     "caso": "avisos com lat não numérica",
     "status": "422",
-    "ms": 25
+    "ms": 26
    },
    {
     "caso": "avisos fora da Terra",
@@ -295,45 +295,45 @@
    {
     "caso": "avisos com geocode estranho",
     "status": "200",
-    "ms": 31
+    "ms": 25
    },
    {
     "caso": "mercado com período inválido",
     "status": "400",
-    "ms": 30
+    "ms": 24
    },
    {
     "caso": "simulação sem corpo",
     "status": "422",
-    "ms": 28
+    "ms": 24
    },
    {
     "caso": "simulação com tipos errados",
     "status": "422",
-    "ms": 29
+    "ms": 24
    },
    {
     "caso": "simulação com fator enorme",
     "status": "200",
-    "ms": 31
+    "ms": 32
    },
    {
     "caso": "simulação de município inexistente",
     "status": "404",
-    "ms": 31
+    "ms": 26
    },
    {
     "caso": "rota inexistente",
     "status": "404",
-    "ms": 25
+    "ms": 23
    }
   ],
   "simultaneas_30": {
    "erros": 0,
-   "total_ms": 897,
-   "p50_ms": 785.0,
-   "p95_ms": 871.0,
-   "max_ms": 873
+   "total_ms": 1027,
+   "p50_ms": 811.0,
+   "p95_ms": 1014.0,
+   "max_ms": 1016
   },
   "cabecalhos_ping": {
    "access-control-allow-origin": "*",

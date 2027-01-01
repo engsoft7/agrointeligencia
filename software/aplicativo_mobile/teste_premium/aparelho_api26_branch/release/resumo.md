@@ -17,7 +17,7 @@
 | fonte 200%: Resumo abre | ok |  |
 | tela pequena: Resumo abre | ok |  |
 | tela tablet: Resumo abre | ok |  |
-| tela deitada: Resumo abre | **falha** |  |
+| tela deitada: Resumo abre | ok |  |
 | o emulador ficou sem internet | ok |  |
 | sem internet: Resumo abre com os dados guardados | ok |  |
 | sem internet: o app avisa | ok |  |
@@ -40,33 +40,33 @@
  "densidade_dpi": 420,
  "apk_mb": 28.1,
  "apk_bytes": 29513348,
- "partida_fria_primeira_ms": 1164,
- "partida_fria_sem_municipio_ms": 1095.0,
- "dados_do_municipio_s": 3.9,
- "memoria_resumo_kb": 35223,
+ "partida_fria_primeira_ms": 1699,
+ "partida_fria_sem_municipio_ms": 1352.0,
+ "dados_do_municipio_s": 3.8,
+ "memoria_resumo_kb": 35675,
  "rolagem_resumo": {
-  "quadros": 296.0,
-  "lentos_pct": 100.0,
-  "p50_ms": 77.0,
-  "p90_ms": 97.0,
-  "p99_ms": 117.0
+  "quadros": 335.0,
+  "lentos_pct": 99.1,
+  "p50_ms": 61.0,
+  "p90_ms": 81.0,
+  "p99_ms": 101.0
  },
  "mapa_passando_safras": {
   "quadros": 13.0,
   "lentos_pct": 100.0,
-  "p50_ms": 97.0,
-  "p90_ms": 113.0,
-  "p99_ms": 133.0
+  "p50_ms": 77.0,
+  "p90_ms": 89.0,
+  "p99_ms": 97.0
  },
  "rolagem_historico": {
-  "quadros": 207.0,
-  "lentos_pct": 100.0,
-  "p50_ms": 77.0,
-  "p90_ms": 101.0,
-  "p99_ms": 125.0
+  "quadros": 273.0,
+  "lentos_pct": 99.63,
+  "p50_ms": 61.0,
+  "p90_ms": 77.0,
+  "p99_ms": 93.0
  },
- "memoria_depois_das_abas_kb": 42864,
- "partida_fria_com_municipio_ms": 1181,
+ "memoria_depois_das_abas_kb": 39207,
+ "partida_fria_com_municipio_ms": 1153,
  "monkey": {
   "eventos": 3000,
   "falhas": 0,
@@ -77,7 +77,7 @@
 
 ## Acessibilidade pela árvore do uiautomator
 
-- **r04_resumo_1**: alvos < 48 dp: 5277,12 (166×14 dp); sem rótulo: nenhum
+- **r04_resumo_1**: alvos < 48 dp: 5277,12 (166×27 dp); sem rótulo: View em (42,0)
 - **r09_estimativa_no_campo**: alvos < 48 dp: View (347×12 dp); sem rótulo: View em (84,2032)
 - **r10_tempo**: alvos < 48 dp: View (100×13 dp); sem rótulo: View em (123,2029)
 - **r18_sem_internet**: alvos < 48 dp: View (379×5 dp); sem rótulo: View em (42,2051)
