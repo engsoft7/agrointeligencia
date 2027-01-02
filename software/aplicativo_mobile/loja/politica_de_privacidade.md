@@ -52,6 +52,10 @@ nem de publicidade.
   mais próxima é calculada no próprio celular; a posição não é guardada nem
   enviada, e só o nome do município escolhido segue para a API, como na
   escolha pela lista.
+- **Posição do GPS no mapa.** Nas versões posteriores à 2.12.0, a aba Mapa tem
+  um botão para mostrar onde o produtor está. A posição é lida só nesse toque,
+  vira um ponto no desenho, feito no próprio celular, e não é guardada nem
+  enviada.
 
 O aplicativo desliga o backup automático do Android: nada disso é copiado
 para o Google Drive nem passa para um celular novo na transferência de dados.
@@ -64,8 +68,9 @@ para o Google Drive nem passa para um celular novo na transferência de dados.
 | O idioma em que o aplicativo está (português ou inglês) | receber no mesmo idioma as frases que a API monta (preço, custo, janela de plantio, legenda do mapa) | API do produto |
 | Posição aproximada, arredondada a cerca de 2 km (até a versão 2.12.0, a cerca de 1 km): a sede do município ou, se o produtor escolher "Minha localização", a posição do GPS | previsão do tempo e janela de pulverização | Open-Meteo (open-meteo.com) |
 | A mesma posição aproximada e, quando é a sede, o código IBGE do município | avisos meteorológicos do INMET para o lugar | API do produto, que consulta o INMET |
-| Nada além da própria consulta, ao abrir a aba Mapa | as bibliotecas que desenham o mapa (Leaflet, jQuery, Bootstrap) | servidores públicos de bibliotecas: cdn.jsdelivr.net, cdnjs.cloudflare.com, code.jquery.com e netdna.bootstrapcdn.com |
+| Até a versão 2.12.0, nada além da própria consulta, ao abrir a aba Mapa; nas seguintes, o mapa vem dentro do aplicativo e abrir a aba não consulta servidor nenhum | as bibliotecas que desenham o mapa (Leaflet, jQuery, Bootstrap) | servidores públicos de bibliotecas: cdn.jsdelivr.net, cdnjs.cloudflare.com, code.jquery.com e netdna.bootstrapcdn.com |
 | Nada além da própria consulta, uma vez por dia | saber se há versão nova do modelo de contagem de vagens e, se houver, baixá-la | API do produto e GitHub (raw.githubusercontent.com) |
+| Nas versões posteriores à 2.12.0, nada além da própria consulta, no máximo uma vez por semana | saber se saiu safra nova para os números do mapa e, se saiu, baixá-los | GitHub (raw.githubusercontent.com) |
 | Só com algum alerta ligado, a cada 3 horas, mesmo com o aplicativo fechado: a mesma posição aproximada (avisos e previsão) e o estado (preço semanal da CONAB) | conferir os alertas ligados (avisos do INMET, janela de pulverização, preço da saca) | API do produto e Open-Meteo, como acima |
 
 Como em qualquer acesso à Internet, os servidores que recebem essas
@@ -101,18 +106,19 @@ celular; a previsão volta então à sede do município.
 ## Permissões
 
 - **Localização:** medir a área do talhão, achar o município mais próximo e,
-  se o produtor pedir, a previsão do tempo no lugar dele. Só com o aplicativo
+  se o produtor pedir, a previsão do tempo no lugar dele e, nas versões
+  posteriores à 2.12.0, mostrar no mapa onde ele está. Só com o aplicativo
   aberto, e só depois de o produtor tocar no botão correspondente. A
-  localização precisa é só para medir o talhão; para os outros dois usos, no
+  localização precisa é só para medir o talhão; para os outros usos, no
   Android 12 ou mais novo, o aplicativo pede apenas a aproximada.
 - **Notificações:** mostrar os alertas que o produtor ligar. No Android 13 ou
   mais novo, o aplicativo pede a autorização ao ligar o primeiro alerta.
 - **Iniciar com o celular:** voltar a agendar a conferência dos alertas depois
   que o celular reinicia. Sem alerta ligado, nada é agendado.
-- **Internet:** buscar estimativas, cotações, previsão do tempo, avisos e
-  versões novas do modelo de contagem de vagens. O modelo baixado só é usado
-  depois de conferido (tamanho e resumo SHA-256 anunciados); as fotos
-  continuam no celular.
+- **Internet:** buscar estimativas, cotações, previsão do tempo, avisos,
+  safras novas para o mapa e versões novas do modelo de contagem de vagens. O
+  modelo baixado só é usado depois de conferido (tamanho e resumo SHA-256
+  anunciados); as fotos continuam no celular.
 
 O aplicativo não pede permissão de câmera (usa o aplicativo de câmera do
 próprio Android), de contatos, de microfone nem de arquivos fora da pasta dele.

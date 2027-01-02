@@ -23,6 +23,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.core.app.ActivityScenario
@@ -103,6 +104,7 @@ class PercursoNoAparelhoTest {
             }
             if (!empurrou && System.currentTimeMillis() - t0 > 60_000) {
                 // Um empurrão: o Wi-Fi do emulador às vezes só reconecta assim.
+                anota("aviso\ta rede não voltou em 60 s; religando o Wi-Fi")
                 shell("svc wifi disable")
                 Thread.sleep(2_000)
                 shell("svc wifi enable")
@@ -120,6 +122,8 @@ class PercursoNoAparelhoTest {
         regra.waitUntil(ms) { fechaAvisoDoSistema(); existe(texto) }
 
     private var ultimaOlhada = 0L
+    /** O título da legenda: está na tela quando o mapa foi desenhado. */
+    private val MAPA_NA_TELA = "Produtividade da soja, kg/ha"
 
     /**
      * Fecha o aviso "Pixel Launcher isn't responding" do emulador, que nos
@@ -199,9 +203,7 @@ class PercursoNoAparelhoTest {
     private fun rola(nome: String, vezes: Int) {
         // A lista vertical da tela: pelo cabeçalho ela some da árvore assim que
         // o primeiro item sai da tela, e o passo seguinte não a achava mais.
-        val lista = regra.onAllNodes(
-            hasScrollToIndexAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
-        ).onFirst()
+        val lista = lista()
         for (i in 1..vezes) {
             fechaAvisoDoSistema()
             try {
@@ -218,6 +220,19 @@ class PercursoNoAparelhoTest {
         // cartão do tempo, no alto, não seria achado.
         lista.performScrollToIndex(0)
         regra.waitForIdle()
+    }
+
+    private fun lista() = regra.onAllNodes(
+        hasScrollToIndexAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+    ).onFirst()
+
+    /** Numa tela baixa, o que está mais embaixo ainda não foi montado: desce até o texto, e volta ao alto. */
+    private fun temNaPagina(texto: String): Boolean {
+        if (existe(texto)) return true
+        val achou = runCatching { lista().performScrollToNode(hasText(texto, substring = true)) }.isSuccess
+        lista().performScrollToIndex(0)
+        regra.waitForIdle()
+        return achou
     }
 
     private fun grava(sufixo: String = "") {
@@ -290,6 +305,61 @@ class PercursoNoAparelhoTest {
         }
     }
 
+    /**
+     * O mapa no pior caso: aplicativo recém-instalado, sem nada guardado e com o
+     * modo avião ligado desde antes de abrir. Tem de mostrar o estado, trocar de
+     * estado, achar um município na lista e abrir os números dele.
+     */
+    @Test
+    fun mapaNaPrimeiraAberturaSemInternet() {
+        var cenario: ActivityScenario<MainActivity>? = null
+        try {
+            desligaRede()
+            if (apiResponde()) {
+                anota("aviso\to emulador continuou com rede; a primeira abertura sem internet não vale aqui")
+                return
+            }
+            cenario = ActivityScenario.launch(MainActivity::class.java)
+            espera("Qual é o seu município?", 60_000)
+            aba("Mapa")
+            espera(MAPA_NA_TELA, 20_000)
+            confere("sem internet e sem nada guardado, o Mapa abre", existe("Toque num município"))
+            tela("30_mapa_primeira_abertura")
+
+            // Outro estado e um município dele, também sem a API.
+            regra.onNodeWithText("Escolha o seu", substring = true).performClick()
+            regra.waitUntil(30_000) { regra.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            regra.onAllNodesWithText("Mato Grosso").onFirst().performClick()
+            regra.waitUntil(30_000) { regra.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            regra.onNode(hasSetTextAction()).performTextInput("Sor")
+            espera("Sorriso", 30_000)
+            regra.onAllNodesWithText("Sorriso").onLast().performClick()
+            espera(MAPA_NA_TELA, 20_000)
+            tela("31_mapa_mt_sem_internet")
+            // O nome do município e o valor dele ficam logo abaixo do mapa.
+            confere("sem internet, o Mapa troca de estado e vai a Sorriso",
+                    existe("Sorriso") && temNaPagina("Município escolhido no aplicativo"))
+            anota("fim\tmapa sem internet completo")
+        } catch (e: Throwable) {
+            anota("FALHA\t${e.javaClass.simpleName}: ${e.message?.lines()?.firstOrNull()}")
+            runCatching { tela("39_falha_mapa") }
+            throw e
+        } finally {
+            if (android.os.Build.VERSION.SDK_INT >= 30) shell("cmd connectivity airplane-mode disable")
+            shell("svc wifi enable")
+            shell("svc data enable")
+            grava("_mapa")
+            cenario?.close()
+        }
+    }
+
+    private fun desligaRede() {
+        shell("svc wifi disable")
+        shell("svc data disable")
+        if (android.os.Build.VERSION.SDK_INT >= 30) shell("cmd connectivity airplane-mode enable")
+        Thread.sleep(5_000)
+    }
+
     @Test
     fun percorreAsTelasComDadosReais() {
         val safra = anoDaSafraEmCurso()
@@ -343,8 +413,18 @@ class PercursoNoAparelhoTest {
             tela("06_estimativa_no_campo")
 
             aba("Mapa")
-            Thread.sleep(8_000) // o mapa é uma página do servidor numa WebView
+            espera(MAPA_NA_TELA, 20_000)
+            confere("o Mapa põe em foco o município escolhido", temNaPagina("Município escolhido no aplicativo"))
             tela("07_mapa")
+            for ((camada, titulo) in listOf("Área de soja" to "Área de soja, em hectares", "Tendência" to "Mudança da produtividade por ano")) {
+                regra.onNodeWithText(camada).performClick()
+                confere("o Mapa mostra a camada $camada", existe(titulo))
+                tela("07_mapa_${camada.take(4).lowercase().replace('á', 'a').replace('ê', 'e')}")
+            }
+            regra.onNodeWithText("Produtividade").performClick()
+            regra.onNodeWithText("Safra a safra").performClick()
+            confere("o Mapa mostra uma safra de cada vez", existe("safra 20"))
+            tela("07_mapa_safra")
 
             aba("Histórico")
             // Os cartões vêm do ano mais distante para o mais antigo, e a
@@ -368,10 +448,7 @@ class PercursoNoAparelhoTest {
             // Sem internet: o app abre de novo com o que guardou.
             cenario.close()
             cenario = null
-            shell("svc wifi disable")
-            shell("svc data disable")
-            if (android.os.Build.VERSION.SDK_INT >= 30) shell("cmd connectivity airplane-mode enable")
-            Thread.sleep(5_000)
+            desligaRede()
             if (apiResponde()) {
                 // No Android 8 o svc não derruba a rede do emulador, e o modo avião
                 // pede root (run 43551339779): com a rede no ar, as verificações sem
@@ -387,7 +464,8 @@ class PercursoNoAparelhoTest {
             confere("sem internet, o app avisa", existe("Sem conexão"))
             tela("13_sem_internet")
             aba("Mapa")
-            confere("sem internet, o Mapa explica", existe("Mapa indisponível sem conexão"))
+            espera(MAPA_NA_TELA, 20_000)
+            confere("sem internet, o Mapa abre com os números do município", temNaPagina("Município escolhido no aplicativo"))
             tela("14_mapa_sem_internet")
             aba("Mercado")
             Thread.sleep(3_000)

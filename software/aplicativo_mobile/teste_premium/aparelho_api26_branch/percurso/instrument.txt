@@ -1,8 +1,8 @@
 
-com.agrointeligencia.app.PercursoNoAparelhoTest:..
+com.agrointeligencia.app.PercursoNoAparelhoTest:...
 
-Time: 32,257
+Time: 38,527
 
-OK (2 tests)
+OK (3 tests)
 
 

@@ -1,10 +1,10 @@
 {
- "api": "https://agrointeligencia-api.onrender.com",
+ "api": "https://api.engsoft7.com.br",
  "verificacoes": [
   {
    "item": "API responde",
    "ok": true,
-   "detalhe": "200 em 208 ms"
+   "detalhe": "200 em 394 ms"
   },
   {
    "item": "API serve a correção da main (Pau D'Arco projeta 2026–2028)",
@@ -154,7 +154,7 @@
   {
    "item": "30 requisições simultâneas sem erro",
    "ok": true,
-   "detalhe": "p95 1524 ms"
+   "detalhe": "p95 969 ms"
   },
   {
    "item": "HTTP sem criptografia redireciona para HTTPS",
@@ -163,86 +163,86 @@
   }
  ],
  "medidas": {
-  "ping_inicial_ms": 208,
+  "ping_inicial_ms": 394,
   "rotas": {
    "previsao": {
     "n": 38,
     "erros": 0,
-    "p50_ms": 103.0,
-    "p95_ms": 245.0,
-    "kb_medio": 2.1,
+    "p50_ms": 111.0,
+    "p95_ms": 367.0,
+    "kb_medio": 2.2,
     "comprimido": "38/38"
    },
    "financas": {
     "n": 38,
     "erros": 0,
-    "p50_ms": 92.0,
-    "p95_ms": 118.0,
+    "p50_ms": 87.0,
+    "p95_ms": 113.0,
     "kb_medio": 1.0,
     "comprimido": "38/38"
    },
    "municipios": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 85.0,
-    "p95_ms": 110.0,
+    "p50_ms": 86.0,
+    "p95_ms": 115.0,
     "kb_medio": 0.6,
     "comprimido": "5/5"
    },
    "kpis_economia": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 89.0,
-    "p95_ms": 98.0,
+    "p50_ms": 85.0,
+    "p95_ms": 112.0,
     "kb_medio": 0.9,
     "comprimido": "5/5"
    },
    "mercado 1d": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 91.0,
-    "p95_ms": 96.0,
-    "kb_medio": 7.8,
+    "p50_ms": 92.0,
+    "p95_ms": 120.0,
+    "kb_medio": 2.1,
     "comprimido": "5/5"
    },
    "mercado 1mo": {
     "n": 3,
     "erros": 0,
-    "p50_ms": 102.0,
-    "p95_ms": 107.0,
-    "kb_medio": 4.4,
+    "p50_ms": 90.0,
+    "p95_ms": 113.0,
+    "kb_medio": 2.1,
     "comprimido": "3/3"
    },
    "contador": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 100.0,
-    "p95_ms": 119.0,
+    "p50_ms": 87.0,
+    "p95_ms": 102.0,
     "kb_medio": 1.1,
     "comprimido": "5/5"
    },
    "avisos (geocode)": {
     "n": 3,
     "erros": 0,
-    "p50_ms": 117.0,
-    "p95_ms": 131.0,
+    "p50_ms": 101.0,
+    "p95_ms": 109.0,
     "kb_medio": 0.1,
     "comprimido": "3/3"
    },
    "avisos (lat/lon)": {
     "n": 3,
     "erros": 0,
-    "p50_ms": 89.0,
-    "p95_ms": 96.0,
+    "p50_ms": 84.0,
+    "p95_ms": 91.0,
     "kb_medio": 0.1,
     "comprimido": "3/3"
    },
    "mapa/render": {
     "n": 5,
     "erros": 0,
-    "p50_ms": 105.0,
-    "p95_ms": 105.0,
-    "kb_medio": 88.0,
+    "p50_ms": 102.0,
+    "p95_ms": 129.0,
+    "kb_medio": 101.1,
     "comprimido": "5/5"
    }
   },
@@ -250,52 +250,52 @@
    {
     "caso": "município inexistente",
     "status": "404",
-    "ms": 88
+    "ms": 87
    },
    {
     "caso": "nome com 5.000 letras",
     "status": "404",
-    "ms": 95
+    "ms": 114
    },
    {
     "caso": "aspas e ponto e vírgula",
     "status": "403",
-    "ms": 89
+    "ms": 31
    },
    {
     "caso": "caminho com ../",
     "status": "404",
-    "ms": 87
+    "ms": 84
    },
    {
     "caso": "emoji",
     "status": "404",
-    "ms": 88
+    "ms": 100
    },
    {
     "caso": "finanças de município inexistente",
     "status": "200",
-    "ms": 81
+    "ms": 122
    },
    {
     "caso": "avisos sem parâmetros",
     "status": "400",
-    "ms": 86
+    "ms": 85
    },
    {
     "caso": "avisos com lat não numérica",
     "status": "422",
-    "ms": 87
+    "ms": 85
    },
    {
     "caso": "avisos fora da Terra",
     "status": "200",
-    "ms": 93
+    "ms": 107
    },
    {
     "caso": "avisos com geocode estranho",
     "status": "200",
-    "ms": 83
+    "ms": 348
    },
    {
     "caso": "mercado com período inválido",
@@ -305,35 +305,35 @@
    {
     "caso": "simulação sem corpo",
     "status": "422",
-    "ms": 87
+    "ms": 86
    },
    {
     "caso": "simulação com tipos errados",
     "status": "422",
-    "ms": 87
+    "ms": 85
    },
    {
     "caso": "simulação com fator enorme",
     "status": "200",
-    "ms": 101
+    "ms": 108
    },
    {
     "caso": "simulação de município inexistente",
     "status": "404",
-    "ms": 100
+    "ms": 92
    },
    {
     "caso": "rota inexistente",
     "status": "404",
-    "ms": 87
+    "ms": 83
    }
   ],
   "simultaneas_30": {
    "erros": 0,
-   "total_ms": 1543,
-   "p50_ms": 1413.0,
-   "p95_ms": 1524.0,
-   "max_ms": 1527
+   "total_ms": 993,
+   "p50_ms": 827.0,
+   "p95_ms": 969.0,
+   "max_ms": 981
   },
   "cabecalhos_ping": {
    "access-control-allow-origin": "*",
@@ -343,8 +343,7 @@
   "mapa_hosts_externos": [
    "cdn.jsdelivr.net",
    "cdnjs.cloudflare.com",
-   "code.jquery.com",
-   "netdna.bootstrapcdn.com"
+   "code.jquery.com"
   ]
  }
 }

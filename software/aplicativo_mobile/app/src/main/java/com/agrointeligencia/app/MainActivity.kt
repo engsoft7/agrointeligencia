@@ -5,15 +5,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 
 
-import java.net.URLEncoder
-import android.annotation.SuppressLint
 
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.material.icons.filled.LocationOn
 
 import androidx.compose.foundation.Canvas
@@ -311,6 +307,44 @@ fun AgroDashboard(abaInicial: Int = 0) {
         }
     }
 
+    // Mapa (Mapa.kt): vem dentro do aplicativo e é lido a cada troca de estado.
+    // As sedes dele servem ao GPS e ao Tempo enquanto a lista da API não chega.
+    val mapa = rememberEstadoDoMapa()
+    var dadosDoMapa by remember { mutableStateOf<DadosDoMapa?>(null) }
+    var versaoDoMapa by remember { mutableStateOf(0) }
+    LaunchedEffect(uf, versaoDoMapa) {
+        if (dadosDoMapa?.safras?.uf != uf) dadosDoMapa = null
+        val lidos = withContext(Dispatchers.IO) { carregaMapa(context, uf) } ?: return@LaunchedEffect
+        mapa.mostra(lidos.geometria.caixa)
+        dadosDoMapa = lidos
+        if (sedes.isEmpty()) sedes = lidos.safras.municipios.associate { it.nome to LugarTempo(it.nome, it.lat, it.lon, it.cod.toString()) }
+    }
+    // Trocar de município com o mapa aberto leva o mapa até ele.
+    var municipioDoMapa by rememberSaveable { mutableStateOf(selectedMunicipio) }
+    LaunchedEffect(selectedMunicipio) {
+        if (selectedMunicipio == municipioDoMapa) return@LaunchedEffect
+        municipioDoMapa = selectedMunicipio
+        mapa.foco = null
+        val d = dadosDoMapa
+        if (currentTab == 1 && d != null) d.safras.porNome(selectedMunicipio)?.let { d.geometria.porCodigo[it.cod] }?.let { mapa.vaiPara(it) }
+    }
+    // Onde o produtor está, só no desenho: a posição não é guardada nem enviada.
+    val leitorDoMapa = rememberLeitorDePosicao(
+        semPermissao = stringResource(R.string.mapa_sem_permissao),
+        aoFalhar = { avisar(it) }
+    ) { lat, lon ->
+        dadosDoMapa?.let { d ->
+            val m = d.geometria.municipioPerto(mapaX(lon), mapaY(lat))
+            if (m == null) avisar(context.getString(R.string.mapa_voce_fora, estado.de, estado.nome))
+            else {
+                mapa.posicao = PosicaoNoMapa(lat, lon)
+                mapa.foco = m.cod
+                mapa.vaiPara(mapaX(lon), mapaY(lat))
+                avisar(context.getString(R.string.mapa_voce_esta, m.nome))
+            }
+        }
+    }
+
     fun loadData() {
         errorMsg = null
 
@@ -319,7 +353,11 @@ fun AgroDashboard(abaInicial: Int = 0) {
             try { RetrofitClient.getInstance().ping() } catch (_: Exception) {}
             // Com a API acordada, confere se há modelo novo do contador de
             // vagens (no máximo uma vez por dia; ver AtualizaContador.kt).
-            withContext(Dispatchers.IO) { atualizaContador(context) }
+            withContext(Dispatchers.IO) {
+                atualizaContador(context)
+                // E se saiu safra nova para o mapa (no máximo uma vez por semana; AtualizaMapa.kt).
+                if (atualizaMapa(context)) versaoDoMapa++
+            }
         }
 
         // Primeiro o que está guardado, para a tela abrir na hora.
@@ -541,7 +579,10 @@ fun AgroDashboard(abaInicial: Int = 0) {
 
     if (mostrarLista) {
         EscolhaMunicipioDialog(
-            municipios = municipios,
+            // Sem internet na primeira abertura, os nomes que vieram com o mapa.
+            municipios = municipios.ifEmpty {
+                dadosDoMapa?.safras?.takeIf { it.uf == uf && avisoDoEstado == null }?.municipios?.map { it.nome }?.sorted().orEmpty()
+            },
             atual = selectedMunicipio,
             procurandoPosicao = leitorMunicipio.procurando,
             aoUsarPosicao = { leitorMunicipio.ler() },
@@ -602,6 +643,7 @@ fun AgroDashboard(abaInicial: Int = 0) {
         }
     ) { paddingValues ->
         val isDark = isSystemInDarkTheme()
+        val janela = LocalConfiguration.current
         PullToRefreshBox(
             isRefreshing = atualizando,
             onRefresh = { atualizarTudo() },
@@ -611,8 +653,7 @@ fun AgroDashboard(abaInicial: Int = 0) {
             state = lista,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            userScrollEnabled = currentTab != 1
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -664,7 +705,8 @@ fun AgroDashboard(abaInicial: Int = 0) {
                     // O município só muda Resumo, Mapa e Histórico; em Mercado e
                     // Sobre o seletor ocupava a tela sem efeito.
                     if (currentTab in 0..2) {
-                        if (selectedMunicipio == null) {
+                        // No Mapa, o cartão de boas-vindas empurrava o mapa para fora da tela: fica o seletor.
+                        if (selectedMunicipio == null && currentTab != 1) {
                             BoasVindasMunicipio(
                                 procurandoPosicao = leitorMunicipio.procurando,
                                 aoUsarPosicao = { leitorMunicipio.ler() },
@@ -768,84 +810,18 @@ fun AgroDashboard(abaInicial: Int = 0) {
                 currentTab == 3 -> item {
                     MetodologiaCard(kpis, prev?.validacao)
                 }
-                currentTab == 1 -> item {
-                    if (isOfflineMode) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().height(400.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(Icons.Filled.WifiOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                 modifier = Modifier.size(64.dp))
-                            Spacer(modifier = Modifier.height(16.dp))
-                            // Nunca houve imagem de satélite aqui: o mapa é vetorial,
-                            // com o contorno do Pará da malha do IBGE, rios do Natural
-                            // Earth e círculos coloridos pela produtividade observada.
-                            Text(stringResource(R.string.mapa_indisponivel), fontWeight = FontWeight.Bold,
-                                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(stringResource(R.string.mapa_servidor),
-                                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, textAlign = TextAlign.Center)
-                        }
-                    } else {
-                        val descricaoDoMapa = stringResource(R.string.mapa_descricao, estado.de, estado.nome) +
-                            (selectedMunicipio?.let { stringResource(R.string.mapa_destaque, it) } ?: "")
-                        Card(
-                            modifier = Modifier.fillParentMaxHeight(0.82f).fillMaxWidth().padding(1.dp)
-                                .semantics { contentDescription = descricaoDoMapa },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            val currentTheme = if (isDark) "dark" else "light"
-                            val mapUrl = "https://api.engsoft7.com.br/api/mapa/render?theme=${currentTheme}" +
-                                (selectedMunicipio?.let { "&municipio=${URLEncoder.encode(it, "UTF-8")}" } ?: "") +
-                                (ufParaApi(uf)?.let { "&uf=$it" } ?: "")
-                            // Lembra a última URL para não recarregar a cada recomposição.
-                            var lastLoadedUrl by remember { mutableStateOf("") }
-                            AndroidView(
-                                factory = { ctx ->
-                                    WebView(ctx).apply {
-                                        layoutParams = android.view.ViewGroup.LayoutParams(
-                                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                                            android.view.ViewGroup.LayoutParams.MATCH_PARENT
-                                        )
-                                        settings.javaScriptEnabled = true
-                                        settings.domStorageEnabled = true
-                                        settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
-                                        // A página é da API; nada de arquivos do celular.
-                                        settings.allowFileAccess = false
-                                        settings.allowContentAccess = false
-                                        setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
-                                        // Um link de fora (o crédito do OpenStreetMap, por
-                                        // exemplo) abre no navegador: dentro do quadro do
-                                        // mapa, o produtor ficava preso numa página sem volta.
-                                        webViewClient = object : WebViewClient() {
-                                            override fun shouldOverrideUrlLoading(
-                                                view: WebView, request: android.webkit.WebResourceRequest
-                                            ): Boolean {
-                                                if (request.url.host == "api.engsoft7.com.br") return false
-                                                runCatching {
-                                                    view.context.startActivity(
-                                                        android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)
-                                                    )
-                                                }
-                                                return true
-                                            }
-                                        }
-                                        loadUrl(mapUrl)
-                                        lastLoadedUrl = mapUrl
-                                    }
-                                },
-                                update = { webView ->
-                                    if (mapUrl != lastLoadedUrl) {
-                                        webView.loadUrl(mapUrl)
-                                        lastLoadedUrl = mapUrl
-                                    }
-                                },
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
+                // O mapa é desenhado no celular, com os dados do aplicativo (Mapa.kt):
+                // abre com ou sem internet, e antes de a previsão carregar.
+                currentTab == 1 -> itensDoMapa(
+                    dados = dadosDoMapa, estado = mapa, estadoDoApp = estado, escolhido = selectedMunicipio,
+                    escuro = isDark, altura = alturaDoMapa(janela.screenWidthDp, janela.screenHeightDp),
+                    procurandoPosicao = leitorDoMapa.procurando, aoPedirPosicao = { leitorDoMapa.ler() },
+                    aoVerNoMapa = { coroutineScope.launch { lista.animateScrollToItem(1) } },
+                    aoAbrirPrevisao = { mun ->
+                        if (mun != selectedMunicipio) escolherMunicipio(mun)
+                        irPara(0)
                     }
-                }
+                )
                 isLoading -> {
                     item { CarregandoDados(selectedMunicipio) }
                     plantioECaderno()

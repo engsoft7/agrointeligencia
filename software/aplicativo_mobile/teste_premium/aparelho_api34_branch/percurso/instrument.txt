@@ -2,10 +2,10 @@
 com.agrointeligencia.app.PercursoNoAparelhoTest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-..
+...
 
-Time: 72,481
+Time: 93,622
 
-OK (2 tests)
+OK (3 tests)
 
 

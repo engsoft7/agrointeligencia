@@ -34,12 +34,14 @@ jobs:
         run: |
           pip install --quiet pandas requests
           python software/automacao_github/monta_base_estados.py
+          # Os mesmos dados, no mapa que vai dentro do aplicativo.
+          python software/automacao_github/gera_mapa_offline.py
       - name: Grava na branch
         if: github.ref_name != github.event.repository.default_branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pesquisa/dados/estados
+          git add pesquisa/dados/estados software/aplicativo_mobile/app/src
           if git diff --cached --quiet; then echo "Nada novo."; exit 0; fi
           git commit -m "Base dos outros estados (SIDRA e malha do IBGE)"
           for i in 1 2 3 4 5; do

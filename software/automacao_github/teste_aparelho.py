@@ -195,7 +195,9 @@ def tela(nome: str) -> None:
 
 def rola(vezes: int, para_cima: bool = False) -> None:
     w, h = res["medidas"]["largura_px"], res["medidas"]["altura_px"]
-    a, b = (int(h * 0.75), int(h * 0.30))
+    # Deitada, a 75% da altura o dedo caía na barra das abas (a partir de 806 de
+    # 1080 px no Android 14) e a página não descia (run 53321658095).
+    a, b = (int(h * (0.60 if w > h else 0.75)), int(h * 0.30))
     for _ in range(vezes):
         y1, y2 = (b, a) if para_cima else (a, b)
         sh(f"input swipe {w // 2} {y1} {w // 2} {y2} 250")
@@ -281,6 +283,7 @@ def main() -> int:
     dens = re.findall(r"(\d+)", sh("wm density"))
     m["densidade_dpi"] = int(dens[-1]) if dens else 420
     m["apk_mb"] = round(APK.stat().st_size / 2**20, 1)
+    m["apk_bytes"] = APK.stat().st_size
     print(f"Android API {m['api_level']}, {m['largura_px']}x{m['altura_px']} {m['densidade_dpi']} dpi", flush=True)
 
     adb("uninstall", PACOTE)
@@ -330,6 +333,22 @@ def main() -> int:
             time.sleep(6)
         verifica(f"abre a aba {nome}", ok)
         tela(f"r{i:02d}_{nome.lower().replace('ó', 'o')}")
+        if nome == "Mapa":
+            # Desenhado no celular (Mapa.kt): as camadas e a passagem das safras, com a fluidez.
+            verifica("o Mapa mostra a legenda e o município", espera("Produtividade da soja", 15) is not None)
+            for rotulo, titulo in [("Área de soja", "em hectares"), ("Tendência", "Mudança da produtividade")]:
+                toca(rotulo, 10)
+                verifica(f"o Mapa mostra {rotulo}", espera(titulo, 10) is not None)
+                tela(f"r05_mapa_{'area' if 'soja' in rotulo else 'tendencia'}")
+            toca("Produtividade", 10)
+            toca("Safra a safra", 10)
+            sh(f"dumpsys gfxinfo {PACOTE} reset")
+            toca("Passar as safras", 10)
+            time.sleep(8)
+            m["mapa_passando_safras"] = fluidez()
+            verifica("o Mapa passa as safras", espera("safra 20", 10) is not None)
+            time.sleep(16)
+            tela("r05_mapa_safras")
         if nome == "Histórico":
             sh(f"dumpsys gfxinfo {PACOTE} reset")
             rola(8)
@@ -417,7 +436,8 @@ def main() -> int:
     verifica("sem internet: o app avisa", espera("Sem conexão", 10) is not None)
     tela("r18_sem_internet")
     aba("Mapa")
-    verifica("sem internet: o Mapa explica", espera("indisponível sem conexão", 15) is not None)
+    verifica("sem internet: o Mapa abre", espera("Produtividade da soja", 15) is not None)
+    tela("r18_sem_internet_mapa")
     aba("Mercado")
     time.sleep(4)
     tela("r19_sem_internet_mercado")
@@ -440,6 +460,19 @@ def main() -> int:
     (SAIDA / "monkey.txt").write_text(saida[-20000:] + "\n--- logcat crash ---\n" + crash_log[-20000:])
     verifica("monkey: sem falhas nem ANR", falhas == 0 and anrs == 0 and PACOTE not in crash_log,
              f"{m['monkey']['eventos']} eventos, {falhas} falhas, {anrs} ANR")
+
+    # 9. O pior caso do mapa: aplicativo sem nada guardado e sem internet desde
+    # antes de abrir. Os dados vão dentro dele: tem de abrir igual.
+    sh("input keyevent KEYCODE_HOME")
+    if verifica("o emulador ficou sem internet de novo", rede(False)):
+        sh(f"pm clear {PACOTE}")
+        abre_frio()
+        espera("Qual é o seu município?", 60)
+        aba("Mapa")
+        verifica("primeira abertura sem internet: o Mapa abre", espera("Produtividade da soja", 20) is not None)
+        tela("r20_mapa_primeira_abertura_sem_internet")
+        verifica("primeira abertura sem internet: a lista do Mapa abre",
+                 espera_rolando("Ver os municípios em lista", 6) is not None)
     rede(True)
     sh("settings put system font_scale 1.0")
     return 0

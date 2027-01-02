@@ -7,6 +7,10 @@
 | Resumo carrega a safra em curso | ok | Resumo Agronômico (safra 2027) |
 | Resumo mostra a última safra do IBGE, 2025 | ok |  |
 | abre a aba Mapa | ok |  |
+| o Mapa mostra a legenda e o município | **falha** |  |
+| o Mapa mostra Área de soja | **falha** |  |
+| o Mapa mostra Tendência | **falha** |  |
+| o Mapa passa as safras | **falha** |  |
 | abre a aba Histórico | ok |  |
 | abre a aba Mercado | ok |  |
 | abre a aba Sobre | ok |  |
@@ -17,10 +21,13 @@
 | o emulador ficou sem internet | ok |  |
 | sem internet: Resumo abre com os dados guardados | ok |  |
 | sem internet: o app avisa | ok |  |
-| sem internet: o Mapa explica | ok |  |
+| sem internet: o Mapa abre | **falha** |  |
 | sem internet: a Estimativa no campo abre | ok |  |
 | a internet do emulador voltou | ok |  |
 | monkey: sem falhas nem ANR | ok | 3000 eventos, 0 falhas, 0 ANR |
+| o emulador ficou sem internet de novo | ok |  |
+| primeira abertura sem internet: o Mapa abre | **falha** |  |
+| primeira abertura sem internet: a lista do Mapa abre | **falha** |  |
 
 ## Medidas
 
@@ -31,27 +38,35 @@
  "largura_px": 1080,
  "altura_px": 2400,
  "densidade_dpi": 420,
- "apk_mb": 27.6,
- "partida_fria_primeira_ms": 2181,
- "partida_fria_sem_municipio_ms": 1771.5,
- "dados_do_municipio_s": 5.9,
- "memoria_resumo_kb": 35949,
+ "apk_mb": 27.9,
+ "apk_bytes": 29304379,
+ "partida_fria_primeira_ms": 1422,
+ "partida_fria_sem_municipio_ms": 1570.0,
+ "dados_do_municipio_s": 5.8,
+ "memoria_resumo_kb": 36801,
  "rolagem_resumo": {
-  "quadros": 171.0,
-  "lentos_pct": 95.32,
-  "p50_ms": 73.0,
-  "p90_ms": 129.0,
-  "p99_ms": 200.0
+  "quadros": 156.0,
+  "lentos_pct": 99.36,
+  "p50_ms": 125.0,
+  "p90_ms": 200.0,
+  "p99_ms": 250.0
+ },
+ "mapa_passando_safras": {
+  "quadros": 0.0,
+  "lentos_pct": 0.0,
+  "p50_ms": 4950.0,
+  "p90_ms": 4950.0,
+  "p99_ms": 4950.0
  },
  "rolagem_historico": {
-  "quadros": 124.0,
-  "lentos_pct": 94.35,
-  "p50_ms": 81.0,
-  "p90_ms": 129.0,
-  "p99_ms": 150.0
+  "quadros": 115.0,
+  "lentos_pct": 100.0,
+  "p50_ms": 125.0,
+  "p90_ms": 150.0,
+  "p99_ms": 200.0
  },
- "memoria_depois_das_abas_kb": 89164,
- "partida_fria_com_municipio_ms": 1213,
+ "memoria_depois_das_abas_kb": 84860,
+ "partida_fria_com_municipio_ms": 793,
  "monkey": {
   "eventos": 3000,
   "falhas": 0,
@@ -62,7 +77,10 @@
 
 ## Acessibilidade pela árvore do uiautomator
 
-- **r04_resumo_3**: alvos < 48 dp: 152,50 (166×1 dp), 53,8 (166×1 dp); sem rótulo: nenhum
-- **r04_resumo_4**: alvos < 48 dp: 152,50 (166×1 dp), 53,8 (166×1 dp); sem rótulo: nenhum
-- **r05_mapa**: alvos < 48 dp: nenhum; sem rótulo: WebView em (45,465)
-- **r08_sobre**: alvos < 48 dp: View (339×11 dp); sem rótulo: nenhum
+- **r05_mapa**: alvos < 48 dp: nenhum; sem rótulo: WebView em (45,530)
+- **r05_mapa_area**: alvos < 48 dp:  Leaflet (70×20 dp), View (80×23 dp), Zoom in (31×31 dp), Zoom out (31×31 dp); sem rótulo: Image em (0,530)
+- **r05_mapa_tendencia**: alvos < 48 dp:  Leaflet (70×20 dp), View (80×23 dp), Zoom in (31×31 dp), Zoom out (31×31 dp); sem rótulo: Image em (0,530)
+- **r05_mapa_safras**: alvos < 48 dp:  Leaflet (70×20 dp), View (80×23 dp), Zoom in (31×31 dp), Zoom out (31×31 dp); sem rótulo: Image em (0,530)
+- **r08_sobre**: alvos < 48 dp: View (339×46 dp); sem rótulo: nenhum
+- **r09_estimativa_no_campo**: alvos < 48 dp: View (347×11 dp); sem rótulo: View em (84,2097)
+- **r18_sem_internet**: alvos < 48 dp: View (379×28 dp); sem rótulo: nenhum

@@ -1,8 +1,8 @@
-# API em produção: robustez e desempenho (https://agrointeligencia-api.onrender.com)
+# API em produção: robustez e desempenho (https://api.engsoft7.com.br)
 
 | Verificação | Resultado | Detalhe |
 |---|---|---|
-| API responde | ok | 200 em 208 ms |
+| API responde | ok | 200 em 394 ms |
 | API serve a correção da main (Pau D'Arco projeta 2026–2028) | ok |  |
 | lista com os 38 municípios | ok | 38 |
 | previsao: sem erro | ok | 0 de 38 |
@@ -32,79 +32,79 @@
 | entrada estranha: simulação de município inexistente | ok | HTTP 404 |
 | entrada estranha: rota inexistente | ok | HTTP 404 |
 | mapa não reflete HTML vindo da URL | ok | 200 |
-| 30 requisições simultâneas sem erro | ok | p95 1524 ms |
+| 30 requisições simultâneas sem erro | ok | p95 969 ms |
 | HTTP sem criptografia redireciona para HTTPS | ok | 301 |
 
 ## Rotas (duas passadas de aquecimento antes)
 
 | Rota | n | erros | p50 (ms) | p95 (ms) | KB | comprimido |
 |---|---|---|---|---|---|---|
-| previsao | 38 | 0 | 103.0 | 245.0 | 2.1 | 38/38 |
-| financas | 38 | 0 | 92.0 | 118.0 | 1.0 | 38/38 |
-| municipios | 5 | 0 | 85.0 | 110.0 | 0.6 | 5/5 |
-| kpis_economia | 5 | 0 | 89.0 | 98.0 | 0.9 | 5/5 |
-| mercado 1d | 5 | 0 | 91.0 | 96.0 | 7.8 | 5/5 |
-| mercado 1mo | 3 | 0 | 102.0 | 107.0 | 4.4 | 3/3 |
-| contador | 5 | 0 | 100.0 | 119.0 | 1.1 | 5/5 |
-| avisos (geocode) | 3 | 0 | 117.0 | 131.0 | 0.1 | 3/3 |
-| avisos (lat/lon) | 3 | 0 | 89.0 | 96.0 | 0.1 | 3/3 |
-| mapa/render | 5 | 0 | 105.0 | 105.0 | 88.0 | 5/5 |
+| previsao | 38 | 0 | 111.0 | 367.0 | 2.2 | 38/38 |
+| financas | 38 | 0 | 87.0 | 113.0 | 1.0 | 38/38 |
+| municipios | 5 | 0 | 86.0 | 115.0 | 0.6 | 5/5 |
+| kpis_economia | 5 | 0 | 85.0 | 112.0 | 0.9 | 5/5 |
+| mercado 1d | 5 | 0 | 92.0 | 120.0 | 2.1 | 5/5 |
+| mercado 1mo | 3 | 0 | 90.0 | 113.0 | 2.1 | 3/3 |
+| contador | 5 | 0 | 87.0 | 102.0 | 1.1 | 5/5 |
+| avisos (geocode) | 3 | 0 | 101.0 | 109.0 | 0.1 | 3/3 |
+| avisos (lat/lon) | 3 | 0 | 84.0 | 91.0 | 0.1 | 3/3 |
+| mapa/render | 5 | 0 | 102.0 | 129.0 | 101.1 | 5/5 |
 
 ## Outras medidas
 
 ```
 {
- "ping_inicial_ms": 208,
+ "ping_inicial_ms": 394,
  "entradas_estranhas": [
   {
    "caso": "município inexistente",
    "status": "404",
-   "ms": 88
+   "ms": 87
   },
   {
    "caso": "nome com 5.000 letras",
    "status": "404",
-   "ms": 95
+   "ms": 114
   },
   {
    "caso": "aspas e ponto e vírgula",
    "status": "403",
-   "ms": 89
+   "ms": 31
   },
   {
    "caso": "caminho com ../",
    "status": "404",
-   "ms": 87
+   "ms": 84
   },
   {
    "caso": "emoji",
    "status": "404",
-   "ms": 88
+   "ms": 100
   },
   {
    "caso": "finanças de município inexistente",
    "status": "200",
-   "ms": 81
+   "ms": 122
   },
   {
    "caso": "avisos sem parâmetros",
    "status": "400",
-   "ms": 86
+   "ms": 85
   },
   {
    "caso": "avisos com lat não numérica",
    "status": "422",
-   "ms": 87
+   "ms": 85
   },
   {
    "caso": "avisos fora da Terra",
    "status": "200",
-   "ms": 93
+   "ms": 107
   },
   {
    "caso": "avisos com geocode estranho",
    "status": "200",
-   "ms": 83
+   "ms": 348
   },
   {
    "caso": "mercado com período inválido",
@@ -114,35 +114,35 @@
   {
    "caso": "simulação sem corpo",
    "status": "422",
-   "ms": 87
+   "ms": 86
   },
   {
    "caso": "simulação com tipos errados",
    "status": "422",
-   "ms": 87
+   "ms": 85
   },
   {
    "caso": "simulação com fator enorme",
    "status": "200",
-   "ms": 101
+   "ms": 108
   },
   {
    "caso": "simulação de município inexistente",
    "status": "404",
-   "ms": 100
+   "ms": 92
   },
   {
    "caso": "rota inexistente",
    "status": "404",
-   "ms": 87
+   "ms": 83
   }
  ],
  "simultaneas_30": {
   "erros": 0,
-  "total_ms": 1543,
-  "p50_ms": 1413.0,
-  "p95_ms": 1524.0,
-  "max_ms": 1527
+  "total_ms": 993,
+  "p50_ms": 827.0,
+  "p95_ms": 969.0,
+  "max_ms": 981
  },
  "cabecalhos_ping": {
   "access-control-allow-origin": "*",
@@ -152,8 +152,7 @@
  "mapa_hosts_externos": [
   "cdn.jsdelivr.net",
   "cdnjs.cloudflare.com",
-  "code.jquery.com",
-  "netdna.bootstrapcdn.com"
+  "code.jquery.com"
  ]
 }
 ```
