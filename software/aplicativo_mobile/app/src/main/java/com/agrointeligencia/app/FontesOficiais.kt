@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -74,6 +75,18 @@ val OUTRAS_FONTES = listOf(
           R.string.credito_copernicus),
     fonte(R.string.fonte_previsao, "Open-Meteo", "https://open-meteo.com"),
 )
+
+/** A mesma página da ficha da loja. O Google Play pede a política também dentro do app. */
+const val URL_POLITICA = "https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/"
+
+/** Abre a política de privacidade no navegador, ao lado das licenças na tela Sobre. */
+@Composable
+fun BotaoPolitica() {
+    val abre = LocalUriHandler.current
+    TextButton(onClick = { runCatching { abre.openUri(URL_POLITICA) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.politica_abrir))
+    }
+}
 
 /** Aviso de não afiliação e as fontes com link, na tela Sobre. Tocar numa fonte abre o endereço. */
 @Composable

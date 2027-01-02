@@ -311,6 +311,7 @@
     <string name="credito_mapbiomas">Projeto MapBiomas, Coleção 10.1 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil, acessada em 2026 pelo Google Earth Engine.</string>
     <string name="credito_copernicus">Contém informação modificada do Copernicus Climate Change Service (2026). Nem a Comissão Europeia nem o ECMWF respondem pelo uso que se faça dela.</string>
     <string name="credito_ptax">Licença Open Database License (ODbL).</string>
+    <string name="politica_abrir">Política de privacidade</string>
     <string name="licencas_abrir">Licenças de código aberto</string>
     <string name="licencas_fechar">Fechar</string>
     <string name="mercado_aviso">Informação de mercado, não recomendação de compra ou venda.</string>

@@ -26,6 +26,11 @@ class FontesOficiaisTest {
     }
 
     @Test
+    fun politicaDoAppEADaLojaSaoAMesma() {
+        assertTrue("$URL_POLITICA falta em textos_da_loja.txt", loja.contains("Política de privacidade: $URL_POLITICA"))
+    }
+
+    @Test
     fun avisoDeNaoAfiliacao() {
         // O aviso da tela Sobre vem de strings.xml, nos dois idiomas.
         assertTrue(File("src/main/res/values/strings.xml").readText().contains("não é um aplicativo do governo"))

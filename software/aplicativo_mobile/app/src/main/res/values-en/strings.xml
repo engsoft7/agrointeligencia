@@ -303,6 +303,7 @@
     <string name="credito_mapbiomas">MapBiomas Project, Collection 10.1 of the Annual Land Cover and Land Use Maps of Brazil, accessed in 2026 through Google Earth Engine.</string>
     <string name="credito_copernicus">Contains modified Copernicus Climate Change Service information (2026). Neither the European Commission nor ECMWF is responsible for any use that may be made of it.</string>
     <string name="credito_ptax">Open Database License (ODbL).</string>
+    <string name="politica_abrir">Privacy policy</string>
     <string name="licencas_abrir">Open-source licenses</string>
     <string name="licencas_fechar">Close</string>
     <string name="mercado_aviso">Market information, not a buy or sell recommendation.</string>
