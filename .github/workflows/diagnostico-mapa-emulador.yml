@@ -14,13 +14,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nome: figura-emulador-novo, ref: claude/mapa-offline, build: "" }
-          - { nome: figura-emulador-nov-2026, ref: claude/mapa-offline, build: "16740729" }
+          - { nome: tudo-na-figura, ref: claude/mapa-offline, build: "", muda: "true" }
+          - { nome: tudo-na-figura-sem-mostrar, ref: claude/mapa-offline, build: "", muda: "sed -i 's/{ drawImage(folhas.vez.!!) }/{ }/' $M" }
+          - { nome: nomes-na-tela-sem-borda, ref: 12de414, build: "", muda: "sed -i '/drawText(texto, borda, canto/d' $M" }
+          - { nome: publicado, ref: main, build: "", muda: "true" }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - run: git checkout -q ${{ matrix.ref }} 2>/dev/null || git checkout -q origin/${{ matrix.ref }}; git log --oneline -1
+      - run: git checkout -q ${{ matrix.ref }} 2>/dev/null || git checkout -q origin/${{ matrix.ref }}; git log --oneline -1; ${{ matrix.muda }}; git diff | cat
         shell: bash {0}
+        env: { M: software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/Mapa.kt }
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v6
@@ -41,10 +44,11 @@ jobs:
               print(f"{time.time()-inicio:5.0f}s {'vivo' if ok else 'CAIU'} depois de: {passo}", flush=True)
               if not ok:
                   print(e.stdout, e.stderr)
-                  print(subprocess.run("sudo dmesg | tail -15; free -m", shell=True, capture_output=True, text=True).stdout, flush=True)
+                  print(subprocess.run("df -h / /tmp; sudo find / -xdev \\( -name '*.dmp' -o -name 'emu-crash*' \\) -mmin -20 2>/dev/null; tail -60 /tmp/logcat.txt | cut -c1-260; sudo dmesg | tail -4; free -m", shell=True, capture_output=True, text=True).stdout, flush=True)
                   raise SystemExit(0)
           m = t.res["medidas"]; m["largura_px"], m["altura_px"], m["densidade_dpi"] = 1080, 2400, 420
           t.adb("install", "-r", "-t", sys.argv[1], timeout=300, check=True)
+          subprocess.Popen("adb logcat -T 1 > /tmp/logcat.txt 2>&1", shell=True)
           t.abre_frio(); print("boas-vindas", t.espera("Qual é o seu município?", 90) is not None); vivo("abrir")
           t.aba("Mapa"); print("mapa", t.espera("Produtividade da soja", 20) is not None); vivo("aba Mapa")
           for volta in range(3):
