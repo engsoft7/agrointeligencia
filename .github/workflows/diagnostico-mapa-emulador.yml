@@ -14,11 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nome: figura-padrao-com-pilha, ref: claude/mapa-offline, gpu: swiftshader_indirect, muda: "true" }
-          - { nome: figura-swangle, ref: claude/mapa-offline, gpu: swangle_indirect, muda: "true" }
-          - { nome: figura-lavapipe, ref: claude/mapa-offline, gpu: lavapipe, muda: "true" }
-          - { nome: tudo-na-placa-swangle, ref: 24ef0ed, gpu: swangle_indirect, muda: "true" }
-          - { nome: figura-hardware, ref: claude/mapa-offline, gpu: swiftshader_indirect, muda: "python3 /tmp/hw.py $M" }
+          - { nome: deitada, ref: claude/mapa-offline, gpu: swangle_indirect, muda: "true" }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
@@ -65,22 +61,17 @@ jobs:
           t.adb("install", "-r", "-t", sys.argv[1], timeout=300, check=True)
           subprocess.Popen("adb logcat -T 1 > /tmp/logcat.txt 2>&1", shell=True)
           t.abre_frio(); print("boas-vindas", t.espera("Qual é o seu município?", 90) is not None); vivo("abrir")
-          t.aba("Mapa"); print("mapa", t.espera("Produtividade da soja", 20) is not None); vivo("aba Mapa")
-          for volta in range(3):
-              for r in ("Área de soja", "Tendência", "Produtividade", "Safra a safra"):
-                  t.toca(r, 8); time.sleep(1); vivo(f"{volta} {r}")
-              t.sh(f"dumpsys gfxinfo {t.PACOTE} reset")
-              t.toca("Passar as safras", 8)
-              for i in range(8):
-                  time.sleep(3); vivo(f"{volta} passando {3*(i+1)} s")
-              print("fluidez", t.fluidez())
-              t.toca("Média de 5 safras", 8); vivo(f"{volta} média")
-              for i in range(3):
-                  t.toca("Aproximar o mapa", 5); vivo(f"{volta} aproximar {i}")
-              for i in range(6):
-                  t.sh("input swipe 800 900 300 1000 200"); time.sleep(.5)
-              vivo(f"{volta} arrastar")
-              t.toca("Mostrar o estado inteiro", 5); vivo(f"{volta} enquadrar")
+          t.sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1; cmd window user-rotation lock 1")
+          for volta in range(4):
+              time.sleep(3); t.abre_frio(); time.sleep(8); t.aba("Mapa"); time.sleep(3)
+              print("tela", t.sh("dumpsys window displays | grep -o 'cur=[0-9x]*' | head -1"))
+              m["largura_px"], m["altura_px"] = 2400, 1080
+              for rotulo, y in (("75%, como era", 0.75), ("60%, como ficou", 0.60)):
+                  antes = [n["texto"] for n in t.arvore() if n.get("texto")]
+                  t.sh(f"input swipe 1200 {int(1080*y)} 1200 324 250"); time.sleep(1.5)
+                  depois = [n["texto"] for n in t.arvore() if n.get("texto")]
+                  print("deslizar a", rotulo, "moveu" if antes != depois else "NAO moveu", flush=True)
+                  t.sh("input swipe 1200 400 1200 760 250"); time.sleep(1)
           print("chegou ao fim")
           PY
       - uses: reactivecircus/android-emulator-runner@v2
