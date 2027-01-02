@@ -195,7 +195,9 @@ def tela(nome: str) -> None:
 
 def rola(vezes: int, para_cima: bool = False) -> None:
     w, h = res["medidas"]["largura_px"], res["medidas"]["altura_px"]
-    a, b = (int(h * 0.75), int(h * 0.30))
+    # Deitada, a 75% da altura o dedo caía na barra das abas (a partir de 806 de
+    # 1080 px no Android 14) e a página não descia (run 53321658095).
+    a, b = (int(h * (0.60 if w > h else 0.75)), int(h * 0.30))
     for _ in range(vezes):
         y1, y2 = (b, a) if para_cima else (a, b)
         sh(f"input swipe {w // 2} {y1} {w // 2} {y2} 250")
