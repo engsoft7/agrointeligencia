@@ -67,6 +67,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -82,6 +83,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -393,10 +395,10 @@ private class Tracador {
 }
 
 /**
- * O mapa pintado numa figura, que a tela só mostra. Desenhar mais de cem
- * municípios recortados direto na placa de vídeo, a cada quadro, derrubava o
- * emulador do Android 14 (run 53191093890), e num celular fraco pesa à toa: a
- * página do servidor, antes, já era desenhada assim (LAYER_TYPE_SOFTWARE).
+ * O mapa pintado numa figura, com os nomes, que a tela só mostra. Desenhar mais
+ * de cem municípios recortados e os nomes com borda direto na placa de vídeo, a
+ * cada quadro, derrubava o emulador do Android 14, e num celular fraco pesa à
+ * toa: a página do servidor, antes, já era desenhada assim (LAYER_TYPE_SOFTWARE).
  *
  * Arrastar e ampliar movem a figura, que tem uma sobra em volta; ela só é
  * pintada de novo quando a sobra acaba, quando a ampliação muda muito ou
@@ -408,23 +410,26 @@ private class Figura {
     private var vez = 0
     private var feita: Any? = null
     private var e = 1f; private var dx = 0f; private var dy = 0f
+    private var sobra = Offset.Zero
     private val pincel = CanvasDrawScope()
 
     fun DrawScope.mostra(chave: Any, tela: Tracador, ampliado: Boolean, mexendo: Boolean,
-                         pinta: DrawScope.(e: Float, dx: Float, dy: Float) -> Unit) {
+                         pinta: DrawScope.(e: Float, dx: Float, dy: Float, sobra: Offset) -> Unit) {
         val escala = tela.e / e
+        val parado = !mexendo && (tela.dx + sobra.x != dx || tela.dy + sobra.y != dy)
         val atual = folhas[vez]
         val esquerda = tela.dx - dx * escala; val topo = tela.dy - dy * escala
         val cobre = atual != null && esquerda <= 0.5f && topo <= 0.5f &&
             esquerda + atual.width * escala >= size.width - 0.5f && topo + atual.height * escala >= size.height - 0.5f
-        if (!cobre || feita != chave || !(escala == 1f || (mexendo && escala in 0.7f..1.6f))) {
+        if (!cobre || parado || feita != chave || !(escala == 1f || (mexendo && escala in 0.7f..1.6f))) {
             val sobraX = if (ampliado) (size.width / 8).roundToInt() else 0
             val sobraY = if (ampliado) (size.height / 8).roundToInt() else 0
             val w = ceil(size.width).toInt() + 2 * sobraX; val h = ceil(size.height).toInt() + 2 * sobraY
             vez = 1 - vez
             val folha = folhas[vez]?.takeIf { it.width == w && it.height == h } ?: ImageBitmap(w, h).also { folhas[vez] = it }
-            e = tela.e; dx = tela.dx + sobraX; dy = tela.dy + sobraY; feita = chave
-            pincel.draw(this, layoutDirection, Canvas(folha), Size(w.toFloat(), h.toFloat())) { pinta(e, dx, dy) }
+            sobra = Offset(sobraX.toFloat(), sobraY.toFloat())
+            e = tela.e; dx = tela.dx + sobra.x; dy = tela.dy + sobra.y; feita = chave
+            pincel.draw(this, layoutDirection, Canvas(folha), Size(w.toFloat(), h.toFloat())) { pinta(e, dx, dy, sobra) }
         }
         val f = tela.e / e
         // Do mesmo tamanho, em pixels inteiros: meio pixel de diferença borrava as linhas.
@@ -469,7 +474,7 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
     val nomesFortes = remember(medidor, tamanhoNome, escuro) { Nomes(medidor, TextStyle(fontSize = tamanhoNome * 1.15f, fontWeight = FontWeight.Bold)) }
 
     val densidade = LocalDensity.current.density
-    val chave = remember(safras, visao, foco, escuro, densidade) { Any() }
+    val chave = remember(safras, visao, foco, escuro, densidade, letra) { Any() }
 
     Canvas(
         modifier = modifier
@@ -518,7 +523,8 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
     ) {
         val e = estado.escala(size.width, size.height)
         tela.vista(e, size.width / 2 - estado.cx * e, estado.meio(size.height) - estado.cy * e, size.width, size.height, 8.dp.toPx())
-        with(figura) { mostra(chave, tela, estado.zoom > 1.01f, estado.mexendo) { e, dx, dy ->
+        val quadro = size
+        with(figura) { mostra(chave, tela, estado.zoom > 1.01f, estado.mexendo) { e, dx, dy, sobra ->
             drawRect(cores.fundo)
             tracador.vista(e, dx, dy, size.width, size.height, 8.dp.toPx())
             val areas = visao.camada == Camada.AREA
@@ -553,8 +559,8 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
                 drawPath(p, cores.volta, style = Stroke(5.5.dp.toPx(), join = StrokeJoin.Round))
                 drawPath(p, cores.foco, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
             }
+            translate(sobra.x, sobra.y) { nomes(quadro, geo, porArea, foco, tela, nomes, nomesFortes, cores) }
         } }
-        nomes(geo, porArea, foco, tela, nomes, nomesFortes, cores)
         estado.posicao?.let { p ->
             val c = Offset(tela.x(mapaX(p.lon)), tela.y(mapaY(p.lat)))
             drawCircle(cores.posicao.copy(alpha = 0.25f), 16.dp.toPx(), c)
@@ -565,8 +571,8 @@ fun MapaDesenhado(dados: DadosDoMapa, estado: EstadoDoMapa, foco: Long?, descric
     }
 }
 
-/** Os nomes que cabem sem um cobrir o outro: o do foco primeiro, depois os de mais soja. */
-private fun DrawScope.nomes(geo: GeometriaDoEstado, porArea: List<Long>, foco: Long?, t: Tracador,
+/** Os nomes que cabem no quadro sem um cobrir o outro: o do foco primeiro, depois os de mais soja. */
+private fun DrawScope.nomes(size: Size, geo: GeometriaDoEstado, porArea: List<Long>, foco: Long?, t: Tracador,
                             nomes: Nomes, fortes: Nomes, cores: CoresDoMapa) {
     // A régua e os botões, embaixo, já ocupam o lugar deles.
     val ocupados = mutableListOf(
@@ -599,12 +605,16 @@ private fun DrawScope.regua(s: EstadoDoMapa, t: Tracador, medidor: TextMeasurer,
     if (km <= 0) return
     val w = (km * porKm).toFloat()
     val x = 10.dp.toPx(); val y = size.height - 12.dp.toPx(); val d = 4.dp.toPx()
-    val linha = Path().apply { moveTo(x, y - d); lineTo(x, y); lineTo(x + w, y); lineTo(x + w, y - d) }
-    drawPath(linha, cores.volta, style = Stroke(4.dp.toPx()))
-    drawPath(linha, cores.nome, style = Stroke(1.5.dp.toPx()))
     val texto = medidor.measure(milhar(km) + " km", TextStyle(fontSize = letra))
-    val canto = Offset(x + 4.dp.toPx(), y - d - texto.size.height)
-    comContorno(texto, canto, cores.nome, cores.volta)
+    // Um fundo no lugar da borda: a régua muda a cada quadro, e assim é leve de desenhar.
+    val folga = 4.dp.toPx()
+    drawRoundRect(cores.volta.copy(alpha = 0.8f), Offset(x - folga, y - d - texto.size.height - folga / 2),
+                  Size(max(w, texto.size.width + folga) + 2 * folga, d + texto.size.height + 1.5f * folga), CornerRadius(folga))
+    val traco = 1.5.dp.toPx()
+    drawLine(cores.nome, Offset(x, y), Offset(x + w, y), traco, StrokeCap.Square)
+    drawLine(cores.nome, Offset(x, y - d), Offset(x, y), traco, StrokeCap.Square)
+    drawLine(cores.nome, Offset(x + w, y - d), Offset(x + w, y), traco, StrokeCap.Square)
+    drawText(texto, cores.nome, Offset(x + folga, y - d - texto.size.height))
 }
 
 /**
