@@ -171,6 +171,7 @@ fun MetodologiaCard(kpis: FinancaResponse?, validacao: ValidacaoModelo?) {
                 lineHeight = 16.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Start
             )
+            BotaoPolitica()
             BotaoLicencas()
         }
     }

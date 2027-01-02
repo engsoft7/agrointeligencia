@@ -13,3 +13,15 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
+    # Só recompila a API quando muda o que ela usa (backend, o model.py do
+    # painel, os dados da pesquisa ou as dependências). Mudança só em docs,
+    # testes ou dados de teste não dispara novo build no Render.
+    buildFilter:
+      paths:
+        - software/api_backend/**
+        - software/dashboard_web/model.py
+        - pesquisa/dados/**
+        - requirements.txt
+      ignoredPaths:
+        - software/api_backend/test_*.py
+        - software/api_backend/dados_de_teste/**

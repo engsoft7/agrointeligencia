@@ -246,5 +246,10 @@ fun categoriaUv(uv: Double?): Int? = uv?.roundToInt()?.let {
     }
 }
 
-/** Coordenada arredondada a 0,01° (cerca de 1 km): basta à previsão e não expõe a sede da fazenda. */
-fun arredonda(c: Double): Double = Math.round(c * 100) / 100.0
+/**
+ * Coordenada arredondada a 0,02° (cerca de 2 km): basta à previsão e não expõe a
+ * sede da fazenda. O passo não pode diminuir: na Segurança dos dados do Google
+ * Play, posição aproximada é a de uma área de 3 km² ou mais, e é a aproximada
+ * que o app declara. O quadrado de 0,01° tem só 1,2 km².
+ */
+fun arredonda(c: Double): Double = Math.round(c * 50) / 50.0

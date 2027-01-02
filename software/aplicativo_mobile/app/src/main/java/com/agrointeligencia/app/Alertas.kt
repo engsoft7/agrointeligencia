@@ -123,7 +123,7 @@ object Alertas {
 
     /**
      * O lugar da previsão e o estado, para a conferência em segundo plano, que
-     * não abre a tela. O lugar já vem arredondado a ~1 km quando é o GPS.
+     * não abre a tela. O lugar já vem arredondado a ~2 km quando é o GPS.
      */
     fun guardaContexto(prefs: SharedPreferences, lugar: LugarTempo?, uf: String) {
         prefs.edit()
@@ -172,7 +172,7 @@ class AlertasJob : JobService() {
 /** De onde a conferência tira os dados; os testes trocam por respostas fixas. */
 class FontesDosAlertas(
     val avisos: suspend (LugarTempo) -> AvisosResponse = { l ->
-        RetrofitClient.getInstance().getAvisos(l.lat, l.lon, l.geocode)
+        RetrofitClient.getInstance().getAvisos(arredonda(l.lat), arredonda(l.lon), l.geocode)
     },
     val previsao: suspend (LugarTempo) -> PrevisaoTempo = { l -> OpenMeteo.previsao(l.lat, l.lon) },
     val mercado: suspend (String) -> MercadoResponse = { uf ->
