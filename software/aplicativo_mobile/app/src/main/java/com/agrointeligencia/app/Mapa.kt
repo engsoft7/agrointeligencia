@@ -396,9 +396,10 @@ private class Tracador {
 
 /**
  * O mapa pintado numa figura, com os nomes, que a tela só mostra. Desenhar mais
- * de cem municípios recortados e os nomes com borda direto na placa de vídeo, a
- * cada quadro, derrubava o emulador do Android 14, e num celular fraco pesa à
- * toa: a página do servidor, antes, já era desenhada assim (LAYER_TYPE_SOFTWARE).
+ * de cem municípios recortados e os nomes com borda a cada quadro pesa à toa num
+ * celular fraco: a página do servidor, antes, já era desenhada assim
+ * (LAYER_TYPE_SOFTWARE). No emulador do Android 14, a mediana por quadro, ao
+ * passar as safras, caiu de uns 150 a 200 ms para uns 60 ms.
  *
  * Arrastar e ampliar movem a figura, que tem uma sobra em volta; ela só é
  * pintada de novo quando a sobra acaba, quando a ampliação muda muito ou

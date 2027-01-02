@@ -164,6 +164,10 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-boot-timeout: 900
+          # No Android 14, o mapa fechava o emulador inteiro, e não o aplicativo:
+          # quem cai é o desenho por programa do emulador (SwiftShader para GLES).
+          # Com o ANGLE, as mesmas telas passam (run 53227292626).
+          emulator-options: -no-window -gpu ${{ matrix.api >= 34 && 'swangle_indirect' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           script: bash software/automacao_github/teste_premium_emulador.sh saida/aparelho_api${{ matrix.api }}_${{ matrix.apk }} /tmp/teste.apk ${{ matrix.apk == 'branch' && '1' || '0' }}
 
       # O que a API do runner fez (de onde vieram os estados, o que não
