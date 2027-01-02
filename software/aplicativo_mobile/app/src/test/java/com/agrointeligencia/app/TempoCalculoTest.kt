@@ -136,9 +136,24 @@ class TempoCalculoTest {
     }
 
     @Test
-    fun posicao_arredondada_a_um_quilometro() {
+    fun posicao_arredondada_a_dois_quilometros() {
         assertEquals(-3.0, arredonda(-3.00212), 1e-9)
-        assertEquals(-47.35, arredonda(-47.3527), 1e-9)
+        assertEquals(-47.36, arredonda(-47.3527), 1e-9)
+        // O arredondamento de novo não anda: a posição guardada continua a mesma.
+        assertEquals(-47.36, arredonda(arredonda(-47.3527)), 1e-9)
+    }
+
+    /** A Segurança dos dados do Google Play chama de aproximada a posição numa área de 3 km² ou mais. */
+    @Test
+    fun posicao_enviada_cabe_na_definicao_de_aproximada() {
+        // O menor passo entre dois valores vizinhos, medido na própria função.
+        val passo = (1..100).map { arredonda(it / 1000.0) }.distinct().zipWithNext { x, y -> y - x }.min()
+        val kmPorGrau = 111.2
+        // Do Equador ao Chuí: quanto mais ao sul, mais estreito o grau de longitude.
+        for (lat in 0..34) {
+            val area = (passo * kmPorGrau) * (passo * kmPorGrau * Math.cos(Math.toRadians(lat.toDouble())))
+            assertTrue("latitude -$lat: ${area} km²", area >= 3.0)
+        }
     }
 
     @Test

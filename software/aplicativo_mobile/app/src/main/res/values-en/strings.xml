@@ -88,7 +88,7 @@
     <string name="alertas_preco_explicacao">Notify me when CONAB\'s weekly price in the region reaches the target price. CONAB publishes once a week; it notifies again only after the price falls below it.</string>
     <string name="alertas_preco_alvo">Target price per bag</string>
     <string name="alertas_testar">Send a test notification</string>
-    <string name="alertas_privacidade">To check, the app sends the forecast location (the municipality seat or your position rounded to about 1 km) and the state, as the Weather and Market screens already do. Nothing else leaves the phone.</string>
+    <string name="alertas_privacidade">To check, the app sends the forecast location (the municipality seat or your position rounded to about 2 km) and the state, as the Weather and Market screens already do. Nothing else leaves the phone.</string>
     <string name="alertas_ligado">on</string>
     <string name="alertas_desligado">off</string>
 
@@ -303,6 +303,7 @@
     <string name="credito_mapbiomas">MapBiomas Project, Collection 10.1 of the Annual Land Cover and Land Use Maps of Brazil, accessed in 2026 through Google Earth Engine.</string>
     <string name="credito_copernicus">Contains modified Copernicus Climate Change Service information (2026). Neither the European Commission nor ECMWF is responsible for any use that may be made of it.</string>
     <string name="credito_ptax">Open Database License (ODbL).</string>
+    <string name="politica_abrir">Privacy policy</string>
     <string name="licencas_abrir">Open-source licenses</string>
     <string name="licencas_fechar">Close</string>
     <string name="mercado_aviso">Market information, not a buy or sell recommendation.</string>
@@ -523,7 +524,7 @@
     <string name="voltar_ao_resumo">Back to Summary</string>
     <string name="tempo_titulo">Weather in the field</string>
     <string name="tempo_na_sede">%1$s, at the municipal seat</string>
-    <string name="tempo_arredondada">%1$s, rounded to about 1 km</string>
+    <string name="tempo_arredondada">%1$s, rounded to about 2 km</string>
     <string name="tempo_falhou">Could not download the forecast. Check the connection and tap refresh.</string>
     <string name="tempo_escolha_municipio">Choose a municipality to see the forecast.</string>
     <string name="tempo_sem_conexao">No connection: showing the last downloaded forecast.</string>

@@ -5,7 +5,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Estimativa no campo: área do talhão marcando os cantos com o GPS,
          só com a tela aberta. Tempo na lavoura: a posição, se o produtor
-         pedir, para a previsão no lugar dele (sai arredondada a ~1 km). A
+         pedir, para a previsão no lugar dele (pede só a aproximada no Android 12
+         ou mais novo, e sai arredondada a ~2 km). A
          câmera é a do próprio celular, chamada por intent, e por isso o app
          não pede permissão de câmera. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

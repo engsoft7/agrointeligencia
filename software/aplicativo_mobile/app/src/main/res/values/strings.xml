@@ -86,7 +86,7 @@
     <string name="alertas_preco_explicacao">Avisar quando o preço semanal da CONAB na região chegar ao preço-alvo. A CONAB publica uma vez por semana; avisa de novo só depois de o preço cair abaixo dele.</string>
     <string name="alertas_preco_alvo">Preço-alvo por saca</string>
     <string name="alertas_testar">Mandar uma notificação de teste</string>
-    <string name="alertas_privacidade">Para conferir, o app manda o lugar da previsão (a sede do município ou a sua posição arredondada a cerca de 1 km) e o estado, como as telas Tempo e Mercado já fazem. Nada mais sai do celular.</string>
+    <string name="alertas_privacidade">Para conferir, o app manda o lugar da previsão (a sede do município ou a sua posição arredondada a cerca de 2 km) e o estado, como as telas Tempo e Mercado já fazem. Nada mais sai do celular.</string>
     <string name="alertas_ligado">ligado</string>
     <string name="alertas_desligado">desligado</string>
 
@@ -311,6 +311,7 @@
     <string name="credito_mapbiomas">Projeto MapBiomas, Coleção 10.1 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil, acessada em 2026 pelo Google Earth Engine.</string>
     <string name="credito_copernicus">Contém informação modificada do Copernicus Climate Change Service (2026). Nem a Comissão Europeia nem o ECMWF respondem pelo uso que se faça dela.</string>
     <string name="credito_ptax">Licença Open Database License (ODbL).</string>
+    <string name="politica_abrir">Política de privacidade</string>
     <string name="licencas_abrir">Licenças de código aberto</string>
     <string name="licencas_fechar">Fechar</string>
     <string name="mercado_aviso">Informação de mercado, não recomendação de compra ou venda.</string>
@@ -531,7 +532,7 @@
     <string name="voltar_ao_resumo">Voltar ao Resumo</string>
     <string name="tempo_titulo">Tempo na lavoura</string>
     <string name="tempo_na_sede">%1$s, na sede do município</string>
-    <string name="tempo_arredondada">%1$s, arredondada a cerca de 1 km</string>
+    <string name="tempo_arredondada">%1$s, arredondada a cerca de 2 km</string>
     <string name="tempo_falhou">Não foi possível baixar a previsão. Confira a conexão e toque em atualizar.</string>
     <string name="tempo_escolha_municipio">Escolha um município para ver a previsão.</string>
     <string name="tempo_sem_conexao">Sem conexão: mostrando a última previsão baixada.</string>

@@ -35,7 +35,7 @@ Release, a da API em [`api.engsoft7.com.br`](https://api.engsoft7.com.br) e a do
   certificado inválido: a coleta para e abre uma issue.
 - **Aplicativo.** Só conexões HTTPS, sem backup automático para a nuvem, sem
   componentes abertos a outros aplicativos além da tela inicial, e a posição
-  sai arredondada a cerca de 1 km. Fotos, marcações e o caderno da safra
+  sai arredondada a cerca de 2 km. Fotos, marcações e o caderno da safra
   ficam só no celular. Detalhes na
   [política de privacidade](https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/).
 - **API.** Não mantém cadastro nem persiste dados enviados pelo usuário. As rotas consultam dados e a rota `POST /api/simulacao` calcula cenários em memória, sem gravar alterações.
