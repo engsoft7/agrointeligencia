@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Build
 import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,6 +45,18 @@ private const val ESPERA_POSICAO_MS = 30_000L
 // A última posição conhecida basta se for desta última hora: a previsão do
 // tempo e a escolha do município têm resolução de quilômetros.
 private const val IDADE_MAXIMA_POSICAO_MS = 60 * 60 * 1000L
+
+/**
+ * O que pedir para a leitura única. Ela só precisa de quilômetros, e a regra de
+ * localização do Google Play (em vigor em 27/01/2027) manda pedir o menor
+ * alcance que atende: a partir do Android 12, só a aproximada. Até o Android 11
+ * o pedido é um só para o usuário e o provedor de GPS exige a precisa, sem a
+ * qual o celular fora de rede não acharia posição nenhuma. A precisa de verdade
+ * fica para a medição do talhão (MedicaoGps, em EstimativaCampo.kt).
+ */
+internal fun permissoesDaLeituraUnica(sdk: Int = Build.VERSION.SDK_INT): Array<String> =
+    if (sdk >= Build.VERSION_CODES.S) arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+    else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
 
 /**
  * [aoObter] recebe a posição; [aoFalhar], a frase a mostrar quando não há
@@ -120,7 +133,7 @@ fun rememberLeitorDePosicao(
             // Um segundo toque enquanto procura não abre outra leitura.
             if (!leitor.procurando) {
                 if (temPermissao()) localizar()
-                else pedir.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                else pedir.launch(permissoesDaLeituraUnica())
             }
         }
     }

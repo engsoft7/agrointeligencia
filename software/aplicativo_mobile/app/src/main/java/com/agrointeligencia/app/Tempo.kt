@@ -56,7 +56,7 @@ import kotlin.math.roundToInt
 //
 // O lugar é a sede do município escolhido ou, se o produtor pedir, a posição
 // do GPS: num município do tamanho de São Félix do Xingu a fazenda pode estar
-// a centenas de quilômetros da sede. A posição vai arredondada a cerca de 1 km.
+// a centenas de quilômetros da sede. A posição vai arredondada a cerca de 2 km.
 //
 // As contas (janela de pulverização, balanço de chuva) estão em TempoCalculo.kt.
 
@@ -286,7 +286,7 @@ class EstadoTempo(private val prefs: SharedPreferences, private val nomeDoGps: S
         // Os avisos dependem da API, que pode levar um minuto para acordar; a
         // previsão já está na tela enquanto isso.
         try {
-            val a = RetrofitClient.getInstance().getAvisos(l.lat, l.lon, l.geocode)
+            val a = RetrofitClient.getInstance().getAvisos(arredonda(l.lat), arredonda(l.lon), l.geocode)
             if (lugar != l) return
             avisos = a
             if (a.disponivel) prefs.edit().putString("avisos_$k", gson.toJson(a)).apply()
