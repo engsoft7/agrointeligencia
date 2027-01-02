@@ -1,61 +1,61 @@
 --------- beginning of main
-01-02 16:25:36.440 14475 14506 I PERCURSO: 3s	abriu	boas-vindas
-01-02 16:25:43.931 14475 14506 I PERCURSO: 11s	lista	chegou da API
-01-02 16:25:47.554 14475 14506 I PERCURSO: 14s	resumo	safra 2027 carregada
-01-02 16:25:47.694 14475 14506 I PERCURSO: 14s	ok	Resumo mostra a última safra do IBGE, 2025
-01-02 16:25:53.048 14475 14506 I PERCURSO: 20s	ok	a tela do Tempo mostra a previsão ou explica que não a baixou
-01-02 16:25:53.077 14475 14506 I PERCURSO: 20s	tempo	previsão carregada
-01-02 16:25:57.035 14475 14506 I PERCURSO: 24s	ok	o Mapa põe em foco o município escolhido
-01-02 16:25:58.226 14475 14506 I PERCURSO: 25s	ok	o Mapa mostra a camada Área de soja
-01-02 16:25:59.523 14475 14506 I PERCURSO: 26s	ok	o Mapa mostra a camada Tendência
-01-02 16:26:01.521 14475 14506 I PERCURSO: 28s	ok	o Mapa mostra uma safra de cada vez
-01-02 16:26:02.984 14475 14506 I PERCURSO: 30s	ok	Histórico começa na projeção mais distante ou na safra em curso
-01-02 16:26:17.887 14475 14506 I PERCURSO: 45s	ok	sem internet, o Resumo abre com os dados guardados
-01-02 16:26:17.919 14475 14506 I PERCURSO: 45s	ok	sem internet, o app avisa
-01-02 16:26:19.698 14475 14506 I PERCURSO: 46s	ok	sem internet, o Mapa abre com os números do município
-01-02 16:26:25.693 14475 14506 I PERCURSO: 52s	ok	sem internet, a Estimativa no campo abre
-01-02 16:26:25.695 14475 14506 I PERCURSO: 52s	fim	percurso completo
-01-02 16:26:25.783 14475 14506 I PERCURSO: a11y	01_boas_vindas	sem achados
-01-02 16:26:25.783 14475 14506 I PERCURSO: a11y	02_lista	sem achados
-01-02 16:26:25.783 14475 14506 I PERCURSO: a11y	03_resumo	sem achados
-01-02 16:26:25.783 14475 14506 I PERCURSO: a11y	04_resumo_1	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	04_resumo_2	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	04_resumo_3	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	04_resumo_4	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	05_tempo	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	06_estimativa_no_campo	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	07_mapa	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	07_mapa_area	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	07_mapa_tend	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	07_mapa_safra	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	08_historico	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	09_historico_1	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	09_historico_2	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	09_historico_3	sem achados
-01-02 16:26:25.784 14475 14506 I PERCURSO: a11y	10_mercado	sem achados
-01-02 16:26:25.785 14475 14506 I PERCURSO: a11y	11_mercado_1	sem achados
-01-02 16:26:25.785 14475 14506 I PERCURSO: a11y	12_sobre	sem achados
-01-02 16:26:25.785 14475 14506 I PERCURSO: a11y	13_sem_internet	sem achados
-01-02 16:26:25.785 14475 14506 I PERCURSO: a11y	14_mapa_sem_internet	sem achados
-01-02 16:26:25.785 14475 14506 I PERCURSO: a11y	15_mercado_sem_internet	sem achados
-01-02 16:26:31.124 14475 14506 I PERCURSO: 2s	api	http://10.0.2.2:8000/
-01-02 16:26:35.455 14475 14506 I PERCURSO: 6s	estado	Mato Grosso escolhido
-01-02 16:26:42.334 14475 14506 I PERCURSO: 13s	ok	a lista de Mato Grosso chegou da API, com Sorriso
-01-02 16:26:47.049 14475 14506 I PERCURSO: 18s	ok	Resumo de Sorriso com a safra em curso
-01-02 16:26:51.151 14475 14506 I PERCURSO: 22s	ok	Histórico de Sorriso com o gráfico e os cartões por safra
-01-02 16:26:54.304 14475 14506 I PERCURSO: 25s	fim	percurso em Mato Grosso completo
-01-02 16:26:54.305 14475 14506 I PERCURSO: a11y	20_estado_mt	sem achados
-01-02 16:26:54.305 14475 14506 I PERCURSO: a11y	20_busca_mt	sem achados
-01-02 16:26:54.305 14475 14506 I PERCURSO: a11y	21_resumo_mt	sem achados
-01-02 16:26:54.306 14475 14506 I PERCURSO: a11y	22_resumo_mt_1	sem achados
-01-02 16:26:54.306 14475 14506 I PERCURSO: a11y	22_resumo_mt_2	sem achados
-01-02 16:26:54.306 14475 14506 I PERCURSO: a11y	22_resumo_mt_3	sem achados
-01-02 16:26:54.307 14475 14506 I PERCURSO: a11y	22_resumo_mt_4	sem achados
-01-02 16:26:54.307 14475 14506 I PERCURSO: a11y	23_historico_mt	sem achados
-01-02 16:26:54.307 14475 14506 I PERCURSO: a11y	24_mercado_mt	sem achados
-01-02 16:26:54.307 14475 14506 I PERCURSO: a11y	25_sobre_mt	sem achados
-01-02 16:27:05.152 14475 14506 I PERCURSO: 9s	ok	sem internet e sem nada guardado, o Mapa abre
-01-02 16:27:18.617 14475 14506 I PERCURSO: 22s	ok	sem internet, o Mapa troca de estado e vai a Sorriso
-01-02 16:27:18.617 14475 14506 I PERCURSO: 22s	fim	mapa sem internet completo
-01-02 16:27:18.637 14475 14506 I PERCURSO: a11y	30_mapa_primeira_abertura	sem achados
-01-02 16:27:18.650 14475 14506 I PERCURSO: a11y	31_mapa_mt_sem_internet	sem achados
+01-02 16:50:05.663 13558 13597 I PERCURSO: 3s	abriu	boas-vindas
+01-02 16:50:15.188 13558 13597 I PERCURSO: 12s	lista	chegou da API
+01-02 16:50:17.402 13558 13597 I PERCURSO: 15s	resumo	safra 2027 carregada
+01-02 16:50:17.419 13558 13597 I PERCURSO: 15s	ok	Resumo mostra a última safra do IBGE, 2025
+01-02 16:50:22.068 13558 13597 I PERCURSO: 19s	ok	a tela do Tempo mostra a previsão ou explica que não a baixou
+01-02 16:50:22.083 13558 13597 I PERCURSO: 19s	tempo	previsão carregada
+01-02 16:50:24.957 13558 13597 I PERCURSO: 22s	ok	o Mapa põe em foco o município escolhido
+01-02 16:50:25.974 13558 13597 I PERCURSO: 23s	ok	o Mapa mostra a camada Área de soja
+01-02 16:50:26.986 13558 13597 I PERCURSO: 24s	ok	o Mapa mostra a camada Tendência
+01-02 16:50:28.490 13558 13597 I PERCURSO: 26s	ok	o Mapa mostra uma safra de cada vez
+01-02 16:50:29.718 13558 13597 I PERCURSO: 27s	ok	Histórico começa na projeção mais distante ou na safra em curso
+01-02 16:50:43.258 13558 13597 I PERCURSO: 41s	ok	sem internet, o Resumo abre com os dados guardados
+01-02 16:50:43.357 13558 13597 I PERCURSO: 41s	ok	sem internet, o app avisa
+01-02 16:50:44.946 13558 13597 I PERCURSO: 42s	ok	sem internet, o Mapa abre com os números do município
+01-02 16:50:50.568 13558 13597 I PERCURSO: 48s	ok	sem internet, a Estimativa no campo abre
+01-02 16:50:50.568 13558 13597 I PERCURSO: 48s	fim	percurso completo
+01-02 16:50:50.586 13558 13597 I PERCURSO: a11y	01_boas_vindas	sem achados
+01-02 16:50:50.652 13558 13597 I PERCURSO: a11y	02_lista	sem achados
+01-02 16:50:50.652 13558 13597 I PERCURSO: a11y	03_resumo	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	04_resumo_1	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	04_resumo_2	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	04_resumo_3	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	04_resumo_4	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	05_tempo	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	06_estimativa_no_campo	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	07_mapa	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	07_mapa_area	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	07_mapa_tend	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	07_mapa_safra	sem achados
+01-02 16:50:50.653 13558 13597 I PERCURSO: a11y	08_historico	sem achados
+01-02 16:50:50.654 13558 13597 I PERCURSO: a11y	09_historico_1	sem achados
+01-02 16:50:50.654 13558 13597 I PERCURSO: a11y	09_historico_2	sem achados
+01-02 16:50:50.654 13558 13597 I PERCURSO: a11y	09_historico_3	sem achados
+01-02 16:50:50.654 13558 13597 I PERCURSO: a11y	10_mercado	sem achados
+01-02 16:50:50.654 13558 13597 I PERCURSO: a11y	11_mercado_1	sem achados
+01-02 16:50:50.654 13558 13597 I PERCURSO: a11y	12_sobre	sem achados
+01-02 16:50:50.654 13558 13597 I PERCURSO: a11y	13_sem_internet	sem achados
+01-02 16:50:50.654 13558 13597 I PERCURSO: a11y	14_mapa_sem_internet	sem achados
+01-02 16:50:50.654 13558 13597 I PERCURSO: a11y	15_mercado_sem_internet	sem achados
+01-02 16:50:55.305 13558 13597 I PERCURSO: 2s	api	http://10.0.2.2:8000/
+01-02 16:50:59.162 13558 13597 I PERCURSO: 6s	estado	Mato Grosso escolhido
+01-02 16:51:04.566 13558 13597 I PERCURSO: 11s	ok	a lista de Mato Grosso chegou da API, com Sorriso
+01-02 16:51:07.635 13558 13597 I PERCURSO: 14s	ok	Resumo de Sorriso com a safra em curso
+01-02 16:51:11.750 13558 13597 I PERCURSO: 18s	ok	Histórico de Sorriso com o gráfico e os cartões por safra
+01-02 16:51:14.433 13558 13597 I PERCURSO: 21s	fim	percurso em Mato Grosso completo
+01-02 16:51:14.434 13558 13597 I PERCURSO: a11y	20_estado_mt	sem achados
+01-02 16:51:14.434 13558 13597 I PERCURSO: a11y	20_busca_mt	sem achados
+01-02 16:51:14.434 13558 13597 I PERCURSO: a11y	21_resumo_mt	sem achados
+01-02 16:51:14.434 13558 13597 I PERCURSO: a11y	22_resumo_mt_1	sem achados
+01-02 16:51:14.435 13558 13597 I PERCURSO: a11y	22_resumo_mt_2	sem achados
+01-02 16:51:14.435 13558 13597 I PERCURSO: a11y	22_resumo_mt_3	sem achados
+01-02 16:51:14.435 13558 13597 I PERCURSO: a11y	22_resumo_mt_4	sem achados
+01-02 16:51:14.435 13558 13597 I PERCURSO: a11y	23_historico_mt	sem achados
+01-02 16:51:14.435 13558 13597 I PERCURSO: a11y	24_mercado_mt	sem achados
+01-02 16:51:14.436 13558 13597 I PERCURSO: a11y	25_sobre_mt	sem achados
+01-02 16:51:23.832 13558 13597 I PERCURSO: 7s	ok	sem internet e sem nada guardado, o Mapa abre
+01-02 16:51:34.080 13558 13597 I PERCURSO: 18s	ok	sem internet, o Mapa troca de estado e vai a Sorriso
+01-02 16:51:34.081 13558 13597 I PERCURSO: 18s	fim	mapa sem internet completo
+01-02 16:51:34.113 13558 13597 I PERCURSO: a11y	30_mapa_primeira_abertura	sem achados
+01-02 16:51:34.113 13558 13597 I PERCURSO: a11y	31_mapa_mt_sem_internet	sem achados

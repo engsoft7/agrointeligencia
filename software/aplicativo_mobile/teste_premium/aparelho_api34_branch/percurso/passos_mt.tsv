@@ -1,6 +1,6 @@
 2s	api	http://10.0.2.2:8000/
 6s	estado	Mato Grosso escolhido
-13s	ok	a lista de Mato Grosso chegou da API, com Sorriso
-18s	ok	Resumo de Sorriso com a safra em curso
-22s	ok	Histórico de Sorriso com o gráfico e os cartões por safra
-25s	fim	percurso em Mato Grosso completo
+11s	ok	a lista de Mato Grosso chegou da API, com Sorriso
+14s	ok	Resumo de Sorriso com a safra em curso
+18s	ok	Histórico de Sorriso com o gráfico e os cartões por safra
+21s	fim	percurso em Mato Grosso completo

@@ -1,16 +1,16 @@
-2s	abriu	boas-vindas
-3s	lista	chegou da API
-4s	resumo	safra 2027 carregada
-4s	ok	Resumo mostra a última safra do IBGE, 2025
-6s	ok	a tela do Tempo mostra a previsão ou explica que não a baixou
-6s	tempo	previsão carregada
-7s	ok	o Mapa põe em foco o município escolhido
-7s	ok	o Mapa mostra a camada Área de soja
-8s	ok	o Mapa mostra a camada Tendência
-8s	ok	o Mapa mostra uma safra de cada vez
-9s	ok	Histórico começa na projeção mais distante ou na safra em curso
-16s	ok	sem internet, o Resumo abre com os dados guardados
-16s	ok	sem internet, o app avisa
-16s	ok	sem internet, o Mapa abre com os números do município
-20s	ok	sem internet, a Estimativa no campo abre
-20s	fim	percurso completo
+3s	abriu	boas-vindas
+5s	lista	chegou da API
+6s	resumo	safra 2027 carregada
+6s	ok	Resumo mostra a última safra do IBGE, 2025
+8s	ok	a tela do Tempo mostra a previsão ou explica que não a baixou
+8s	tempo	previsão carregada
+9s	ok	o Mapa põe em foco o município escolhido
+10s	ok	o Mapa mostra a camada Área de soja
+10s	ok	o Mapa mostra a camada Tendência
+11s	ok	o Mapa mostra uma safra de cada vez
+11s	ok	Histórico começa na projeção mais distante ou na safra em curso
+19s	ok	sem internet, o Resumo abre com os dados guardados
+19s	ok	sem internet, o app avisa
+20s	ok	sem internet, o Mapa abre com os números do município
+24s	ok	sem internet, a Estimativa no campo abre
+24s	fim	percurso completo

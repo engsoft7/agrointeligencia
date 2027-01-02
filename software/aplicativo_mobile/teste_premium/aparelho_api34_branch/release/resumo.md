@@ -17,7 +17,7 @@
 | fonte 200%: Resumo abre | ok |  |
 | tela pequena: Resumo abre | ok |  |
 | tela tablet: Resumo abre | ok |  |
-| tela deitada: Resumo abre | **falha** |  |
+| tela deitada: Resumo abre | ok |  |
 | o emulador ficou sem internet | ok |  |
 | sem internet: Resumo abre com os dados guardados | ok |  |
 | sem internet: o app avisa | ok |  |
@@ -40,33 +40,33 @@
  "densidade_dpi": 420,
  "apk_mb": 28.1,
  "apk_bytes": 29513348,
- "partida_fria_primeira_ms": 4531,
- "partida_fria_sem_municipio_ms": 4228.0,
- "dados_do_municipio_s": 8.5,
- "memoria_resumo_kb": 37945,
+ "partida_fria_primeira_ms": 3555,
+ "partida_fria_sem_municipio_ms": 2895.0,
+ "dados_do_municipio_s": 7.2,
+ "memoria_resumo_kb": 41652,
  "rolagem_resumo": {
-  "quadros": 111.0,
+  "quadros": 123.0,
   "lentos_pct": 100.0,
-  "p50_ms": 300.0,
-  "p90_ms": 450.0,
-  "p99_ms": 550.0
+  "p50_ms": 200.0,
+  "p90_ms": 350.0,
+  "p99_ms": 450.0
  },
  "mapa_passando_safras": {
   "quadros": 15.0,
   "lentos_pct": 100.0,
-  "p50_ms": 109.0,
-  "p90_ms": 400.0,
-  "p99_ms": 400.0
+  "p50_ms": 65.0,
+  "p90_ms": 250.0,
+  "p99_ms": 250.0
  },
  "rolagem_historico": {
-  "quadros": 92.0,
+  "quadros": 95.0,
   "lentos_pct": 100.0,
-  "p50_ms": 250.0,
-  "p90_ms": 350.0,
-  "p99_ms": 450.0
+  "p50_ms": 150.0,
+  "p90_ms": 250.0,
+  "p99_ms": 300.0
  },
- "memoria_depois_das_abas_kb": 56298,
- "partida_fria_com_municipio_ms": 1926,
+ "memoria_depois_das_abas_kb": 54590,
+ "partida_fria_com_municipio_ms": 1629,
  "monkey": {
   "eventos": 3000,
   "falhas": 0,
@@ -77,8 +77,6 @@
 
 ## Acessibilidade pela árvore do uiautomator
 
-- **r04_resumo_1**: alvos < 48 dp: 115,80 (166×43 dp), 53,8 (166×43 dp); sem rótulo: nenhum
-- **r04_resumo_2**: alvos < 48 dp: View (154×27 dp), View (167×27 dp); sem rótulo: View em (42,65), View em (502,65)
-- **r08_sobre**: alvos < 48 dp: View (339×46 dp); sem rótulo: nenhum
-- **r09_estimativa_no_campo**: alvos < 48 dp: View (347×11 dp); sem rótulo: View em (84,2097)
-- **r18_sem_internet**: alvos < 48 dp: View (379×28 dp); sem rótulo: nenhum
+- **r04_resumo_1**: alvos < 48 dp: 5277,12 (166×38 dp); sem rótulo: nenhum
+- **r09_estimativa_no_campo**: alvos < 48 dp: View (347×36 dp); sem rótulo: nenhum
+- **r20_mapa_primeira_abertura_sem_internet**: alvos < 48 dp: View (379×3 dp); sem rótulo: View em (42,2119)
