@@ -1,1 +1,3 @@
-5s	aviso	o emulador continuou com rede; a primeira abertura sem internet não vale aqui
+5s	ok	sem internet e sem nada guardado, o Mapa abre
+7s	ok	sem internet, o Mapa troca de estado e vai a Sorriso
+7s	fim	mapa sem internet completo

@@ -1,14 +1,33 @@
- 0:(939.0217,1637.7245)
+ACTION_UP): 0:(124.62521,1573.7504)
+:Sending Touch (ACTION_DOWN): 0:(525.0,473.0)
+:Sending Touch (ACTION_UP): 0:(523.9967,449.80527)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(973.0,1545.0)
+:Sending Touch (ACTION_UP): 0:(952.63666,1509.9983)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(72.0,4.0)
+    //[calendar_time:2027-01-02 01:29:41.328  system_uptime:526882]
+    // Sending event #1400
+:Sending Touch (ACTION_UP): 0:(71.49076,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(803.0,2156.0)
+:Sending Touch (ACTION_UP): 0:(811.65247,2144.2273)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(906.0,1620.0)
+:Sending Touch (ACTION_UP): 0:(939.0217,1637.7245)
 :Sending Touch (ACTION_DOWN): 0:(559.0,896.0)
 :Sending Touch (ACTION_UP): 0:(552.0765,961.4917)
 :Sending Trackball (ACTION_MOVE): 0:(-5.0,-2.0)
 :Sending Trackball (ACTION_MOVE): 0:(-2.0,1.0)
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
 :Sending Touch (ACTION_DOWN): 0:(64.0,1272.0)
-    //[calendar_time:2027-01-01 18:27:48.036  system_uptime:571294]
+    //[calendar_time:2027-01-02 01:29:43.506  system_uptime:529060]
     // Sending event #1500
 :Sending Touch (ACTION_UP): 0:(63.388607,1277.041)
-    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(291.0,324.0)
 :Sending Touch (ACTION_UP): 0:(293.51352,321.68927)
 :Sending Touch (ACTION_DOWN): 0:(392.0,992.0)
@@ -31,7 +50,7 @@
 :Sending Touch (ACTION_DOWN): 0:(235.0,1667.0)
 :Sending Touch (ACTION_UP): 0:(224.12166,1663.9562)
 :Sending Trackball (ACTION_MOVE): 0:(-1.0,-4.0)
-    //[calendar_time:2027-01-01 18:27:51.137  system_uptime:574395]
+    //[calendar_time:2027-01-02 01:29:46.583  system_uptime:532138]
     // Sending event #1600
 :Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
 :Sending Trackball (ACTION_MOVE): 0:(2.0,0.0)
@@ -46,7 +65,7 @@
 :Sending Trackball (ACTION_MOVE): 0:(0.0,0.0)
 :Sending Trackball (ACTION_MOVE): 0:(1.0,2.0)
 :Sending Trackball (ACTION_MOVE): 0:(-3.0,4.0)
-    //[calendar_time:2027-01-01 18:27:52.572  system_uptime:575830]
+    //[calendar_time:2027-01-02 01:29:47.982  system_uptime:533536]
     // Sending event #1700
 :Sending Touch (ACTION_DOWN): 0:(766.0,180.0)
 :Sending Touch (ACTION_UP): 0:(799.76324,229.62708)
@@ -65,13 +84,9 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
 :Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
 :Sending Trackball (ACTION_MOVE): 0:(0.0,1.0)
-    //[calendar_time:2027-01-01 18:27:54.618  system_uptime:577876]
+    //[calendar_time:2027-01-02 01:29:49.969  system_uptime:535523]
     // Sending event #1800
 :Sending Touch (ACTION_DOWN): 0:(648.0,1494.0)
-    // Injection Failed
-    // Injection Failed
-    // Injection Failed
-    // Injection Failed
 :Sending Touch (ACTION_UP): 0:(710.5031,1518.8322)
     // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(303.0,2085.0)
@@ -87,15 +102,17 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
 :Sending Touch (ACTION_DOWN): 0:(619.0,1834.0)
 :Sending Touch (ACTION_UP): 0:(612.8825,1850.3553)
+    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(363.0,2106.0)
 :Sending Touch (ACTION_UP): 0:(359.45187,2101.319)
+    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(454.0,354.0)
 :Sending Touch (ACTION_UP): 0:(471.0291,365.83405)
 :Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
 :Sending Touch (ACTION_DOWN): 0:(750.0,594.0)
 :Sending Touch (ACTION_UP): 0:(741.4072,592.2796)
 :Sending Trackball (ACTION_MOVE): 0:(-3.0,-3.0)
-    //[calendar_time:2027-01-01 18:27:57.246  system_uptime:580504]
+    //[calendar_time:2027-01-02 01:29:52.490  system_uptime:538045]
     // Sending event #1900
 :Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
 :Sending Trackball (ACTION_MOVE): 0:(1.0,-4.0)
@@ -120,15 +137,15 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
     // Injection Failed
     // Injection Failed
     // Injection Failed
+    // Injection Failed
 :Sending Touch (ACTION_UP): 0:(76.400894,1306.141)
     // Injection Failed
 :Sending Trackball (ACTION_MOVE): 0:(-1.0,-3.0)
-    //[calendar_time:2027-01-01 18:27:59.568  system_uptime:582826]
+    //[calendar_time:2027-01-02 01:29:54.826  system_uptime:540380]
     // Sending event #2000
 :Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
 :Sending Touch (ACTION_DOWN): 0:(371.0,1166.0)
 :Sending Touch (ACTION_UP): 0:(370.37302,1173.1316)
-    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(937.0,2060.0)
 :Sending Touch (ACTION_UP): 0:(981.40936,2088.1677)
 :Sending Touch (ACTION_DOWN): 0:(805.0,1442.0)
@@ -152,9 +169,9 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_UP): 0:(1052.1522,1994.7909)
 :Sending Touch (ACTION_DOWN): 0:(743.0,1745.0)
 :Sending Touch (ACTION_UP): 0:(748.49316,1665.7487)
-    //[calendar_time:2027-01-01 18:28:02.108  system_uptime:585366]
+    //[calendar_time:2027-01-02 01:29:57.457  system_uptime:543011]
     // Sending event #2100
-    //[calendar_time:2027-01-01 18:28:02.229  system_uptime:585487]
+    //[calendar_time:2027-01-02 01:29:57.591  system_uptime:543145]
     // Sending event #2100
 :Sending Touch (ACTION_DOWN): 0:(552.0,1926.0)
 :Sending Touch (ACTION_UP): 0:(526.8247,1905.0914)
@@ -170,7 +187,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(452.0,512.0)
 :Sending Touch (ACTION_UP): 0:(498.2187,467.557)
 :Sending Touch (ACTION_DOWN): 0:(572.0,2056.0)
-    //[calendar_time:2027-01-01 18:28:03.600  system_uptime:586858]
+    //[calendar_time:2027-01-02 01:29:59.055  system_uptime:544610]
     // Sending event #2200
 :Sending Touch (ACTION_UP): 0:(548.70105,2107.1584)
 :Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
@@ -199,7 +216,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(1001.0,1024.0)
 :Sending Touch (ACTION_UP): 0:(1004.00616,960.0249)
 :Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
-    //[calendar_time:2027-01-01 18:28:07.063  system_uptime:590321]
+    //[calendar_time:2027-01-02 01:30:02.321  system_uptime:547875]
     // Sending event #2300
 :Sending Touch (ACTION_DOWN): 0:(903.0,781.0)
 :Sending Touch (ACTION_UP): 0:(885.46326,785.08594)
@@ -227,13 +244,12 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(147.0,13.0)
 :Sending Touch (ACTION_UP): 0:(147.42354,31.501429)
 :Sending Trackball (ACTION_MOVE): 0:(1.0,-5.0)
-    //[calendar_time:2027-01-01 18:28:10.892  system_uptime:594150]
+    //[calendar_time:2027-01-02 01:30:06.090  system_uptime:551645]
     // Sending event #2400
 :Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
 :Sending Touch (ACTION_DOWN): 0:(483.0,2197.0)
 :Sending Touch (ACTION_UP): 0:(483.69998,2194.0366)
-    // Rejecting start of Intent { act=android.intent.action.CHOOSER cmp=android/com.android.internal.app.ChooserActivity } in package android
 :Sending Touch (ACTION_DOWN): 0:(1063.0,1391.0)
 :Sending Touch (ACTION_UP): 0:(1075.7699,1388.7601)
 :Sending Touch (ACTION_DOWN): 0:(569.0,404.0)
@@ -258,12 +274,11 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
 :Sending Touch (ACTION_DOWN): 0:(530.0,740.0)
 :Sending Touch (ACTION_UP): 0:(538.13086,754.7221)
-    //[calendar_time:2027-01-01 18:28:14.021  system_uptime:597279]
+    //[calendar_time:2027-01-02 01:30:09.144  system_uptime:554698]
     // Sending event #2500
-    //[calendar_time:2027-01-01 18:28:14.141  system_uptime:597399]
+    //[calendar_time:2027-01-02 01:30:09.267  system_uptime:554821]
     // Sending event #2500
 :Sending Trackball (ACTION_MOVE): 0:(-1.0,-5.0)
-    // Rejecting start of Intent { act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.packageinstaller cmp=com.google.android.packageinstaller/com.android.packageinstaller.permission.ui.GrantPermissionsActivity } in package com.google.android.packageinstaller
 :Sending Touch (ACTION_DOWN): 0:(159.0,1807.0)
 :Sending Touch (ACTION_UP): 0:(138.28246,1830.4941)
 :Sending Touch (ACTION_DOWN): 0:(218.0,1604.0)
@@ -283,11 +298,9 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(190.0,1591.0)
 :Sending Touch (ACTION_UP): 0:(204.39847,1599.1886)
 :Sending Touch (ACTION_DOWN): 0:(420.0,328.0)
-    // Injection Failed
-    //[calendar_time:2027-01-01 18:28:16.687  system_uptime:599945]
+    //[calendar_time:2027-01-02 01:30:12.159  system_uptime:557714]
     // Sending event #2600
 :Sending Touch (ACTION_UP): 0:(413.58374,322.3808)
-    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(196.0,842.0)
 :Sending Touch (ACTION_UP): 0:(193.66313,844.33435)
 :Sending Touch (ACTION_DOWN): 0:(811.0,680.0)
@@ -311,6 +324,8 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
     // Injection Failed
     // Injection Failed
     // Injection Failed
+    // Injection Failed
+    // Injection Failed
 :Sending Touch (ACTION_UP): 0:(990.47943,951.5439)
     // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(266.0,1331.0)
@@ -324,10 +339,9 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_UP): 0:(410.31366,1414.1438)
 :Sending Trackball (ACTION_MOVE): 0:(3.0,4.0)
 :Sending Touch (ACTION_DOWN): 0:(118.0,131.0)
-    //[calendar_time:2027-01-01 18:28:19.566  system_uptime:602824]
+    //[calendar_time:2027-01-02 01:30:15.125  system_uptime:560679]
     // Sending event #2700
 :Sending Touch (ACTION_UP): 0:(56.04618,200.55583)
-    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(140.0,1251.0)
 :Sending Touch (ACTION_UP): 0:(142.35849,1254.6044)
 :Sending Touch (ACTION_DOWN): 0:(1047.0,430.0)
@@ -357,7 +371,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(225.0,370.0)
 :Sending Touch (ACTION_UP): 0:(225.87747,358.17935)
 :Sending Trackball (ACTION_MOVE): 0:(-1.0,1.0)
-    //[calendar_time:2027-01-01 18:28:22.254  system_uptime:605511]
+    //[calendar_time:2027-01-02 01:30:17.830  system_uptime:563384]
     // Sending event #2800
 :Sending Touch (ACTION_DOWN): 0:(1030.0,1786.0)
 :Sending Touch (ACTION_UP): 0:(1039.9464,1750.1896)
@@ -371,22 +385,14 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Trackball (ACTION_MOVE): 0:(0.0,-4.0)
 :Sending Touch (ACTION_DOWN): 0:(209.0,335.0)
 :Sending Touch (ACTION_UP): 0:(214.50816,334.69946)
-    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(933.0,533.0)
-    // Injection Failed
-    // Injection Failed
-    // Injection Failed
-    // Injection Failed
-    // Injection Failed
 :Sending Touch (ACTION_UP): 0:(1031.3273,492.01245)
-    // Injection Failed
 :Sending Touch (ACTION_DOWN): 0:(842.0,1786.0)
 :Sending Touch (ACTION_UP): 0:(842.3041,1796.1643)
-    //[calendar_time:2027-01-01 18:28:25.176  system_uptime:608434]
+    //[calendar_time:2027-01-02 01:30:20.662  system_uptime:566216]
     // Sending event #2900
 :Sending Touch (ACTION_DOWN): 0:(724.0,276.0)
 :Sending Touch (ACTION_UP): 0:(744.40607,280.40823)
-    // Rejecting start of Intent { act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.packageinstaller cmp=com.google.android.packageinstaller/com.android.packageinstaller.permission.ui.GrantPermissionsActivity } in package com.google.android.packageinstaller
 :Sending Touch (ACTION_DOWN): 0:(912.0,636.0)
 :Sending Touch (ACTION_UP): 0:(908.80804,625.5414)
 :Sending Touch (ACTION_DOWN): 0:(205.0,387.0)
@@ -407,8 +413,8 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Trackball (ACTION_MOVE): 0:(2.0,0.0)
 Events injected: 3000
 :Sending rotation degree=0, persist=false
-:Dropped: keys=0 pointers=48 trackballs=0 flips=14 rotations=0
-## Network stats: elapsed time=80461ms (0ms mobile, 0ms wifi, 80461ms not connected)
+:Dropped: keys=0 pointers=26 trackballs=0 flips=14 rotations=0
+## Network stats: elapsed time=78835ms (0ms mobile, 0ms wifi, 78835ms not connected)
 // Monkey finished
 
 --- logcat crash ---

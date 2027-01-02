@@ -1,4 +1,4 @@
-INFO:     Started server process [2294]
+INFO:     Started server process [2300]
 INFO:     Waiting for application startup.
 Pará: pronto, do cache da build.
 Modelo carregado e treinado com sucesso.
@@ -12,4 +12,30 @@ Tocantins: pronto, do cache da build.
 Tocantins: modelo pronto (1741 registros).
 Rondônia: pronto, do cache da build.
 Rondônia: modelo pronto (526 registros).
-INFO:     127.0.0.1:42530 - "GET /api/estados HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50256 - "GET /api/estados HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41930 - "GET /api/ping HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41960 - "GET /api/ping HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41968 - "GET /api/municipios HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41960 - "GET /api/contador HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41968 - "GET /api/financas/Paragominas HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41944 - "GET /api/mercado?periodo=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51994 - "GET /api/previsao/Pau%20D'Arco HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51990 - "GET /api/plantio/Pau%20D'Arco HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51994 - "GET /api/avisos?lat=-7.83874&lon=-50.04423&geocode=1505551 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38484 - "GET /api/mercado?periodo=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48280 - "GET /api/ping HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48302 - "GET /api/ping HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/municipios HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48294 - "GET /api/mercado?periodo=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48302 - "GET /api/financas/Paragominas HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/contador HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/mercado?periodo=1d&uf=MT HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48302 - "GET /api/municipios?uf=MT&com_sedes=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/ping HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/financas/Alta%20Floresta?uf=MT HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/previsao/Sorriso?uf=MT HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/plantio/Sorriso?uf=MT HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/financas/Sorriso?uf=MT HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/avisos?lat=-12.5425&lon=-55.7211&geocode=5107925 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48296 - "GET /api/mercado?periodo=1d&uf=MT HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33534 - "GET /api/ping HTTP/1.1" 200 OK
