@@ -61,10 +61,10 @@ jobs:
           t.adb("install", "-r", "-t", sys.argv[1], timeout=300, check=True)
           subprocess.Popen("adb logcat -T 1 > /tmp/logcat.txt 2>&1", shell=True)
           t.abre_frio(); print("boas-vindas", t.espera("Qual é o seu município?", 90) is not None); vivo("abrir")
-          t.sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1; cmd window user-rotation lock 1")
+          t.sh("wm size 2400x1080")
           for volta in range(4):
               time.sleep(3); t.abre_frio(); time.sleep(8); t.aba("Mapa"); time.sleep(3)
-              print("tela", t.sh("dumpsys window displays | grep -o 'cur=[0-9x]*' | head -1"))
+              print("tela", t.sh("dumpsys window displays | grep -o 'cur=[0-9x]* app=[0-9x]*' | head -1"))
               m["largura_px"], m["altura_px"] = 2400, 1080
               for rotulo, y in (("75%, como era", 0.75), ("60%, como ficou", 0.60)):
                   antes = [n["texto"] for n in t.arvore() if n.get("texto")]
