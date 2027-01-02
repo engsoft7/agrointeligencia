@@ -1,24 +1,12 @@
-ION_UP): 0:(383.63086,871.0674)
-:Sending Touch (ACTION_DOWN): 0:(948.0,2159.0)
-:Sending Touch (ACTION_UP): 0:(939.5625,2152.6172)
-:Sending Touch (ACTION_DOWN): 0:(137.0,1536.0)
-:Sending Touch (ACTION_UP): 0:(171.1875,1547.5713)
-:Sending Trackball (ACTION_MOVE): 0:(2.0,2.0)
-:Sending Touch (ACTION_DOWN): 0:(160.0,332.0)
-:Sending Touch (ACTION_UP): 0:(142.83398,330.87012)
-:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
-:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
-:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
-:Sending Touch (ACTION_DOWN): 0:(633.0,1535.0)
+DOWN): 0:(633.0,1535.0)
 :Sending Touch (ACTION_UP): 0:(632.25586,1535.1357)
-    // Rejecting start of Intent { act=android.settings.NOTIFICATION_SETTINGS cmp=com.android.settings/.Settings$ConfigureNotificationSettingsActivity } in package com.android.settings
 :Sending Touch (ACTION_DOWN): 0:(262.0,1441.0)
 :Sending Touch (ACTION_UP): 0:(268.63086,1481.3164)
 :Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
 :Sending Touch (ACTION_DOWN): 0:(235.0,2185.0)
 :Sending Touch (ACTION_UP): 0:(224.12207,2181.956)
 :Sending Trackball (ACTION_MOVE): 0:(-1.0,-4.0)
-    //[calendar_time:2027-01-02 01:30:32.036  system_uptime:610060]
+    //[calendar_time:2027-01-02 16:23:55.687  system_uptime:801028]
     // Sending event #1600
 :Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
 :Sending Trackball (ACTION_MOVE): 0:(2.0,0.0)
@@ -33,7 +21,7 @@ ION_UP): 0:(383.63086,871.0674)
 :Sending Trackball (ACTION_MOVE): 0:(0.0,0.0)
 :Sending Trackball (ACTION_MOVE): 0:(1.0,2.0)
 :Sending Trackball (ACTION_MOVE): 0:(-3.0,4.0)
-    //[calendar_time:2027-01-02 01:30:33.549  system_uptime:611574]
+    //[calendar_time:2027-01-02 16:23:58.160  system_uptime:803502]
     // Sending event #1700
 :Sending Touch (ACTION_DOWN): 0:(766.0,434.0)
 :Sending Touch (ACTION_UP): 0:(799.7637,483.62695)
@@ -52,7 +40,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
 :Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
 :Sending Trackball (ACTION_MOVE): 0:(0.0,1.0)
-    //[calendar_time:2027-01-02 01:30:35.734  system_uptime:613759]
+    //[calendar_time:2027-01-02 16:24:01.066  system_uptime:806408]
     // Sending event #1800
 :Sending Touch (ACTION_DOWN): 0:(648.0,681.0)
 :Sending Touch (ACTION_UP): 0:(710.5029,705.83203)
@@ -77,7 +65,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(750.0,1850.0)
 :Sending Touch (ACTION_UP): 0:(741.4072,1848.2793)
 :Sending Trackball (ACTION_MOVE): 0:(-3.0,-3.0)
-    //[calendar_time:2027-01-02 01:30:38.266  system_uptime:616291]
+    //[calendar_time:2027-01-02 16:24:04.049  system_uptime:809390]
     // Sending event #1900
 :Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
 :Sending Trackball (ACTION_MOVE): 0:(1.0,-4.0)
@@ -96,7 +84,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(191.0,1666.0)
 :Sending Touch (ACTION_UP): 0:(76.40137,1574.1406)
 :Sending Trackball (ACTION_MOVE): 0:(-1.0,-3.0)
-    //[calendar_time:2027-01-02 01:30:40.636  system_uptime:618660]
+    //[calendar_time:2027-01-02 16:24:08.623  system_uptime:813964]
     // Sending event #2000
 :Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
 :Sending Touch (ACTION_DOWN): 0:(371.0,72.0)
@@ -111,11 +99,11 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_UP): 0:(962.33984,1164.9209)
 :Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
-    // Rejecting start of Intent { act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity } in package com.google.android.permissioncontroller
 :Sending Trackball (ACTION_MOVE): 0:(4.0,-5.0)
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
 :Sending Touch (ACTION_DOWN): 0:(276.0,821.0)
 :Sending Touch (ACTION_UP): 0:(271.7129,818.48535)
+    // Rejecting start of Intent { act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity } in package com.google.android.permissioncontroller
 :Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
 :Sending Touch (ACTION_DOWN): 0:(338.0,2189.0)
 :Sending Touch (ACTION_UP): 0:(344.88574,2189.538)
@@ -125,9 +113,9 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_UP): 0:(1052.1523,2177.791)
 :Sending Touch (ACTION_DOWN): 0:(743.0,272.0)
 :Sending Touch (ACTION_UP): 0:(748.49316,192.74902)
-    //[calendar_time:2027-01-02 01:30:43.613  system_uptime:621637]
+    //[calendar_time:2027-01-02 16:24:12.368  system_uptime:817709]
     // Sending event #2100
-    //[calendar_time:2027-01-02 01:30:43.733  system_uptime:621758]
+    //[calendar_time:2027-01-02 16:24:12.488  system_uptime:817830]
     // Sending event #2100
     // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://sidra.ibge.gov.br/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
 :Sending Touch (ACTION_DOWN): 0:(552.0,1156.0)
@@ -145,7 +133,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(452.0,902.0)
 :Sending Touch (ACTION_UP): 0:(498.21875,857.55664)
 :Sending Touch (ACTION_DOWN): 0:(572.0,802.0)
-    //[calendar_time:2027-01-02 01:30:45.454  system_uptime:623478]
+    //[calendar_time:2027-01-02 16:24:14.688  system_uptime:820029]
     // Sending event #2200
 :Sending Touch (ACTION_UP): 0:(548.7012,853.1582)
 :Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
@@ -165,6 +153,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_UP): 0:(883.9844,676.4219)
 :Sending Touch (ACTION_DOWN): 0:(462.0,1249.0)
 :Sending Touch (ACTION_UP): 0:(461.41992,1237.4844)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://www.in.gov.br/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
 :Sending Touch (ACTION_DOWN): 0:(577.0,2048.0)
 :Sending Touch (ACTION_UP): 0:(584.59863,2047.5713)
 :Sending Touch (ACTION_DOWN): 0:(627.0,783.0)
@@ -174,7 +163,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(1001.0,111.0)
 :Sending Touch (ACTION_UP): 0:(1004.00586,47.02539)
 :Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
-    //[calendar_time:2027-01-02 01:30:48.546  system_uptime:626571]
+    //[calendar_time:2027-01-02 16:24:18.958  system_uptime:824299]
     // Sending event #2300
 :Sending Touch (ACTION_DOWN): 0:(903.0,1650.0)
 :Sending Touch (ACTION_UP): 0:(885.4629,1654.0859)
@@ -201,7 +190,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(147.0,1520.0)
 :Sending Touch (ACTION_UP): 0:(147.42383,1538.502)
 :Sending Trackball (ACTION_MOVE): 0:(1.0,-5.0)
-    //[calendar_time:2027-01-02 01:30:52.338  system_uptime:630363]
+    //[calendar_time:2027-01-02 16:24:23.916  system_uptime:829258]
     // Sending event #2400
 :Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
@@ -231,9 +220,9 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
 :Sending Touch (ACTION_DOWN): 0:(530.0,82.0)
 :Sending Touch (ACTION_UP): 0:(538.13086,96.72168)
-    //[calendar_time:2027-01-02 01:30:55.404  system_uptime:633429]
+    //[calendar_time:2027-01-02 16:24:27.523  system_uptime:832865]
     // Sending event #2500
-    //[calendar_time:2027-01-02 01:30:55.524  system_uptime:633549]
+    //[calendar_time:2027-01-02 16:24:27.643  system_uptime:832985]
     // Sending event #2500
 :Sending Trackball (ACTION_MOVE): 0:(-1.0,-5.0)
 :Sending Touch (ACTION_DOWN): 0:(159.0,1663.0)
@@ -242,6 +231,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_UP): 0:(241.3711,427.41504)
 :Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
 :Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+    // Rejecting start of Intent { act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity } in package com.google.android.permissioncontroller
 :Sending Touch (ACTION_DOWN): 0:(1076.0,2167.0)
 :Sending Touch (ACTION_UP): 0:(1080.0,2184.255)
 :Sending Touch (ACTION_DOWN): 0:(544.0,1866.0)
@@ -256,7 +246,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_UP): 0:(204.39844,829.1885)
     // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://www.bcb.gov.br/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
 :Sending Touch (ACTION_DOWN): 0:(420.0,1413.0)
-    //[calendar_time:2027-01-02 01:30:58.565  system_uptime:636593]
+    //[calendar_time:2027-01-02 16:24:32.097  system_uptime:837439]
     // Sending event #2600
 :Sending Touch (ACTION_UP): 0:(413.58398,1407.3809)
 :Sending Touch (ACTION_DOWN): 0:(196.0,983.0)
@@ -285,14 +275,16 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_UP): 0:(265.7588,285.56738)
 :Sending Touch (ACTION_DOWN): 0:(503.0,1772.0)
 :Sending Touch (ACTION_UP): 0:(495.79004,1764.7998)
+    // Rejecting start of Intent { act=android.provider.action.PICK_IMAGES typ=image/* cmp=com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerActivity } in package com.google.android.providers.media.module
 :Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
 :Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    // Rejecting start of Intent { act=android.media.action.IMAGE_CAPTURE cmp=com.android.camera2/com.android.camera.CaptureActivity } in package com.android.camera2
 :Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
 :Sending Touch (ACTION_DOWN): 0:(433.0,596.0)
 :Sending Touch (ACTION_UP): 0:(410.31348,601.14355)
 :Sending Trackball (ACTION_MOVE): 0:(3.0,4.0)
 :Sending Touch (ACTION_DOWN): 0:(118.0,865.0)
-    //[calendar_time:2027-01-02 01:31:02.218  system_uptime:640242]
+    //[calendar_time:2027-01-02 16:24:36.761  system_uptime:842102]
     // Sending event #2700
 :Sending Touch (ACTION_UP): 0:(56.0459,934.55566)
 :Sending Touch (ACTION_DOWN): 0:(140.0,1615.0)
@@ -310,7 +302,6 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Trackball (ACTION_MOVE): 0:(3.0,-2.0)
 :Sending Touch (ACTION_DOWN): 0:(174.0,1526.0)
 :Sending Touch (ACTION_UP): 0:(174.15137,1515.0771)
-    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://www.gov.br/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
 :Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
 :Sending Touch (ACTION_DOWN): 0:(133.0,262.0)
 :Sending Touch (ACTION_UP): 0:(132.63379,248.60352)
@@ -318,7 +309,6 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_UP): 0:(1006.02734,1019.6846)
 :Sending Touch (ACTION_DOWN): 0:(724.0,1144.0)
 :Sending Touch (ACTION_UP): 0:(701.8447,1161.626)
-    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://portal.inmet.gov.br/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
 :Sending Flip keyboardOpen=false
 Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
     // Injection Failed
@@ -326,11 +316,10 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(225.0,413.0)
 :Sending Touch (ACTION_UP): 0:(225.87793,401.1797)
 :Sending Trackball (ACTION_MOVE): 0:(-1.0,1.0)
-    //[calendar_time:2027-01-02 01:31:05.156  system_uptime:643181]
+    //[calendar_time:2027-01-02 16:24:42.199  system_uptime:847541]
     // Sending event #2800
 :Sending Touch (ACTION_DOWN): 0:(1030.0,989.0)
 :Sending Touch (ACTION_UP): 0:(1039.9463,953.18945)
-    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://sidra.ibge.gov.br/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
 :Sending Touch (ACTION_DOWN): 0:(88.0,220.0)
 :Sending Touch (ACTION_UP): 0:(97.99902,193.64746)
 :Sending Touch (ACTION_DOWN): 0:(196.0,1073.0)
@@ -339,13 +328,14 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Trackball (ACTION_MOVE): 0:(4.0,-4.0)
 :Sending Trackball (ACTION_MOVE): 0:(-5.0,-1.0)
 :Sending Trackball (ACTION_MOVE): 0:(0.0,-4.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://dados.agricultura.gov.br/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
 :Sending Touch (ACTION_DOWN): 0:(209.0,1752.0)
 :Sending Touch (ACTION_UP): 0:(214.50781,1751.6992)
 :Sending Touch (ACTION_DOWN): 0:(933.0,922.0)
 :Sending Touch (ACTION_UP): 0:(1031.3271,881.0127)
 :Sending Touch (ACTION_DOWN): 0:(842.0,361.0)
 :Sending Touch (ACTION_UP): 0:(842.3037,371.16406)
-    //[calendar_time:2027-01-02 01:31:08.491  system_uptime:646515]
+    //[calendar_time:2027-01-02 16:24:46.753  system_uptime:852095]
     // Sending event #2900
 :Sending Touch (ACTION_DOWN): 0:(724.0,860.0)
 :Sending Touch (ACTION_UP): 0:(744.40625,864.4082)
@@ -354,6 +344,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 :Sending Touch (ACTION_DOWN): 0:(205.0,1517.0)
 :Sending Touch (ACTION_UP): 0:(145.5293,1544.1299)
 :Sending Trackball (ACTION_MOVE): 0:(3.0,-4.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://www.in.gov.br/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
 :Sending Touch (ACTION_DOWN): 0:(155.0,2027.0)
 :Sending Touch (ACTION_UP): 0:(160.38086,2030.8359)
 :Sending Touch (ACTION_DOWN): 0:(834.0,782.0)
@@ -370,7 +361,7 @@ Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invali
 Events injected: 3000
 :Sending rotation degree=0, persist=false
 :Dropped: keys=0 pointers=0 trackballs=0 flips=14 rotations=0
-## Network stats: elapsed time=90621ms (0ms mobile, 0ms wifi, 90621ms not connected)
+## Network stats: elapsed time=135330ms (0ms mobile, 0ms wifi, 135330ms not connected)
 // Monkey finished
 
 --- logcat crash ---

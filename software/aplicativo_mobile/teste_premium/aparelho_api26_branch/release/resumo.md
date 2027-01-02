@@ -40,33 +40,33 @@
  "densidade_dpi": 420,
  "apk_mb": 28.1,
  "apk_bytes": 29513348,
- "partida_fria_primeira_ms": 719,
- "partida_fria_sem_municipio_ms": 727.5,
- "dados_do_municipio_s": 3.7,
- "memoria_resumo_kb": 36725,
+ "partida_fria_primeira_ms": 1165,
+ "partida_fria_sem_municipio_ms": 814.0,
+ "dados_do_municipio_s": 3.6,
+ "memoria_resumo_kb": 36521,
  "rolagem_resumo": {
-  "quadros": 445.0,
-  "lentos_pct": 99.1,
-  "p50_ms": 57.0,
-  "p90_ms": 73.0,
-  "p99_ms": 93.0
+  "quadros": 441.0,
+  "lentos_pct": 95.69,
+  "p50_ms": 48.0,
+  "p90_ms": 65.0,
+  "p99_ms": 73.0
  },
  "mapa_passando_safras": {
   "quadros": 13.0,
   "lentos_pct": 100.0,
-  "p50_ms": 34.0,
-  "p90_ms": 44.0,
-  "p99_ms": 53.0
+  "p50_ms": 36.0,
+  "p90_ms": 46.0,
+  "p99_ms": 57.0
  },
  "rolagem_historico": {
-  "quadros": 319.0,
-  "lentos_pct": 99.06,
-  "p50_ms": 57.0,
-  "p90_ms": 73.0,
-  "p99_ms": 85.0
+  "quadros": 425.0,
+  "lentos_pct": 98.12,
+  "p50_ms": 48.0,
+  "p90_ms": 65.0,
+  "p99_ms": 81.0
  },
- "memoria_depois_das_abas_kb": 42282,
- "partida_fria_com_municipio_ms": 757,
+ "memoria_depois_das_abas_kb": 42308,
+ "partida_fria_com_municipio_ms": 862,
  "monkey": {
   "eventos": 3000,
   "falhas": 0,
@@ -77,6 +77,7 @@
 
 ## Acessibilidade pela árvore do uiautomator
 
+- **r04_resumo_1**: alvos < 48 dp: 5277,12 (166×42 dp); sem rótulo: nenhum
 - **r09_estimativa_no_campo**: alvos < 48 dp: View (347×12 dp); sem rótulo: View em (84,2032)
-- **r10_tempo**: alvos < 48 dp: View (100×13 dp); sem rótulo: View em (123,2029)
-- **r18_sem_internet**: alvos < 48 dp: View (379×5 dp); sem rótulo: View em (42,2051)
+- **r12_fonte_200_rolado**: alvos < 48 dp: 5277,12 (166×10 dp); sem rótulo: nenhum
+- **r18_sem_internet**: alvos < 48 dp: View (379×29 dp); sem rótulo: nenhum

@@ -2,7 +2,7 @@
 
 | Verificação | Resultado | Detalhe |
 |---|---|---|
-| API responde | ok | 200 em 479 ms |
+| API responde | ok | 200 em 445 ms |
 | API serve a correção da main (Pau D'Arco projeta 2026–2028) | ok |  |
 | lista com os 38 municípios | ok | 38 |
 | previsao: sem erro | ok | 0 de 38 |
@@ -32,99 +32,99 @@
 | entrada estranha: simulação de município inexistente | ok | HTTP 404 |
 | entrada estranha: rota inexistente | ok | HTTP 404 |
 | mapa não reflete HTML vindo da URL | ok | 200 |
-| 30 requisições simultâneas sem erro | ok | p95 970 ms |
+| 30 requisições simultâneas sem erro | ok | p95 844 ms |
 | HTTP sem criptografia redireciona para HTTPS | ok | 301 |
 
 ## Rotas (duas passadas de aquecimento antes)
 
 | Rota | n | erros | p50 (ms) | p95 (ms) | KB | comprimido |
 |---|---|---|---|---|---|---|
-| previsao | 38 | 0 | 67.0 | 98.0 | 2.2 | 38/38 |
-| financas | 38 | 0 | 59.0 | 87.0 | 1.0 | 38/38 |
-| municipios | 5 | 0 | 67.0 | 105.0 | 0.6 | 5/5 |
-| kpis_economia | 5 | 0 | 84.0 | 101.0 | 0.9 | 5/5 |
-| mercado 1d | 5 | 0 | 65.0 | 71.0 | 2.1 | 5/5 |
-| mercado 1mo | 3 | 0 | 61.0 | 93.0 | 2.1 | 3/3 |
-| contador | 5 | 0 | 56.0 | 89.0 | 1.1 | 5/5 |
-| avisos (geocode) | 3 | 0 | 76.0 | 89.0 | 0.1 | 3/3 |
-| avisos (lat/lon) | 3 | 0 | 65.0 | 70.0 | 0.1 | 3/3 |
-| mapa/render | 5 | 0 | 324.0 | 401.0 | 101.1 | 5/5 |
+| previsao | 38 | 0 | 101.0 | 118.0 | 2.2 | 38/38 |
+| financas | 38 | 0 | 81.0 | 104.0 | 1.0 | 38/38 |
+| municipios | 5 | 0 | 74.0 | 100.0 | 0.6 | 5/5 |
+| kpis_economia | 5 | 0 | 79.0 | 97.0 | 0.9 | 5/5 |
+| mercado 1d | 5 | 0 | 78.0 | 97.0 | 2.1 | 5/5 |
+| mercado 1mo | 3 | 0 | 80.0 | 127.0 | 2.1 | 3/3 |
+| contador | 5 | 0 | 78.0 | 105.0 | 1.1 | 5/5 |
+| avisos (geocode) | 3 | 0 | 80.0 | 81.0 | 0.1 | 3/3 |
+| avisos (lat/lon) | 3 | 0 | 84.0 | 105.0 | 0.1 | 3/3 |
+| mapa/render | 5 | 0 | 117.0 | 323.0 | 101.1 | 5/5 |
 
 ## Outras medidas
 
 ```
 {
- "ping_inicial_ms": 479,
+ "ping_inicial_ms": 445,
  "entradas_estranhas": [
   {
    "caso": "município inexistente",
    "status": "404",
-   "ms": 56
+   "ms": 81
   },
   {
    "caso": "nome com 5.000 letras",
    "status": "404",
-   "ms": 58
+   "ms": 79
   },
   {
    "caso": "aspas e ponto e vírgula",
    "status": "403",
-   "ms": 33
+   "ms": 28
   },
   {
    "caso": "caminho com ../",
    "status": "404",
-   "ms": 62
+   "ms": 78
   },
   {
    "caso": "emoji",
    "status": "404",
-   "ms": 57
+   "ms": 85
   },
   {
    "caso": "finanças de município inexistente",
    "status": "200",
-   "ms": 57
+   "ms": 80
   },
   {
    "caso": "avisos sem parâmetros",
    "status": "400",
-   "ms": 76
+   "ms": 81
   },
   {
    "caso": "avisos com lat não numérica",
    "status": "422",
-   "ms": 62
+   "ms": 80
   },
   {
    "caso": "avisos fora da Terra",
    "status": "200",
-   "ms": 109
+   "ms": 102
   },
   {
    "caso": "avisos com geocode estranho",
    "status": "200",
-   "ms": 68
+   "ms": 80
   },
   {
    "caso": "mercado com período inválido",
    "status": "400",
-   "ms": 56
+   "ms": 80
   },
   {
    "caso": "simulação sem corpo",
    "status": "422",
-   "ms": 64
+   "ms": 118
   },
   {
    "caso": "simulação com tipos errados",
    "status": "422",
-   "ms": 66
+   "ms": 74
   },
   {
    "caso": "simulação com fator enorme",
    "status": "200",
-   "ms": 1565
+   "ms": 166
   },
   {
    "caso": "simulação de município inexistente",
@@ -134,15 +134,15 @@
   {
    "caso": "rota inexistente",
    "status": "404",
-   "ms": 85
+   "ms": 118
   }
  ],
  "simultaneas_30": {
   "erros": 0,
-  "total_ms": 986,
-  "p50_ms": 767.0,
-  "p95_ms": 970.0,
-  "max_ms": 979
+  "total_ms": 873,
+  "p50_ms": 724.0,
+  "p95_ms": 844.0,
+  "max_ms": 863
  },
  "cabecalhos_ping": {
   "access-control-allow-origin": "*",
