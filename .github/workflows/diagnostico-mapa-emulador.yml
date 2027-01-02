@@ -14,13 +14,28 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nome: tudo-na-figura, ref: claude/mapa-offline, build: "", muda: "true" }
-          - { nome: tudo-na-figura-sem-mostrar, ref: claude/mapa-offline, build: "", muda: "sed -i 's/{ drawImage(folhas.vez.!!) }/{ }/' $M" }
-          - { nome: nomes-na-tela-sem-borda, ref: 12de414, build: "", muda: "sed -i '/drawText(texto, borda, canto/d' $M" }
-          - { nome: publicado, ref: main, build: "", muda: "true" }
+          - { nome: figura-padrao-com-pilha, ref: claude/mapa-offline, gpu: swiftshader_indirect, muda: "true" }
+          - { nome: figura-swangle, ref: claude/mapa-offline, gpu: swangle_indirect, muda: "true" }
+          - { nome: figura-lavapipe, ref: claude/mapa-offline, gpu: lavapipe, muda: "true" }
+          - { nome: tudo-na-placa-swangle, ref: 24ef0ed, gpu: swangle_indirect, muda: "true" }
+          - { nome: figura-hardware, ref: claude/mapa-offline, gpu: swiftshader_indirect, muda: "python3 /tmp/hw.py $M" }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
+      - run: |
+          cat > /tmp/hw.py <<'PY'
+          import sys
+          p = sys.argv[1]; s = open(p).read()
+          a = "drawImage(folhas[vez]!!)"
+          assert a in s
+          s = s.replace(a, "drawImage(placa!!)")
+          b = "{ pinta(e, dx, dy, sobra) }"
+          assert b in s
+          s = s.replace(b, b + "\n            placa = folha.asAndroidBitmap().copy(android.graphics.Bitmap.Config.HARDWARE, false).asImageBitmap()")
+          s = s.replace("    private var vez = 0\n", "    private var vez = 0\n    private var placa: ImageBitmap? = null\n")
+          s = s.replace("import androidx.compose.ui.graphics.ImageBitmap\n", "import androidx.compose.ui.graphics.ImageBitmap\nimport androidx.compose.ui.graphics.asAndroidBitmap\nimport androidx.compose.ui.graphics.asImageBitmap\n")
+          open(p, "w").write(s)
+          PY
       - run: git checkout -q ${{ matrix.ref }} 2>/dev/null || git checkout -q origin/${{ matrix.ref }}; git log --oneline -1; ${{ matrix.muda }}; git diff | cat
         shell: bash {0}
         env: { M: software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/Mapa.kt }
@@ -44,7 +59,7 @@ jobs:
               print(f"{time.time()-inicio:5.0f}s {'vivo' if ok else 'CAIU'} depois de: {passo}", flush=True)
               if not ok:
                   print(e.stdout, e.stderr)
-                  print(subprocess.run("df -h / /tmp; sudo find / -xdev \\( -name '*.dmp' -o -name 'emu-crash*' \\) -mmin -20 2>/dev/null; tail -60 /tmp/logcat.txt | cut -c1-260; sudo dmesg | tail -4; free -m", shell=True, capture_output=True, text=True).stdout, flush=True)
+                  print(subprocess.run("df -h / /tmp; sudo find / -xdev \\( -name '*.dmp' -o -name 'emu-crash*' \\) -mmin -20 2>/dev/null; ls -la /tmp/core* 2>/dev/null; sudo apt-get install -y -qq gdb >/dev/null 2>&1; for c in /tmp/core*; do sudo gdb -batch -ex 'bt 40' -ex 'info sharedlibrary' $(find $ANDROID_HOME/emulator/qemu -name 'qemu-system-x86_64-headless' | head -1) $c 2>&1 | grep -v 'New LWP\\|^warning' | cut -c1-200 | head -90; done; sudo dmesg | tail -4; free -m", shell=True, capture_output=True, text=True).stdout, flush=True)
                   raise SystemExit(0)
           m = t.res["medidas"]; m["largura_px"], m["altura_px"], m["densidade_dpi"] = 1080, 2400, 420
           t.adb("install", "-r", "-t", sys.argv[1], timeout=300, check=True)
@@ -77,8 +92,9 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-boot-timeout: 600
-          emulator-build: ${{ matrix.build }}
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
           script: |
             adb root; sleep 3; adb wait-for-device; adb shell "setprop persist.sys.locale pt-BR; setprop ctl.restart zygote"; sleep 25; adb wait-for-device
             sleep 15
+            sudo sysctl -w kernel.core_pattern=/tmp/core.%e.%p; for p in $(pgrep qemu-system); do sudo prlimit --pid $p --core=unlimited; done; ${ANDROID_HOME:-/usr/local/lib/android/sdk}/emulator/emulator -help-gpu | head -40
             timeout 600 python3 /tmp/diag.py software/aplicativo_mobile/app/build/outputs/apk/debug/app-debug.apk /tmp/diag || true
